@@ -1,4 +1,4 @@
-# ACubelets 2.7.4 — Folia-first fork
+# ACubeletsReloaded
 
 Requires Java 21. Build: `./gradlew clean build`. One artifact, `build/libs/ACubelets-2.7.4.jar`. See [FOLIA-MIGRATION.md](FOLIA-MIGRATION.md) for remaining implementation constraints.
 
