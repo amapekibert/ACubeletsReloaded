@@ -10,23 +10,25 @@ import org.bukkit.Particle;
 
 public class CubeletMachine {
 
-    private Location originalLocation;
-    private Location location;
+    private final Location originalLocation;
+    private volatile Location location;
 
-    private double blockHeight;
-    private double permanentBlockHeight;
+    private volatile double blockHeight;
+    private volatile double permanentBlockHeight;
 
-    private Rotation rotation;
+    private volatile Rotation rotation;
 
-    private CubeletOpener playerOpening;
+    private volatile CubeletOpener playerOpening;
 
-    private CubeletBoxState state;
+    private volatile CubeletBoxState state;
 
-    private MachineEffectModel blockEffectModel;
-    private SimpleParticle blockEffectParticle;
+    private volatile MachineEffectModel blockEffectModel;
+    private volatile me.davidml16.acubelets.effects.MachineEffect idleEffect;
+    private volatile SimpleParticle blockEffectParticle;
 
-    private Reward lastReward;
-    private int lastDuplicationPoints;
+    private volatile Reward lastReward;
+    private volatile Reward previewReward;
+    private volatile int lastDuplicationPoints;
 
     public CubeletMachine(Location location, double blockHeight, double permanentBlockHeight, Rotation rotation) {
         this.originalLocation = location.clone();
@@ -38,16 +40,16 @@ public class CubeletMachine {
         this.blockHeight = blockHeight;
         this.permanentBlockHeight = permanentBlockHeight;
         this.rotation = rotation;
-        this.blockEffectModel = MachineEffectModel.NONE;
+        setBlockEffectModel(MachineEffectModel.NONE);
         this.blockEffectParticle = SimpleParticle.of(Particle.FLAME);
     }
 
     public Location getLocation() {
-        return location;
+        return location.clone();
     }
 
     public Location getOriginalLocation() {
-        return originalLocation;
+        return originalLocation.clone();
     }
 
     public void resetLocation() {
@@ -55,7 +57,7 @@ public class CubeletMachine {
     }
 
     public void setLocation(Location location) {
-        this.location = location;
+        this.location = location.clone();
     }
 
     public double getBlockHeight() { return blockHeight; }
@@ -68,7 +70,7 @@ public class CubeletMachine {
 
     public CubeletBoxState getState() { return state; }
 
-    public void setState(CubeletBoxState state) { this.state = state; }
+    public void setState(CubeletBoxState state) { if(state!=CubeletBoxState.ANIMATION)previewReward=null;this.state = state; }
 
     public CubeletOpener getPlayerOpening() {
         return playerOpening;
@@ -78,6 +80,8 @@ public class CubeletMachine {
         this.playerOpening = playerOpening;
     }
 
+    public Reward getPreviewReward(){return previewReward;}
+    public void setPreviewReward(Reward value){previewReward=value;}
     public Reward getLastReward() { return lastReward; }
 
     public void setLastReward(Reward lastReward) { this.lastReward = lastReward; }
@@ -96,7 +100,10 @@ public class CubeletMachine {
 
     public void setBlockEffectModel(MachineEffectModel blockEffectModel) {
         this.blockEffectModel = blockEffectModel;
+        this.idleEffect = blockEffectModel.newEffect();
     }
+
+    public me.davidml16.acubelets.effects.MachineEffect getIdleEffect() { return idleEffect; }
 
     public SimpleParticle getBlockEffectParticle() {
         return blockEffectParticle;

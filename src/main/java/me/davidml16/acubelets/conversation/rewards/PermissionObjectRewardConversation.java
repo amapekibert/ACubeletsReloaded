@@ -20,18 +20,18 @@ public class PermissionObjectRewardConversation implements ConversationAbandoned
         this.main = main;
     }
 
-    public Conversation getConversation(Player paramPlayer, CubeletType cubeletType, Reward reward) {
-        Conversation conversation = (new ConversationFactory(main)).withModality(true).withLocalEcho(false).withFirstPrompt(new RewardMenuOptions()).withTimeout(3600).thatExcludesNonPlayersWithMessage("").addConversationAbandonedListener(this).buildConversation(paramPlayer);
+    public me.davidml16.acubelets.conversation.RegionConversation getConversation(Player paramPlayer, CubeletType cubeletType, Reward reward) {
+        me.davidml16.acubelets.conversation.RegionConversation conversation = new me.davidml16.acubelets.conversation.RegionConversation(main,paramPlayer,new RewardMenuOptions());
         conversation.getContext().setSessionData("player", paramPlayer);
         conversation.getContext().setSessionData("reward", reward);
         conversation.getContext().setSessionData("cubeletType", cubeletType);
 
-        main.getConversationHandler().addConversation(paramPlayer);
+
 
         return conversation;
     }
 
-    public Conversation getConversation(Player paramPlayer) { return getConversation(paramPlayer, null, null); }
+    public me.davidml16.acubelets.conversation.RegionConversation getConversation(Player paramPlayer) { return getConversation(paramPlayer, null, null); }
 
     public void conversationAbandoned(ConversationAbandonedEvent paramConversationAbandonedEvent) {}
 
@@ -42,7 +42,7 @@ public class PermissionObjectRewardConversation implements ConversationAbandoned
             CubeletType cubeletType = (CubeletType) param1ConversationContext.getSessionData("cubeletType");
             switch (param1String) {
                 case "1":
-                    return new CommonStringPrompt(main,this, true,ChatColor.YELLOW + "  Enter reward permission, \"cancel\" to return.\n\n ", "rewardPermission");
+                    return new CommonStringPrompt(main,this, true, () -> ChatColor.YELLOW + me.davidml16.acubelets.localization.Text.ui("F266b2bef3511"), "rewardPermission");
                 case "2":
                     if(param1ConversationContext.getSessionData("rewardPermission") != null) {
                         String rewardPermission = (String) param1ConversationContext.getSessionData("rewardPermission");
@@ -52,8 +52,8 @@ public class PermissionObjectRewardConversation implements ConversationAbandoned
 
                         cubeletType.saveType();
 
-                        param1ConversationContext.getForWhom().sendRawMessage("\n" + Utils.translate(main.getLanguageHandler().getPrefix()
-                                + " &aYou added &e" + reward.getId() + " &ato permissions of cubelet type &e" + cubeletType.getId()));
+                        me.davidml16.acubelets.localization.Text.send((Player)param1ConversationContext.getSessionData("player"),"\n" + Utils.translate(main.getLanguageHandler().getPrefix()
+                                + me.davidml16.acubelets.localization.Text.ui("Fe1a8a6819f29") + reward.getId() + me.davidml16.acubelets.localization.Text.ui("F8a8a018d47de") + cubeletType.getId()));
 
                         Sounds.playSound((Player) param1ConversationContext.getSessionData("player"),
                                 ((Player) param1ConversationContext.getSessionData("player")).getLocation(), Sounds.MySound.ANVIL_USE, 10, 3);
@@ -71,7 +71,7 @@ public class PermissionObjectRewardConversation implements ConversationAbandoned
                         return Prompt.END_OF_CONVERSATION;
 
                     } else {
-                        return new ErrorPrompt(main, this, "\n" + ChatColor.RED + "  You need to setup PERMISSION to save command reward!\n  Write anything to continue\n ");
+                        return new ErrorPrompt(main, this, () -> "\n" + ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("Fd3b84445ab45"));
                     }
                 case "3":
                     return new ConfirmExitPrompt(main, this);
@@ -82,19 +82,19 @@ public class PermissionObjectRewardConversation implements ConversationAbandoned
 
         public String getPromptText(ConversationContext param1ConversationContext) {
             String cadena = "";
-            cadena += ChatColor.GOLD + "" + ChatColor.BOLD + "\n  CUBELET PERMISSION REWARD CREATION MENU\n";
+            cadena += ChatColor.GOLD + "" + ChatColor.BOLD + me.davidml16.acubelets.localization.Text.ui("Ffe57e3462e09");
             cadena += ChatColor.GREEN + " \n";
 
             if (param1ConversationContext.getSessionData("rewardPermission") == null) {
-                cadena += ChatColor.RED + "    1 " + ChatColor.GRAY + "- Set reward permission (" + ChatColor.RED + "none" + ChatColor.GRAY + ")\n";
+                cadena += ChatColor.RED + "    1 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("Fdbd9e74c570b") + ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("Unset") + ChatColor.GRAY + ")\n";
             } else {
-                cadena += ChatColor.GREEN + "    1 " + ChatColor.GRAY + "- Set reward permission (" + ChatColor.YELLOW + param1ConversationContext.getSessionData("rewardPermission") + ChatColor.GRAY + ")\n";
+                cadena += ChatColor.GREEN + "    1 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("Fdbd9e74c570b") + ChatColor.YELLOW + param1ConversationContext.getSessionData("rewardPermission") + ChatColor.GRAY + ")\n";
             }
 
-            cadena += ChatColor.GREEN + "    2 " + ChatColor.GRAY + "- Save\n";
-            cadena += ChatColor.GREEN + "    3 " + ChatColor.GRAY + "- Exit and discard\n";
+            cadena += ChatColor.GREEN + "    2 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F487971bd6e6d");
+            cadena += ChatColor.GREEN + "    3 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F5bc54a955f57");
             cadena += ChatColor.GREEN + " \n";
-            cadena += ChatColor.GOLD + "" + ChatColor.YELLOW + "  Choose the option: \n";
+            cadena += ChatColor.GOLD + "" + ChatColor.YELLOW + me.davidml16.acubelets.localization.Text.ui("F4008b329a915");
             cadena += ChatColor.GREEN + " \n";
             return cadena;
         }

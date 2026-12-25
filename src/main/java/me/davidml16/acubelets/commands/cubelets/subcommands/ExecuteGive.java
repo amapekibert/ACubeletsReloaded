@@ -20,15 +20,15 @@ public class ExecuteGive {
 
         if(sender instanceof Player) {
             if (!main.playerHasPermission((Player) sender, "acubelets.admin")) {
-                sender.sendMessage(main.getLanguageHandler().getMessage("Commands.NoPerms"));
+                main.getLanguageHandler().send(sender,"Commands.NoPerms");
                 return false;
             }
         }
 
         if (args.length == 1 || args.length == 2) {
-            sender.sendMessage("");
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " give [player] [typeID] [amount]"));
-            sender.sendMessage("");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " give [player] [typeID] [amount]");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
             return false;
         }
 
@@ -36,8 +36,7 @@ public class ExecuteGive {
 
         String id = args[2];
         if (!id.equalsIgnoreCase("random") && !main.getCubeletTypesHandler().getTypes().containsKey(id)) {
-            sender.sendMessage(Utils.translate(
-                    main.getLanguageHandler().getPrefix() + " &cThis " + label + " type doesn't exists!"));
+            main.getLanguageHandler().send(sender,"Admin.MissingCaseType");
             return false;
         }
 
@@ -53,11 +52,11 @@ public class ExecuteGive {
 
                     CubeletsAPI.giveCubelet(iterator.getName(), id, 1, typeGived -> {
 
-                        String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.Give");
+                        String msg = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Give");
                         msg = msg.replaceAll("%amount%", Integer.toString(finalAmount));
-                        msg = msg.replaceAll("%cubelet%",  typeGived.getName());
+                        msg = msg.replaceAll("%cubelet%",  typeGived.getName(sender instanceof org.bukkit.entity.Player view ? view : null));
                         msg = msg.replaceAll("%player%", iterator.getName());
-                        sender.sendMessage(Utils.translate(msg));
+                        me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                     });
 
@@ -77,11 +76,11 @@ public class ExecuteGive {
 
                         CubeletsAPI.giveCubelet(iterator.getName(), id, finalAmount, typeGived -> {
 
-                            String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.Give");
+                            String msg = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Give");
                             msg = msg.replaceAll("%amount%", Integer.toString(finalAmount));
-                            msg = msg.replaceAll("%cubelet%",  typeGived.getName());
+                            msg = msg.replaceAll("%cubelet%",  typeGived.getName(sender instanceof org.bukkit.entity.Player view ? view : null));
                             msg = msg.replaceAll("%player%", iterator.getName());
-                            sender.sendMessage(Utils.translate(msg));
+                            me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                         });
 
@@ -90,8 +89,8 @@ public class ExecuteGive {
                     return true;
 
                 } else {
-                    sender.sendMessage(Utils.translate(
-                            main.getLanguageHandler().getPrefix() + " &cAmount to give need to be more than 0!"));
+                    me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(
+                            main.getLanguageHandler().getPrefix(sender) + me.davidml16.acubelets.localization.Text.ui("F36afb186d830")));
                     return false;
                 }
             }
@@ -103,7 +102,7 @@ public class ExecuteGive {
 
                     if(name == null) {
 
-                        sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis player not exists in the database!"));
+                        main.getLanguageHandler().send(sender,"Admin.PlayerMissing");
 
                     } else {
 
@@ -113,11 +112,11 @@ public class ExecuteGive {
 
                             CubeletsAPI.giveCubelet(player, id, 1, typeGived -> {
 
-                                String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.Give");
+                                String msg = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Give");
                                 msg = msg.replaceAll("%amount%", Integer.toString(finalAmount));
-                                msg = msg.replaceAll("%cubelet%",  typeGived.getName());
+                                msg = msg.replaceAll("%cubelet%",  typeGived.getName(sender instanceof org.bukkit.entity.Player view ? view : null));
                                 msg = msg.replaceAll("%player%", name);
-                                sender.sendMessage(Utils.translate(msg));
+                                me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                             });
 
@@ -131,17 +130,17 @@ public class ExecuteGive {
 
                                 CubeletsAPI.giveCubelet(player, id, finalAmount, typeGived -> {
 
-                                    String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.Give");
+                                    String msg = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Give");
                                     msg = msg.replaceAll("%amount%", Integer.toString(finalAmount));
-                                    msg = msg.replaceAll("%cubelet%",  typeGived.getName());
+                                    msg = msg.replaceAll("%cubelet%",  typeGived.getName(sender instanceof org.bukkit.entity.Player view ? view : null));
                                     msg = msg.replaceAll("%player%", name);
-                                    sender.sendMessage(Utils.translate(msg));
+                                    me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                                 });
 
                             } else {
 
-                                sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cAmount to give need to be more than 0!"));
+                                main.getLanguageHandler().send(sender,"Admin.PositiveAmount");
 
                             }
                         }

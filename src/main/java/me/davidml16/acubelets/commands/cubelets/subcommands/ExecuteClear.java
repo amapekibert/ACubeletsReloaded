@@ -1,5 +1,6 @@
 package me.davidml16.acubelets.commands.cubelets.subcommands;
 
+import me.davidml16.acubelets.utils.RegionTasks;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.menus.player.CubeletsMenu;
 import me.davidml16.acubelets.menus.player.LootHistoryMenu;
@@ -24,15 +25,15 @@ public class ExecuteClear {
         if(sender instanceof Player) {
             if (!main.playerHasPermission((Player) sender, "acubelets.admin")) {
                 if(!main.getLanguageHandler().isEmptyMessage("Commands.NoPerms"))
-                    sender.sendMessage(main.getLanguageHandler().getMessage("Commands.NoPerms"));
+                    main.getLanguageHandler().send(sender,"Commands.NoPerms");
                 return false;
             }
         }
 
         if (args.length == 1) {
-            sender.sendMessage("");
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " clear [player]"));
-            sender.sendMessage("");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " clear [player]");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
             return true;
         }
 
@@ -44,56 +45,24 @@ public class ExecuteClear {
 
                 if(name == null) {
 
-                    sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis player not exists in the database!"));
+                    main.getLanguageHandler().send(sender,"Admin.PlayerMissing");
 
                 } else {
 
-                    if(Bukkit.getPlayer(player) == null) {
+                    try{
+                        main.getDatabaseHandler().getPlayerUUID(player,result->{
+                            UUID uuid=UUID.fromString(result);
+                            if(main.getCubeletOpenHandler().isPending(uuid)||main.getCubeletCraftingHandler().isPending(uuid)){main.getLanguageHandler().send(sender,"Admin.TransactionBusy");return;}
+                            main.getDatabaseHandler().clearPlayerCasesAndHistory(uuid).whenComplete((ok,error)->{
+                                if(error!=null||!Boolean.TRUE.equals(ok)){main.getLanguageHandler().send(sender,"Admin.TransactionFailed");return;}
 
-                        try {
-
-                            main.getDatabaseHandler().getPlayerUUID(player, result -> {
-
-                                UUID uuid = UUID.fromString(result);
-
-                                main.getDatabaseHandler().removeCubelets(uuid);
-                                main.getDatabaseHandler().removeLootHistory(uuid);
-
-                                String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.Clear");
-                                msg = msg.replaceAll("%player%", name);
-                                sender.sendMessage(Utils.translate(msg));
-
+                                Player online=Bukkit.getPlayer(uuid);if(online!=null)RegionTasks.entity(main,online,()->{
+                                    main.getMenuHandler().reloadAllMenus(online,CubeletsMenu.class);main.getMenuHandler().reloadAllMenus(online,CraftingMenu.class);main.getMenuHandler().reloadAllMenus(online,LootHistoryMenu.class);main.getHologramImplementation().reloadHolograms(online);
+                                });
+                                me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Clear").replace("%player%",name));
                             });
-
-                        } catch (SQLException throwables) {
-                            throwables.printStackTrace();
-                        }
-
-                    } else {
-
-                        Player target = Bukkit.getPlayer(player);
-
-                        main.getPlayerDataHandler().getData(target).getCubelets().clear();
-                        main.getPlayerDataHandler().getData(target).getLootHistory().clear();
-
-                        String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.Clear");
-                        msg = msg.replaceAll("%player%", name);
-                        sender.sendMessage(Utils.translate(msg));
-
-                        Bukkit.getScheduler().runTaskLater(main, () -> {
-
-                            main.getMenuHandler().reloadAllMenus(target, CubeletsMenu.class);
-                            main.getMenuHandler().reloadAllMenus(target, CraftingMenu.class);
-                            main.getMenuHandler().reloadAllMenus(target, LootHistoryMenu.class);
-
-                            main.getHologramImplementation().reloadHolograms(target);
-
-                            main.getDatabaseHandler().removeCubelets(target.getUniqueId());
-                            main.getDatabaseHandler().removeLootHistory(target.getUniqueId());
-
-                        }, 1L);
-
-                    }
+                        });
+                    }catch(SQLException error){main.getLanguageHandler().send(sender,"Admin.TransactionFailed");}
 
                 }
 

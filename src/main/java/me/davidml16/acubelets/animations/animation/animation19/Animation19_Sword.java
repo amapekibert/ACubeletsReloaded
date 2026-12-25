@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation19;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import com.cryptomorin.xseries.XMaterial;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,17 +13,16 @@ import me.davidml16.acubelets.utils.Sounds;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 import org.bukkit.util.EulerAngle;
 
 import java.util.List;
 
-public class Animation19_Sword extends BukkitRunnable {
+public class Animation19_Sword extends RegionRunnable {
 
 	@Getter
-    private final ArmorStand armorStand;
+    private final VisualActor armorStand;
 
 	private final List<Location> locations;
 
@@ -36,7 +37,7 @@ public class Animation19_Sword extends BukkitRunnable {
 		this.step = step;
 		this.yDif = 0.0;
 
-		ArmorStand armorStand = center.getWorld().spawn(locations.get(step), ArmorStand.class);
+		VisualActor armorStand = VisualActor.spawn(locations.get(step), org.bukkit.entity.EntityType.ARMOR_STAND);
 		armorStand.setSilent(true);
 		armorStand.setVisible(false);
 		armorStand.setItemInHand(XMaterial.DIAMOND_SWORD.parseItem());
@@ -44,14 +45,14 @@ public class Animation19_Sword extends BukkitRunnable {
 		armorStand.setGravity(false);
 		armorStand.setSmall(small);
 		armorStand.setMarker(false);
-		armorStand.setRemoveWhenFarAway(false);
+
 		armorStand.setCustomNameVisible(false);
-		armorStand.setMetadata("ACUBELETS", new FixedMetadataValue(main, Boolean.TRUE));
-		armorStand.teleport(locations.get(step));
+
+		AnimationMotion.move(armorStand, locations.get(step));
 
 		main.getAnimationHandler().getEntities().add(armorStand);
 
-		Sounds.playSound(armorStand.getLocation(), Sounds.MySound.ANVIL_LAND, 0.5F, 3);
+		Sounds.playSound(AnimationMotion.location(armorStand), Sounds.MySound.ANVIL_LAND, 0.5F, 3);
 
 		this.armorStand = armorStand;
 	}
@@ -63,16 +64,16 @@ public class Animation19_Sword extends BukkitRunnable {
 			loc2.setDirection(locations.get(0).clone().add(0, yDif, 0).toVector().subtract(loc2.toVector()));
 		else loc2.setDirection(locations.get(step + 1).clone().add(0, yDif, 0).toVector().subtract(loc2.toVector()));
 
-		armorStand.teleport(loc2);
+		AnimationMotion.move(armorStand, loc2);
 
 		if (step % 2 == 0) {
-			Location particleLoc = armorStand.getLocation()
-					.add(armorStand.getLocation().getDirection().normalize().multiply(-3))
+			Location particleLoc = AnimationMotion.location(armorStand)
+					.add(AnimationMotion.location(armorStand).getDirection().normalize().multiply(-3))
 					.add(0, 1, 0);
 
 			Particle.Spell spellData = new Particle.Spell(Color.fromRGB(255, 255, 255), 1);
 
-			armorStand.getWorld().spawnParticle(
+			me.davidml16.acubelets.utils.RegionEffects.particle(
 					Particle.EFFECT,
 					particleLoc,
 					3,

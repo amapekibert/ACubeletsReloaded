@@ -33,18 +33,18 @@ public class ExecuteType {
     public boolean executeCommand(CommandSender sender, String label, String[] args) {
         if(sender instanceof Player) {
             if (!main.playerHasPermission((Player) sender, "acubelets.admin")) {
-                sender.sendMessage(main.getLanguageHandler().getMessage("Commands.NoPerms"));
+                main.getLanguageHandler().send(sender,"Commands.NoPerms");
                 return false;
             }
         }
 
         if(args.length == 1) {
-            sender.sendMessage("");
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " type create [id] [name]"));
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " type remove [id]"));
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " type template [name]"));
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " type list"));
-            sender.sendMessage("");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " type create [id] [name]");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " type remove [id]");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " type template [name]");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " type list");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
             return false;
         }
 
@@ -55,7 +55,7 @@ public class ExecuteType {
         } else if(args[1].equalsIgnoreCase("create")) {
 
              if (args.length <= 3) {
-                sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " type create [id] [name]"));
+                main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " type create [id] [name]");
                 return false;
             }
 
@@ -67,12 +67,12 @@ public class ExecuteType {
             }
 
             if (id.equalsIgnoreCase("random")) {
-                sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis " + label + " type id its not valid!"));
+                main.getLanguageHandler().send(sender,"Admin.TypeInvalid");
                 return true;
             }
 
             if (main.getCubeletTypesHandler().typeExist(id)) {
-                sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis " + label + " type already exists!"));
+                main.getLanguageHandler().send(sender,"Admin.TypeExists");
                 return true;
             }
 
@@ -84,15 +84,22 @@ public class ExecuteType {
                     config.set("type.expiration", "2w");
                     config.set("type.icon.texture", "base64:eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWYyMmI2YTNhMGYyNGJkZWVhYjJhNmFjZDliMWY1MmJiOTU5NGQ1ZjZiMWUyYzA1ZGRkYjIxOTQxMGM4In19fQ==");
 
-                    List<String> description = Arrays.asList("&7This is the most common type of", "&7Cubelet. Initial scans indicate", "&7that the contents of this cubelet", "&7will be probably basic.");
+                    List<String> description = main.getLanguageHandler().getMessageList(null,"TypeDefaults.Description");
 
                     config.set("type.description", description);
 
-                    List<String> loreAvailable = Arrays.asList("&5Received: &a%received% ago", "&5Expires: &aIn %expires%", "", "%description%", "", "&6Click to open.");
+                    List<String> loreAvailable = main.getLanguageHandler().getMessageList(null,"TypeDefaults.Available");
                     config.set("type.lore.opening.available", loreAvailable);
 
-                    List<String> loreExpired = Arrays.asList("&5Received: &a%received% ago", "&5Expires: &cExpired", "", "%description%", "");
+                    List<String> loreExpired = main.getLanguageHandler().getMessageList(null,"TypeDefaults.Expired");
                     config.set("type.lore.opening.expired", loreExpired);
+                    for(String locale:main.getLanguageHandler().availableLocales()){
+                        config.set("type.translations."+locale+".description",main.getLanguageHandler().getMessageListForLocale(locale,"TypeDefaults.Description"));
+                        config.set("type.translations."+locale+".key.name",main.getLanguageHandler().getMessageForLocale(locale,"TypeDefaults.KeyName").replace("%type%",name.toString()));
+                        config.set("type.translations."+locale+".key.lore",main.getLanguageHandler().getMessageListForLocale(locale,"TypeDefaults.KeyLore"));
+                        config.set("type.translations."+locale+".lore.opening.available",main.getLanguageHandler().getMessageListForLocale(locale,"TypeDefaults.Available"));
+                        config.set("type.translations."+locale+".lore.opening.expired",main.getLanguageHandler().getMessageListForLocale(locale,"TypeDefaults.Expired"));
+                    }
 
                     config.set("type.rarities", new ArrayList<>());
                     config.set("type.rewards", new ArrayList<>());
@@ -100,40 +107,39 @@ public class ExecuteType {
 
                     main.getPluginHandler().reloadAll();
 
-                    sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix()
-                            + " &aSuccesfully created " + label + " type &e" + id + " &awith the name &e" + name));
+                    me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"Admin.TypeCreated").replace("%id%",id).replace("%name%",name));
                     return true;
                 }
             } else {
-                sender.sendMessage(Utils.translate(
-                        main.getLanguageHandler().getPrefix() + " &cThe " + label + " type cannot start with a number, use for example 'normal'."));
+                main.getLanguageHandler().send(sender,"Admin.InvalidCaseTypeId");
                 return false;
             }
         } else if(args[1].equalsIgnoreCase("remove")) {
             if (args.length < 3) {
-                sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " type remove [id]"));
+                main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " type remove [id]");
                 return false;
             }
 
             String id = args[2].toLowerCase();
 
             if (!main.getCubeletTypesHandler().typeExist(id)) {
-                sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis " + label + " type no exists!"));
+                main.getLanguageHandler().send(sender,"Admin.TypeMissing");
                 return true;
             }
 
+            if(main.getCubeletOpenHandler().hasPending()||main.getCubeletCraftingHandler().hasPending()||!main.getAnimationHandler().getTasks().isEmpty()){main.getLanguageHandler().send(sender,"Admin.ReloadBusy");return false;}
             if (!Character.isDigit(id.charAt(0))) {
 
                 if (main.getCubeletTypesHandler().removeType(id)) {
 
                     for(Player p : Bukkit.getServer().getOnlinePlayers()) {
-
+                        me.davidml16.acubelets.utils.RegionTasks.entity(main,p,()->{
                         if(main.getMenuHandler().hasOpenedMenu(p, CubeletsMenu.class)) p.closeInventory();
                         if(main.getMenuHandler().hasOpenedMenu(p, TypeConfigMenu.class)) p.closeInventory();
                         if(main.getMenuHandler().hasOpenedMenu(p, RewardsMenu.class)) p.closeInventory();
                         if(main.getMenuHandler().hasOpenedMenu(p, RaritiesMenu.class)) p.closeInventory();
                         if(main.getMenuHandler().hasOpenedMenu(p, AnimationsMenu.class)) p.closeInventory();
-
+                        });
                     }
 
                     main.getCubeletTypesHandler().getTypes().remove(id);
@@ -142,26 +148,25 @@ public class ExecuteType {
 
                     for(Player p : Bukkit.getServer().getOnlinePlayers()) {
 
-                        main.getPlayerDataHandler().getData(p).getCubelets().removeIf(cubelet -> cubelet.getType().equalsIgnoreCase(id));
+                        var profile=main.getPlayerDataHandler().getData(p);if(profile!=null)profile.getCubelets().removeIf(cubelet -> cubelet.getType().equalsIgnoreCase(id));
 
                     }
 
-                    sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &aSuccesfully removed " + label + " type &e" + id + "&a!"));
+                    me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"Admin.TypeRemoved").replace("%id%",id));
                     return true;
 
                 }
             } else {
-                sender.sendMessage(Utils.translate(
-                        main.getLanguageHandler().getPrefix() + " &cThe " + label + " type cannot start with a number, use for example 'normal'."));
+                main.getLanguageHandler().send(sender,"Admin.InvalidCaseTypeId");
                 return false;
             }
         } else if(args[1].equalsIgnoreCase("template")) {
             if (args.length < 3) {
-                sender.sendMessage("");
-                sender.sendMessage(Utils.translate(" &cUsage: /" + label + " type template [name]"));
-                sender.sendMessage("");
-                sender.sendMessage(Utils.translate(" &aAvailable templates: &e" + templates));
-                sender.sendMessage("");
+                me.davidml16.acubelets.localization.Text.send(sender,"");
+                main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " type template [name]");
+                me.davidml16.acubelets.localization.Text.send(sender,"");
+                me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(me.davidml16.acubelets.localization.Text.ui("F408410f8dd00") + templates));
+                me.davidml16.acubelets.localization.Text.send(sender,"");
                 return false;
             }
 
@@ -170,28 +175,28 @@ public class ExecuteType {
             if(!template.equalsIgnoreCase("*")) {
 
                 if (!templates.contains(template.toLowerCase())) {
-                    sender.sendMessage("");
-                    sender.sendMessage(Utils.translate(" &cThis template not exists"));
-                    sender.sendMessage("");
-                    sender.sendMessage(Utils.translate(" &aAvailable templates: &e" + templates));
-                    sender.sendMessage("");
+                    me.davidml16.acubelets.localization.Text.send(sender,"");
+                    me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fb7d80f641bc3")));
+                    me.davidml16.acubelets.localization.Text.send(sender,"");
+                    me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(me.davidml16.acubelets.localization.Text.ui("F408410f8dd00") + templates));
+                    me.davidml16.acubelets.localization.Text.send(sender,"");
                     return false;
                 }
 
-                sender.sendMessage("");
+                me.davidml16.acubelets.localization.Text.send(sender,"");
                 donwloadTemplate(sender, template);
-                sender.sendMessage("");
-                sender.sendMessage(Utils.translate(" &aPlease use /" + label + " reload, to load it"));
-                sender.sendMessage("");
+                me.davidml16.acubelets.localization.Text.send(sender,"");
+                me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(me.davidml16.acubelets.localization.Text.ui("F68b694a8e7ed") + label + me.davidml16.acubelets.localization.Text.ui("F2d626574a451")));
+                me.davidml16.acubelets.localization.Text.send(sender,"");
 
 
             } else {
 
-                sender.sendMessage("");
+                me.davidml16.acubelets.localization.Text.send(sender,"");
                 for(String temp : templates) donwloadTemplate(sender, temp);
-                sender.sendMessage("");
-                sender.sendMessage(Utils.translate(" &aPlease use /" + label + " reload, to load it"));
-                sender.sendMessage("");
+                me.davidml16.acubelets.localization.Text.send(sender,"");
+                me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(me.davidml16.acubelets.localization.Text.ui("F68b694a8e7ed") + label + me.davidml16.acubelets.localization.Text.ui("F2d626574a451")));
+                me.davidml16.acubelets.localization.Text.send(sender,"");
 
             }
 
@@ -246,7 +251,7 @@ public class ExecuteType {
             e.printStackTrace();
         }
 
-        sender.sendMessage(Utils.translate(" &aTemplate '&6" + template + "&a' has been downloaded successfully"));
+        me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(me.davidml16.acubelets.localization.Text.ui("F1d875b5674aa") + template + me.davidml16.acubelets.localization.Text.ui("F925d785bcdd5")));
 
     }
 

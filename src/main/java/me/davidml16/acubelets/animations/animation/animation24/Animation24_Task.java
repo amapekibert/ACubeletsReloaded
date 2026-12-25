@@ -1,5 +1,8 @@
 package me.davidml16.acubelets.animations.animation.animation24;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
+import me.davidml16.acubelets.utils.RegionTasks;
 import com.cryptomorin.xseries.XMaterial;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
@@ -14,9 +17,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Entity;
-import org.bukkit.scheduler.BukkitTask;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -25,9 +26,9 @@ import java.util.List;
 public class Animation24_Task extends Animation {
 
 	private final List<Animation24_Item> items = new ArrayList<>();
-	private ArmorStand armorStand;
+	private VisualActor armorStand;
 	private List<Location> circleLocations;
-	private BukkitTask spawnItemsRunnable, removeItemsRunnable;
+	private ScheduledTask spawnItemsRunnable, removeItemsRunnable;
 	private double boxLocIncrease = -1.50;
 	private int circleInitialStep = 0;
 	private float rotation;
@@ -51,8 +52,8 @@ public class Animation24_Task extends Animation {
 			newBoxLoc.add(0.0D, this.boxLocIncrease, 0.0D);
 
 			if (armorStand != null) {
-				armorStand.teleport(newBoxLoc);
-				UtilParticles.display(Particles.CLOUD, armorStand.getLocation().clone().add(0, 1.25, 0), 1);
+				AnimationMotion.move(armorStand, newBoxLoc);
+				UtilParticles.display(Particles.CLOUD, AnimationMotion.location(armorStand).clone().add(0, 1.25, 0), 1);
 			}
 		}
 
@@ -121,7 +122,7 @@ public class Animation24_Task extends Animation {
 		if (time == 345) Sounds.playSound(getCubeletBox().getLocation(), Sounds.MySound.LEVEL_UP, 0.5F, 1F);
 
 		if (time == 449) {
-			removeItemsRunnable = Bukkit.getScheduler().runTaskTimer(getMain(), () -> {
+			removeItemsRunnable = RegionTasks.regionTimer(getMain(), getCubeletBox().getOriginalLocation(), () -> {
 				if (items.size() > 0) {
 					removeRandomItem();
 				}
@@ -152,7 +153,7 @@ public class Animation24_Task extends Animation {
 
 		getMain().getAnimationHandler().getEntities().add(armorStand);
 
-		spawnItemsRunnable = Bukkit.getScheduler().runTaskTimer(getMain(), () -> {
+		spawnItemsRunnable = RegionTasks.regionTimer(getMain(), getCubeletBox().getOriginalLocation(), () -> {
 			if (items.size() < 8) {
 				Animation24_Item item = new Animation24_Item(getMain(), getMain().getCubeletRewardHandler()
 						.processReward(getCubeletType()), getCubeletBox().getOriginalLocation()
@@ -176,16 +177,16 @@ public class Animation24_Task extends Animation {
 
 		try {
 			for (Animation24_Item item : items) {
-				Entity itemEntity = item.getArmorStandItem();
+				VisualActor itemEntity = item.getArmorStandItem();
 				if (itemEntity != null) {
 					getMain().getAnimationHandler().getEntities().remove(itemEntity);
-					itemEntity.remove();
+					AnimationMotion.remove(itemEntity);
 				}
 
-				Entity nameEntity = item.getArmorStandName();
+				VisualActor nameEntity = item.getArmorStandName();
 				if (nameEntity != null) {
 					getMain().getAnimationHandler().getEntities().remove(nameEntity);
-					nameEntity.remove();
+					AnimationMotion.remove(nameEntity);
 				}
 			}
 		} catch (IllegalStateException | NullPointerException ignored) {
@@ -193,14 +194,14 @@ public class Animation24_Task extends Animation {
 
 		if (armorStand != null) {
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
-			armorStand.remove();
+			AnimationMotion.remove(armorStand);
 		}
 	}
 
 	@Override
 	public void onPreRewardReveal() {
 
-		if (armorStand != null) Sounds.playSound(armorStand.getLocation(), Sounds.MySound.EXPLODE, 0.5F, 1F);
+		if (armorStand != null) Sounds.playSound(AnimationMotion.location(armorStand), Sounds.MySound.EXPLODE, 0.5F, 1F);
 
 		getMain().getFireworkUtil()
 				.spawn(getCubeletBox().getLocation()
@@ -212,7 +213,7 @@ public class Animation24_Task extends Animation {
 	@Override
 	public void onRewardReveal() {
 		if (armorStand != null) {
-			armorStand.remove();
+			AnimationMotion.remove(armorStand);
 			armorStand = null;
 		}
 
@@ -229,17 +230,17 @@ public class Animation24_Task extends Animation {
 	public void removeRandomItem() {
 		Animation24_Item item = items.get(0);
 
-		Entity itemEntity = item.getArmorStandItem();
+		VisualActor itemEntity = item.getArmorStandItem();
 		if (itemEntity != null) {
 			Sounds.playSound(itemEntity.getLocation(), Sounds.MySound.PISTON_RETRACT, 0.5F, 3);
 			getMain().getAnimationHandler().getEntities().remove(itemEntity);
-			itemEntity.remove();
+			AnimationMotion.remove(itemEntity);
 		}
 
-		Entity nameEntity = item.getArmorStandName();
+		VisualActor nameEntity = item.getArmorStandName();
 		if (nameEntity != null) {
 			getMain().getAnimationHandler().getEntities().remove(nameEntity);
-			nameEntity.remove();
+			AnimationMotion.remove(nameEntity);
 		}
 
 		items.remove(item);

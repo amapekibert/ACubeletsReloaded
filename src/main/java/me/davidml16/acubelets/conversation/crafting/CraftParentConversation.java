@@ -20,11 +20,11 @@ public class CraftParentConversation implements ConversationAbandonedListener, C
         this.main = main;
     }
 
-    public Conversation getConversation(Player paramPlayer) {
-        Conversation conversation = (new ConversationFactory(main)).withModality(true).withLocalEcho(false).withFirstPrompt(new RewardMenuOptions()).withTimeout(3600).thatExcludesNonPlayersWithMessage("").addConversationAbandonedListener(this).buildConversation(paramPlayer);
+    public me.davidml16.acubelets.conversation.RegionConversation getConversation(Player paramPlayer) {
+        me.davidml16.acubelets.conversation.RegionConversation conversation = new me.davidml16.acubelets.conversation.RegionConversation(main,paramPlayer,new RewardMenuOptions());
         conversation.getContext().setSessionData("player", paramPlayer);
 
-        main.getConversationHandler().addConversation(paramPlayer);
+
 
         return conversation;
     }
@@ -39,16 +39,16 @@ public class CraftParentConversation implements ConversationAbandonedListener, C
                 case "1":
                     List<String> cubelets = new ArrayList<>(main.getCubeletTypesHandler().getTypes().keySet());
 
-                    return new CommonStringPrompt(main,this, false, ChatColor.YELLOW + "  Enter crafted cubelet, \"cancel\" to return.\n  Available cubelets: " + cubelets + "\n\n ", "cubeletType");
+                    return new CommonStringPrompt(main,this, false, () -> ChatColor.YELLOW + me.davidml16.acubelets.localization.Text.ui("Fbfa465b2a0b0") + cubelets + "\n\n ", "cubeletType");
                 case "2":
-                    return new NumericIntegerRangePrompt(main, this, ChatColor.YELLOW + "  Enter craft icon slot, \"cancel\" to return.\n  Range: 0 to " + (main.getCubeletCraftingHandler().getInventorySizeRows() - 1) * 9 + "\n\n ", "slot", 0, (main.getCubeletCraftingHandler().getInventorySizeRows() - 1) * 9);
+                    return new NumericIntegerRangePrompt(main, this, () -> ChatColor.YELLOW + me.davidml16.acubelets.localization.Text.ui("Facd94e666452") + (main.getCubeletCraftingHandler().getInventorySizeRows() - 1) * 9 + "\n\n ", "slot", 0, (main.getCubeletCraftingHandler().getInventorySizeRows() - 1) * 9);
                 case "3":
                     if(param1ConversationContext.getSessionData("cubeletType") != null
                             && param1ConversationContext.getSessionData("slot") != null) {
                         String cubeletType = (String) param1ConversationContext.getSessionData("cubeletType");
 
                         if(main.getCubeletTypesHandler().getTypeBydId(cubeletType) == null) {
-                            return new ErrorPrompt(main, this, "\n" + ChatColor.RED + "  The crafted cubelet type not exists!\n  Write anything to continue\n ");
+                            return new ErrorPrompt(main, this, () -> "\n" + ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("F8ac5dd46b047"));
                         }
 
                         int slot = (int) param1ConversationContext.getSessionData("slot");
@@ -57,8 +57,8 @@ public class CraftParentConversation implements ConversationAbandonedListener, C
                         main.getCubeletCraftingHandler().getCrafts().add(craftParent);
                         main.getCubeletCraftingHandler().saveCrafting();
 
-                        param1ConversationContext.getForWhom().sendRawMessage("\n" + Utils.translate(main.getLanguageHandler().getPrefix()
-                                + " &aYou added craft for the cubelet &e" + craftParent.getCubeletType()));
+                        me.davidml16.acubelets.localization.Text.send((Player)param1ConversationContext.getSessionData("player"),"\n" + Utils.translate(main.getLanguageHandler().getPrefix()
+                                + me.davidml16.acubelets.localization.Text.ui("Fc266fbb75842") + craftParent.getCubeletType()));
 
                         Sounds.playSound((Player) param1ConversationContext.getSessionData("player"),
                                 ((Player) param1ConversationContext.getSessionData("player")).getLocation(), Sounds.MySound.ANVIL_USE, 10, 3);
@@ -74,7 +74,7 @@ public class CraftParentConversation implements ConversationAbandonedListener, C
                         return Prompt.END_OF_CONVERSATION;
                         
                     } else {
-                        return new ErrorPrompt(main, this, "\n" + ChatColor.RED + "  You need to setup cubeletType and Slot to save craft!\n  Write anything to continue\n ");
+                        return new ErrorPrompt(main, this, () -> "\n" + ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("F487c5333c1e2"));
                     }
                 case "4":
                     return new ConfirmExitPrompt(main, this);
@@ -85,25 +85,25 @@ public class CraftParentConversation implements ConversationAbandonedListener, C
 
         public String getPromptText(ConversationContext param1ConversationContext) {
             String cadena = "";
-            cadena += ChatColor.GOLD + "" + ChatColor.BOLD + "\n  CUBELET CRAFT CREATION MENU\n";
+            cadena += ChatColor.GOLD + "" + ChatColor.BOLD + me.davidml16.acubelets.localization.Text.ui("Fd9d0618b29f1");
             cadena += ChatColor.GREEN + " \n";
 
             if (param1ConversationContext.getSessionData("cubeletType") == null) {
-                cadena += ChatColor.RED + "    1 " + ChatColor.GRAY + "- Set crafted cubelet (" + ChatColor.RED + "none" + ChatColor.GRAY + ")\n";
+                cadena += ChatColor.RED + "    1 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("Fdd30fa54447f") + ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("Unset") + ChatColor.GRAY + ")\n";
             } else {
-                cadena += ChatColor.GREEN + "    1 " + ChatColor.GRAY + "- Set crafted cubelet (" + ChatColor.YELLOW + param1ConversationContext.getSessionData("cubeletType") + ChatColor.GRAY + ")\n";
+                cadena += ChatColor.GREEN + "    1 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("Fdd30fa54447f") + ChatColor.YELLOW + param1ConversationContext.getSessionData("cubeletType") + ChatColor.GRAY + ")\n";
             }
 
             if (param1ConversationContext.getSessionData("slot") == null) {
-                cadena += ChatColor.RED + "    2 " + ChatColor.GRAY + "- Set craft icon slot (" + ChatColor.RED + "none" + ChatColor.GRAY + ")\n";
+                cadena += ChatColor.RED + "    2 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F19fba03e5e0c") + ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("Unset") + ChatColor.GRAY + ")\n";
             } else {
-                cadena += ChatColor.GREEN + "    2 " + ChatColor.GRAY + "- Set craft icon slot (" + ChatColor.YELLOW + param1ConversationContext.getSessionData("slot") +  ChatColor.GRAY + ")\n";
+                cadena += ChatColor.GREEN + "    2 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F19fba03e5e0c") + ChatColor.YELLOW + param1ConversationContext.getSessionData("slot") +  ChatColor.GRAY + ")\n";
             }
 
-            cadena += ChatColor.GREEN + "    3 " + ChatColor.GRAY + "- Save\n";
-            cadena += ChatColor.GREEN + "    4 " + ChatColor.GRAY + "- Exit and discard\n";
+            cadena += ChatColor.GREEN + "    3 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F487971bd6e6d");
+            cadena += ChatColor.GREEN + "    4 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F5bc54a955f57");
             cadena += ChatColor.GREEN + " \n";
-            cadena += ChatColor.GOLD + "" + ChatColor.YELLOW + "  Choose the option: \n";
+            cadena += ChatColor.GOLD + "" + ChatColor.YELLOW + me.davidml16.acubelets.localization.Text.ui("F4008b329a915");
             cadena += ChatColor.GREEN + " \n";
             return cadena;
         }

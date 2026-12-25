@@ -33,19 +33,19 @@ public class EditRewardCommandsMenu extends Menu {
 
         Reward reward = (Reward) getAttribute(AttrType.REWARD_ATTR);
 
-        List<CommandObject> commands = reward.getCommands();
+        List<CommandObject> commands = new java.util.ArrayList<>(reward.getCommands());
 
         if(page > 0 && commands.size() < (page * 21) + 1) {
             openPage(getPage() - 1);
             return;
         }
 
-        Inventory gui = createInventory(45, "%reward% | Commands".replaceAll("%reward%", reward.getId()));
+        Inventory gui = createInventory(45, me.davidml16.acubelets.localization.Text.ui("F5a4dd7381375").replaceAll("%reward%", reward.getId()));
 
         ItemStack edge = new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack();
-        ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(Utils.translate("&aBack to config")).toItemStack();
+        ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuBackToConfiga")).toItemStack();
 
-        ItemStack newCommand = new ItemBuilder(XMaterial.SUNFLOWER.parseItem()).setName(Utils.translate("&aCreate new command")).toItemStack();
+        ItemStack newCommand = new ItemBuilder(XMaterial.SUNFLOWER.parseItem()).setName(Utils.translate(me.davidml16.acubelets.localization.Text.ui("F84f9451801b4"))).toItemStack();
 
         fillBorders(edge);
 
@@ -57,13 +57,13 @@ public class EditRewardCommandsMenu extends Menu {
             gui.setItem(i, null);
 
         if (page > 0) {
-            gui.setItem(18, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(Utils.translate("&aPrevious page")).toItemStack());
+            gui.setItem(18, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuPreviousPagea")).toItemStack());
         } else {
             gui.setItem(18, new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack());
         }
 
         if (commands.size() > (page + 1) * 21) {
-            gui.setItem(26, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(Utils.translate("&aNext page")).toItemStack());
+            gui.setItem(26, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuNextPagea")).toItemStack());
         } else {
             gui.setItem(26, new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack());
         }
@@ -81,20 +81,20 @@ public class EditRewardCommandsMenu extends Menu {
                         .setName(Utils.translate("&a" + command.getId()))
                         .setLore(
                                 "",
-                                Utils.translate(" &7Command: &6" + command.getCommand()),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F87243f0019c9") + command.getCommand()),
                                 "",
-                                Utils.translate("&eLeft-Click » &aRemove command "),
-                                Utils.translate("&eRight-Click » &aEdit command ")
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fde696e705987")),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F2330aca56a43"))
                         ).toItemStack());
 
             }
 
         } else {
 
-            gui.setItem(22, new ItemBuilder(XMaterial.RED_STAINED_GLASS_PANE.parseItem()).setName(Utils.translate("&cAny commands added")).setLore(
+            gui.setItem(22, new ItemBuilder(XMaterial.RED_STAINED_GLASS_PANE.parseItem()).setName(Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fca668c9a4755"))).setLore(
                     "",
-                    Utils.translate(" &7You dont have any "),
-                    Utils.translate(" &7commands added. "),
+                    Utils.translate(me.davidml16.acubelets.localization.Text.ui("F2b191330b40a")),
+                    Utils.translate(me.davidml16.acubelets.localization.Text.ui("F8879fce90a8f")),
                     ""
             ).toItemStack());
 
@@ -151,8 +151,8 @@ public class EditRewardCommandsMenu extends Menu {
                 reward.getCommands().remove(commandObject);
                 reward.recreateCommands();
 
-                player.sendMessage(Utils.translate(getMain().getLanguageHandler().getPrefix()
-                        + " &aYou removed &e" + commandObject.getId() + " &afrom commands of reward &e" + reward.getId()));
+                me.davidml16.acubelets.localization.Text.send(player,Utils.translate(getMain().getLanguageHandler().getPrefix()
+                        + me.davidml16.acubelets.localization.Text.ui("Fbe70f162def7") + commandObject.getId() + me.davidml16.acubelets.localization.Text.ui("Ff71a30fdacde") + reward.getId()));
 
                 reloadMenu();
 

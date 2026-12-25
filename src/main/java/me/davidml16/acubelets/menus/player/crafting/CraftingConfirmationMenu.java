@@ -36,7 +36,7 @@ public class CraftingConfirmationMenu extends Menu {
 
         player.updateInventory();
 
-        GUILayout guiLayout = getMain().getLayoutHandler().getLayout("craftingconfirmation");
+        GUILayout guiLayout = getMain().getLayoutHandler().getLayout("craftingconfirmation",getOwner());
 
         Inventory gui = createInventory(InventoryType.HOPPER, guiLayout.getMessage("Title"));
         CraftParent craftParent = getMain().getCubeletCraftingHandler().getCraftById(id);
@@ -51,7 +51,7 @@ public class CraftingConfirmationMenu extends Menu {
 
                     if(ingredient.getCraftType() == CraftType.CUBELET)
                         lore.add(Utils.translate(guiLayout.getMessage("Ingredients.Ingredient.Cubelet")
-                                .replaceAll("%name%", Utils.removeColors(getMain().getCubeletTypesHandler().getTypeBydId(ingredient.getName()).getName()))
+                                .replaceAll("%name%", Utils.removeColors(getMain().getCubeletTypesHandler().getTypeBydId(ingredient.getName()).getName(getOwner())))
                                 .replaceAll("%amount%", ""+ingredient.getAmount())
                         ));
                     else if(ingredient.getCraftType() == CraftType.MONEY)
@@ -103,21 +103,11 @@ public class CraftingConfirmationMenu extends Menu {
             String cubeletType = (String) getAttribute(AttrType.CUSTOM_ID_ATTR);
             CraftParent craft = getMain().getCubeletCraftingHandler().getCraftById(cubeletType);
 
-            if(!getMain().getCubeletCraftingHandler().haveIngredients(player, craft)) {
-                player.sendMessage(getMain().getLayoutHandler().getLayout("crafting").getMessage("NoAfford"));
-                return;
-            }
-
-            getMain().getCubeletCraftingHandler().removeIngredients(player, craft);
-            try {
-                getMain().getTransactionHandler().giveCubelet(player.getUniqueId(), craft.getCubeletType(), 1);
-            } catch (SQLException throwables) {
-                throwables.printStackTrace();
-            }
-
-            new CubeletsMenu(getMain(), player).open();
-
-            playSound(SoundType.ANVIL_USE);
+            getMain().getCubeletCraftingHandler().craft(player,craft,success->{
+                if(!success){me.davidml16.acubelets.localization.Text.send(player,getMain().getLayoutHandler().getLayout("crafting",player).getMessage("NoAfford"));return;}
+                new CubeletsMenu(getMain(),player).open();
+                playSound(SoundType.ANVIL_USE);
+            });
 
         } else if(slot == 3) {
 

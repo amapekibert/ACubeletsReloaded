@@ -1,19 +1,20 @@
 package me.davidml16.acubelets.animations.animation.animation24;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.objects.rewards.Reward;
 import me.davidml16.acubelets.utils.Sounds;
 import me.davidml16.acubelets.utils.Utils;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.metadata.FixedMetadataValue;
 
 import java.util.List;
 
 public class Animation24_Item {
 
-	private final ArmorStand armorStandItem;
-	private final ArmorStand armorStandName;
+	private final VisualActor armorStandItem;
+	private final VisualActor armorStandName;
 
 	private final Reward reward;
 
@@ -32,43 +33,42 @@ public class Animation24_Item {
 
 		Location targetLocation = locations.get(initialStep);
 
-		ArmorStand armorStandItem = center.getWorld().spawn(locations.get(initialStep), ArmorStand.class);
+		VisualActor armorStandItem = VisualActor.spawn(locations.get(initialStep), org.bukkit.entity.EntityType.ARMOR_STAND);
 		armorStandItem.setSilent(true);
 		armorStandItem.setVisible(false);
 		armorStandItem.setGravity(false);
 		armorStandItem.setHelmet(reward.getIcon());
 		armorStandItem.setSmall(true);
 		armorStandItem.setMarker(false);
-		armorStandItem.setRemoveWhenFarAway(false);
+
 		armorStandItem.setCustomNameVisible(false);
-		armorStandItem.setMetadata("ACUBELETS", new FixedMetadataValue(main, Boolean.TRUE));
+
 		main.getAnimationHandler().getEntities().add(armorStandItem);
 
-		ArmorStand armorStandName = center.getWorld().spawn(targetLocation.clone().add(0, 0.35, 0), ArmorStand.class);
+		VisualActor armorStandName = VisualActor.spawn(targetLocation.clone().add(0, 0.35, 0), org.bukkit.entity.EntityType.ARMOR_STAND);
 		armorStandName.setSilent(true);
 		armorStandName.setVisible(false);
 		armorStandName.setGravity(false);
 		armorStandName.setHelmet(null);
 		armorStandName.setSmall(true);
 		armorStandName.setMarker(false);
-		armorStandName.setRemoveWhenFarAway(false);
-		armorStandName.setCustomName(Utils.translate(reward.getName()));
-		armorStandName.setCustomNameVisible(true);
-		armorStandName.setMetadata("ACUBELETS", new FixedMetadataValue(main, Boolean.TRUE));
-		armorStandName.teleport(center.clone().add(0, 0.45, 0));
+
+		me.davidml16.acubelets.localization.AnimationNames.show(main,armorStandName,reward);
+
+		AnimationMotion.move(armorStandName, center.clone().add(0, 0.45, 0));
 		main.getAnimationHandler().getEntities().add(armorStandName);
 
-		Sounds.playSound(armorStandItem.getLocation(), Sounds.MySound.PISTON_EXTEND, 0.5F, 3);
+		Sounds.playSound(AnimationMotion.location(armorStandItem), Sounds.MySound.PISTON_EXTEND, 0.5F, 3);
 
 		this.armorStandItem = armorStandItem;
 		this.armorStandName = armorStandName;
 	}
 
-	public ArmorStand getArmorStandItem() {
+	public VisualActor getArmorStandItem() {
 		return armorStandItem;
 	}
 
-	public ArmorStand getArmorStandName() {
+	public VisualActor getArmorStandName() {
 		return armorStandName;
 	}
 
@@ -95,8 +95,8 @@ public class Animation24_Item {
 	public void Tick() {
 		Location targetLocation = locations.get(circleStep);
 
-		armorStandItem.teleport(targetLocation);
-		armorStandName.teleport(targetLocation.clone().add(0, 0.35, 0));
+		AnimationMotion.move(armorStandItem, targetLocation);
+		AnimationMotion.move(armorStandName, targetLocation.clone().add(0, 0.35, 0));
 
 		if (!active) return;
 		if (speedRate <= 0) return;

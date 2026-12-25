@@ -1,4 +1,6 @@
-# ACubelets plugin
+# ACubelets 2.7.4 — Folia-first fork
+
+Requires Java 21. Build: `./gradlew clean build`. One artifact, `build/libs/ACubelets-2.7.4.jar`. See [FOLIA-MIGRATION.md](FOLIA-MIGRATION.md) for remaining implementation constraints.
 
 ACubelets are a crate-like plugin.
 Each item you can get from a cubelet has a rarity, this
@@ -50,13 +52,17 @@ Examples of conventional commit prefixes: feat, fix, chore, docs, refactor, test
 ```bash
 cd <project_root_directory>
 chmod +x ./gradlew
-./gradlew build
+./gradlew clean build
 ```
 > Windows
 ```powershell
 cd <project_root_directory>
-.\gradlew.bat build
+.\gradlew.bat clean build
 ```
 Find the compiled jar in `build/libs` directory
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/IDavidML/ACubelets)
+
+## Building the Folia-first fork
+
+Java 21 / Minecraft 1.21.11: `./gradlew clean build`. The single plugin artifact is built against Folia API and includes `folia-supported: true` by default. See [FOLIA-MIGRATION.md](FOLIA-MIGRATION.md) for the implementation and remaining boundaries.

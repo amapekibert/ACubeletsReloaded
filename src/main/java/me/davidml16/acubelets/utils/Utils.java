@@ -52,12 +52,14 @@ public class Utils {
     }
 
     public static String translate(String msg) {
+        if (msg == null) return "";
+        if (msg.indexOf('<') >= 0 || msg.contains("&#")) return me.davidml16.acubelets.localization.Text.markup(null,msg);
         if (XMaterial.supports(1, 16)) msg = translateHexColorCodes(msg);
         return ChatColor.translateAlternateColorCodes('&', msg);
     }
 
     public static String removeColors(String msg) {
-        return msg == null ? null : STRIP_COLOR_PATTERN.matcher(msg).replaceAll("");
+        return msg == null ? null : me.davidml16.acubelets.localization.Text.plain(msg);
     }
 
     public static ChatColor fromRGB(int r, int g, int b) {
@@ -73,7 +75,7 @@ public class Utils {
 
     public static ChatColor getColorByText(String text) {
         for (ChatColor color : colorMap.keySet())
-            if (text.contains("&" + color.getChar())) return color;
+            if (text.contains("&" + color.getChar()) || text.contains("§" + color.getChar()) || text.toLowerCase(java.util.Locale.ROOT).contains("<" + color.name().toLowerCase(java.util.Locale.ROOT) + ">")) return color;
         return ChatColor.WHITE;
     }
 

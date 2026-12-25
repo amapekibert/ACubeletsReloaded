@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation6;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
 import me.davidml16.acubelets.animations.Animation;
@@ -9,8 +11,6 @@ import me.davidml16.acubelets.utils.ParticlesAPI.UtilParticles;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Entity;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -23,7 +23,7 @@ public class Animation6_Task extends Animation {
 		super(main, animationSettings);
 	}
 
-	private ArmorStand armorStand;
+	private VisualActor armorStand;
 	private Location armorStandLocation;
 
 	private Location pc1, pc2;
@@ -38,31 +38,31 @@ public class Animation6_Task extends Animation {
 		if(time == 0) {
 
 			Animation6_Rabbit ball = new Animation6_Rabbit(getMain(), getBoxLocation().clone().add(1, 0, 1), 135);
-			ball.runTaskTimer(getMain(), 0L, 1L);
+			ball.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			rabbits.add(ball);
 
 			startRunnable("music", 0L, 1L);
 
 			armorStand = ASSpawner.spawn(getMain(), getCubeletBox(), getCubeletType(), false);
-			armorStandLocation = armorStand.getLocation();
+			armorStandLocation = AnimationMotion.location(armorStand);
 			getMain().getAnimationHandler().getEntities().add(armorStand);
 
 		} else if(time == 10) {
 
 			Animation6_Rabbit rabbit = new Animation6_Rabbit(getMain(), getBoxLocation().clone().add(-1, 0, 1), -135);
-			rabbit.runTaskTimer(getMain(), 0L, 1L);
+			rabbit.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			rabbits.add(rabbit);
 
 		} else if(time == 20) {
 
 			Animation6_Rabbit rabbit = new Animation6_Rabbit(getMain(), getBoxLocation().clone().add(-1, 0, -1), -45);
-			rabbit.runTaskTimer(getMain(), 0L, 1L);
+			rabbit.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			rabbits.add(rabbit);
 
 		} else if(time == 30) {
 
 			Animation6_Rabbit rabbit = new Animation6_Rabbit(getMain(), getBoxLocation().clone().add(1, 0, -1), 45);
-			rabbit.runTaskTimer(getMain(), 0L, 1L);
+			rabbit.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			rabbits.add(rabbit);
 
 		}
@@ -74,7 +74,7 @@ public class Animation6_Task extends Animation {
 				if (time <= 50)
 					armorStandLocation.add(0, 0.02, 0);
 
-				armorStand.teleport(armorStandLocation);
+				AnimationMotion.move(armorStand, armorStandLocation);
 				armorStand.setHeadPose(armorStand.getHeadPose().add(0, rotSpeed, 0));
 				rotSpeed += 0.0030;
 
@@ -118,15 +118,15 @@ public class Animation6_Task extends Animation {
 			for(Animation6_Rabbit rabbit : rabbits) {
 				rabbit.cancel();
 				if(getMain().getAnimationHandler().getEntities().contains(rabbit.getEntity())) {
-					Entity entity = rabbit.getEntity();
-					if(entity != null) entity.remove();
+					VisualActor entity = rabbit.getEntity();
+					if(entity != null) AnimationMotion.remove(entity);
 					getMain().getAnimationHandler().getEntities().remove(entity);
 				}
 			}
 		} catch(IllegalStateException | NullPointerException ignored) {}
 
 		if(getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			if(armorStand != null) armorStand.remove();
+			if(armorStand != null) AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 		}
 
@@ -149,14 +149,14 @@ public class Animation6_Task extends Animation {
 
 		cancelRunnable("music");
 
-		armorStand.remove();
+		AnimationMotion.remove(armorStand);
 		armorStand = null;
 
 		for(Animation6_Rabbit rabbit : rabbits) {
 			rabbit.cancel();
 			if(getMain().getAnimationHandler().getEntities().contains(rabbit.getEntity())) {
-				Entity entity = rabbit.getEntity();
-				if(entity != null) entity.remove();
+				VisualActor entity = rabbit.getEntity();
+				if(entity != null) AnimationMotion.remove(entity);
 				getMain().getAnimationHandler().getEntities().remove(entity);
 			}
 		}

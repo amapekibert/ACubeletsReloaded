@@ -40,7 +40,11 @@ public interface HologramImplementation {
 
     void rewardHologram(CubeletMachine box, Reward reward);
 
-    void showTextAndIcon(CubeletMachine box, List<String> lines, ItemStack item);
+    default void showRewardPreview(CubeletMachine box,Reward reward){
+        box.setPreviewReward(reward);
+        showTextAndIcon(box,p->List.of(reward.getName(p),"","%reward_icon%"),reward.getIcon());
+    }
+    void showTextAndIcon(CubeletMachine box, java.util.function.Function<Player,List<String>> lines, ItemStack item);
 
     void moveHologramShowTextAndIcon(CubeletMachine box, List<String> lines);
 

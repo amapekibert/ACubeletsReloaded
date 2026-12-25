@@ -34,7 +34,7 @@ public class PlayerAnimationMenu extends Menu {
 
 		player.updateInventory();
 
-		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("animations");
+		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("animations",getOwner());
 
 		Profile profile = getMain().getPlayerDataHandler().getData(player);
 		if (!profile.getAnimation().equalsIgnoreCase("random")) {
@@ -207,7 +207,7 @@ public class PlayerAnimationMenu extends Menu {
 	private ItemStack getItem(GUILayout guiLayout, AnimationSettings animationSettings, String status, ItemStack itemStack) {
 
 		String name = guiLayout.getMessage("Items.Animation." + status + ".Name")
-				.replaceAll("%animation%", animationSettings.getFormatedDisplayName());
+				.replaceAll("%animation%", java.util.regex.Matcher.quoteReplacement(localizedAnimationName(animationSettings)));
 		List<String> lore = guiLayout.getMessageList("Items.Animation." + status + ".Lore");
 
 		ItemStack item;
@@ -217,6 +217,11 @@ public class PlayerAnimationMenu extends Menu {
 
 		return NBTEditor.set(item, status.toLowerCase(), NBTEditor.CUSTOM_DATA, "status");
 	}
+
+    private String localizedAnimationName(AnimationSettings settings) {
+        Object value = getMain().getLanguageHandler().value(getOwner(), "Animations." + settings.getId());
+        return value instanceof String text ? me.davidml16.acubelets.localization.Text.markup(getOwner(), text) : settings.getFormatedDisplayName();
+    }
 
 	private ItemStack getRandomAnimationItem(Player player, GUILayout guiLayout) {
 

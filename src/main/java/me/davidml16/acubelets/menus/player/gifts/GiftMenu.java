@@ -37,7 +37,7 @@ public class GiftMenu extends Menu {
 			return;
 		}
 
-		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("gift");
+		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("gift",getOwner());
 
 		Profile profile = getMain().getPlayerDataHandler().getData(player);
 
@@ -115,7 +115,7 @@ public class GiftMenu extends Menu {
 
 				ItemStack item = new ItemBuilder(cubeletType.getIcon()
 						.clone()).setName(Utils.translate(guiLayout.getMessage("Items.Cubelet.Name")
-						.replace("%cubelet_name%", cubeletType.getName()))).setLore(lore).toItemStack();
+						.replace("%cubelet_name%", cubeletType.getName(getOwner())))).setLore(lore).toItemStack();
 
 				item = NBTEditor.set(item, "send", NBTEditor.CUSTOM_DATA, "action");
 				item = NBTEditor.set(item, cubeletType.getId(), NBTEditor.CUSTOM_DATA, "typeID");

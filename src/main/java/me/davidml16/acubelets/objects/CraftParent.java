@@ -5,22 +5,24 @@ import java.util.List;
 
 public class CraftParent {
 
-    private String cubeletType;
-    private int slot;
+    private volatile String cubeletType;
+    private volatile int slot;
 
-    private List<CraftIngredient> ingrediens;
+    private volatile List<CraftIngredient> ingrediens;
 
     public CraftParent(String cubeletType, int slot) {
         this.cubeletType = cubeletType;
         this.slot = slot;
-        this.ingrediens = new ArrayList<>();
+        this.ingrediens = new java.util.concurrent.CopyOnWriteArrayList<>();
     }
 
     public CraftParent(String cubeletType, int slot, List<CraftIngredient> ingrediens) {
         this.cubeletType = cubeletType;
         this.slot = slot;
-        this.ingrediens = ingrediens;
+        this.ingrediens = new java.util.concurrent.CopyOnWriteArrayList<>(ingrediens);
     }
+
+    public CraftParent snapshot(){return new CraftParent(cubeletType,slot,ingrediens.stream().map(CraftIngredient::snapshot).toList());}
 
     public String getCubeletType() {
         return cubeletType;
@@ -41,7 +43,7 @@ public class CraftParent {
     }
 
     public void setIngrediens(List<CraftIngredient> ingrediens) {
-        this.ingrediens = ingrediens;
+        this.ingrediens = new java.util.concurrent.CopyOnWriteArrayList<>(ingrediens);
     }
 
 }

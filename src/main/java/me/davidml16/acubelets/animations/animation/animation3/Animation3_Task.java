@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation3;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
 import me.davidml16.acubelets.animations.Animation;
@@ -9,7 +11,6 @@ import me.davidml16.acubelets.utils.ParticlesAPI.UtilParticles;
 import me.davidml16.acubelets.utils.Sounds;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 
 import java.util.Objects;
 
@@ -19,7 +20,7 @@ public class Animation3_Task extends Animation {
 		super(main, animationSettings);
 	}
 
-	private ArmorStand armorStand;
+	private VisualActor armorStand;
 	private Location armorStandLocation;
 
 	@Override
@@ -30,7 +31,7 @@ public class Animation3_Task extends Animation {
 			if (time <= 50)
 				armorStandLocation.add(0, 0.02, 0);
 
-			armorStand.teleport(armorStandLocation);
+			AnimationMotion.move(armorStand, armorStandLocation);
 			armorStand.setHeadPose(armorStand.getHeadPose().add(0, 0.26, 0));
 
 		}
@@ -61,7 +62,7 @@ public class Animation3_Task extends Animation {
 			Objects.requireNonNull(armorStandLocation).add(0, 0.05, 0);
 
 		if(time > 60 && time < 120)
-			armorStand.teleport(armorStandLocation);
+			AnimationMotion.move(armorStand, armorStandLocation);
 
 		if(time == 130) {
 
@@ -70,7 +71,7 @@ public class Animation3_Task extends Animation {
 		} else if(time > 130 && time < 150) {
 
 			Objects.requireNonNull(armorStandLocation).add(0, -0.85, 0);
-			armorStand.teleport(armorStandLocation);
+			AnimationMotion.move(armorStand, armorStandLocation);
 			armorStand.setHeadPose(armorStand.getHeadPose().add(0, 0.26, 0));
 			UtilParticles.display(Particles.SMOKE_LARGE, 0.15F, 0, 0.15F, armorStandLocation.clone().add(0, 0.75, 0), 4);
 
@@ -88,7 +89,7 @@ public class Animation3_Task extends Animation {
 	public void onStart() {
 
 		armorStand = ASSpawner.spawn(getMain(), getCubeletBox(), getCubeletType(), true);
-		armorStandLocation = armorStand.getLocation();
+		armorStandLocation = AnimationMotion.location(armorStand);
 		getMain().getAnimationHandler().getEntities().add(armorStand);
 
 		addRunnable("music", new Animation3_Music(getCubeletBox().getLocation()));
@@ -102,7 +103,7 @@ public class Animation3_Task extends Animation {
 		cancelRunnable("music");
 
 		if(getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			if(armorStand != null) armorStand.remove();
+			if(armorStand != null) AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 		}
 
@@ -123,7 +124,7 @@ public class Animation3_Task extends Animation {
 
 		Sounds.playSound(getCubeletBox().getLocation(), Sounds.MySound.EXPLODE, 0.5f, 0);
 
-		armorStand.remove();
+		AnimationMotion.remove(armorStand);
 		armorStand = null;
 
 	}

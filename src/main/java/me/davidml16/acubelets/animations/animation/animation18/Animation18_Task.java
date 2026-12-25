@@ -1,5 +1,8 @@
 package me.davidml16.acubelets.animations.animation.animation18;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
+import me.davidml16.acubelets.utils.RegionTasks;
 import com.cryptomorin.xseries.XMaterial;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
@@ -13,9 +16,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Entity;
-import org.bukkit.scheduler.BukkitTask;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,11 +28,11 @@ public class Animation18_Task extends Animation {
 		super(main, animationSettings);
 	}
 
-	private ArmorStand armorStand;
+	private VisualActor armorStand;
 
 	private List<Animation18_Item> items = new ArrayList<>();
 
-	private BukkitTask spawnItemsRunnable, removeItemsRunnable;
+	private ScheduledTask spawnItemsRunnable, removeItemsRunnable;
 
 	private double boxLocIncrease = -1.50;
 	private double circleSize = 0.0D;
@@ -48,9 +49,9 @@ public class Animation18_Task extends Animation {
 			newBoxLoc.add(0.0D, this.boxLocIncrease, 0.0D);
 			newBoxLoc.setYaw(rotation);
 
-			UtilParticles.display(Particles.FIREWORKS_SPARK, armorStand.getLocation().clone().add(0, 1.25, 0), 1);
+			UtilParticles.display(Particles.FIREWORKS_SPARK, AnimationMotion.location(armorStand).clone().add(0, 1.25, 0), 1);
 
-			armorStand.teleport(newBoxLoc);
+			AnimationMotion.move(armorStand, newBoxLoc);
 
 		} else if (time <= 60) {
 
@@ -72,10 +73,10 @@ public class Animation18_Task extends Animation {
 
 			teleportLoc.setYaw(rotation);
 
-			Sounds.playSound(armorStand.getLocation(), Sounds.MySound.NOTE_PLING, 0.5F, 3F);
+			Sounds.playSound(AnimationMotion.location(armorStand), Sounds.MySound.NOTE_PLING, 0.5F, 3F);
 
-			UtilParticles.display(Particles.FIREWORKS_SPARK, armorStand.getLocation().clone().add(0, 1.25, 0), 1);
-			armorStand.teleport(teleportLoc);
+			UtilParticles.display(Particles.FIREWORKS_SPARK, AnimationMotion.location(armorStand).clone().add(0, 1.25, 0), 1);
+			AnimationMotion.move(armorStand, teleportLoc);
 
 			this.circleStep++;
 
@@ -110,16 +111,16 @@ public class Animation18_Task extends Animation {
 
 		getMain().getAnimationHandler().getEntities().add(armorStand);
 
-		spawnItemsRunnable = Bukkit.getScheduler().runTaskTimer(getMain(), () -> {
+		spawnItemsRunnable = RegionTasks.regionTimer(getMain(), getCubeletBox().getOriginalLocation(), () -> {
 			if(items.size() < 9) {
 				Animation18_Item item = new Animation18_Item(getMain(), getMain().getCubeletRewardHandler().processReward(getCubeletType()),
-						armorStand.getLocation().clone().add(0, 0.75, 0));
-				item.runTaskTimer(getMain(), 0L, 1L);
+						AnimationMotion.location(armorStand).clone().add(0, 0.75, 0));
+				item.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 				items.add(item);
 			}
 		}, 65, 8);
 
-		removeItemsRunnable = Bukkit.getScheduler().runTaskTimer(getMain(), () -> {
+		removeItemsRunnable = RegionTasks.regionTimer(getMain(), getCubeletBox().getOriginalLocation(), () -> {
 			if(items.size() > 1) {
 				removeRandomItem();
 			} else {
@@ -139,20 +140,20 @@ public class Animation18_Task extends Animation {
 			for(Animation18_Item item : items) {
 				item.cancel();
 				if(getMain().getAnimationHandler().getEntities().contains(item.getArmorStandItem())) {
-					Entity entity = item.getArmorStandItem();
-					if(entity != null) entity.remove();
+					VisualActor entity = item.getArmorStandItem();
+					if(entity != null) AnimationMotion.remove(entity);
 					getMain().getAnimationHandler().getEntities().remove(entity);
 				}
 				if(getMain().getAnimationHandler().getEntities().contains(item.getArmorStandName())) {
-					Entity entity = item.getArmorStandName();
-					if(entity != null) entity.remove();
+					VisualActor entity = item.getArmorStandName();
+					if(entity != null) AnimationMotion.remove(entity);
 					getMain().getAnimationHandler().getEntities().remove(entity);
 				}
 			}
 		} catch(IllegalStateException | NullPointerException ignored) {}
 
 		if(getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			if(armorStand != null) armorStand.remove();
+			if(armorStand != null) AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 		}
 
@@ -161,7 +162,7 @@ public class Animation18_Task extends Animation {
 	@Override
 	public void onPreRewardReveal() {
 
-		Sounds.playSound(armorStand.getLocation(), Sounds.MySound.EXPLODE, 0.5F, 1F);
+		Sounds.playSound(AnimationMotion.location(armorStand), Sounds.MySound.EXPLODE, 0.5F, 1F);
 
 		getMain().getFireworkUtil().spawn(
 				getCubeletBox().getLocation().clone().add(0.5, 1.50, 0.5),
@@ -174,7 +175,7 @@ public class Animation18_Task extends Animation {
 	@Override
 	public void onRewardReveal() {
 
-		armorStand.remove();
+		AnimationMotion.remove(armorStand);
 		armorStand = null;
 
 		spawnItemsRunnable.cancel();
@@ -184,13 +185,13 @@ public class Animation18_Task extends Animation {
 			for(Animation18_Item item : items) {
 				item.cancel();
 				if(getMain().getAnimationHandler().getEntities().contains(item.getArmorStandItem())) {
-					Entity entity = item.getArmorStandItem();
-					if(entity != null) entity.remove();
+					VisualActor entity = item.getArmorStandItem();
+					if(entity != null) AnimationMotion.remove(entity);
 					getMain().getAnimationHandler().getEntities().remove(entity);
 				}
 				if(getMain().getAnimationHandler().getEntities().contains(item.getArmorStandName())) {
-					Entity entity = item.getArmorStandName();
-					if(entity != null) entity.remove();
+					VisualActor entity = item.getArmorStandName();
+					if(entity != null) AnimationMotion.remove(entity);
 					getMain().getAnimationHandler().getEntities().remove(entity);
 				}
 			}
@@ -205,13 +206,13 @@ public class Animation18_Task extends Animation {
 		Animation18_Item item = items.get((int) (Math.random() * items.size()));
 		item.cancel();
 		if(getMain().getAnimationHandler().getEntities().contains(item.getArmorStandItem())) {
-			Entity entity = item.getArmorStandItem();
-			if(entity != null) entity.remove();
+			VisualActor entity = item.getArmorStandItem();
+			if(entity != null) AnimationMotion.remove(entity);
 			getMain().getAnimationHandler().getEntities().remove(entity);
 		}
 		if(getMain().getAnimationHandler().getEntities().contains(item.getArmorStandName())) {
-			Entity entity = item.getArmorStandName();
-			if(entity != null) entity.remove();
+			VisualActor entity = item.getArmorStandName();
+			if(entity != null) AnimationMotion.remove(entity);
 			getMain().getAnimationHandler().getEntities().remove(entity);
 		}
 		items.remove(item);

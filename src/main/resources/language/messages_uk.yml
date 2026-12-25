@@ -1,0 +1,877 @@
+Prefix: <gold><bold>ACubelets <bold><italic><reset><white>>><reset>
+Times:
+  Days: днів
+  Day: день
+  Hours: годин
+  Hour: година
+  Minutes: хвилин
+  Minute: хвилина
+  Seconds: секунд
+  Second: секунда
+Commands:
+  NoPerms: '%prefix% <reset><red>У тебе немає дозволу на використання цієї команди!'
+  Reload: '%prefix% <reset><green>Плагін перезавантажено!'
+  Balance:
+    Cubelets: <green>У тебе є <reset><gold>%cubelets_available% <reset><green>кейсів для відкриття!
+    Points: <green>У тебе є <reset><gold>%points_available% <reset><green>очок здобичі!
+  Cubelets:
+    Give: '%prefix% <reset><green>Видано <reset><yellow>%amount%x %cubelet% <reset><green>гравцеві <reset><yellow>%player%'
+    Remove:
+      Removed: '%prefix% <reset><green>Вилучено <reset><yellow>%amount%x %cubelet% <reset><green>у гравця <reset><yellow>%player%'
+      NoBalance: '%prefix% <reset><gold>%player% <reset><red>не має <reset><gold>%amount%x %cubelet%<reset><red>. Поточний баланс: <reset><gold>%balance%'
+    Clear: '%prefix% <reset><green>Кейси гравця <reset><gold>%player% <reset><green>очищено'
+    Gift:
+      Yourself: '%prefix% <reset><red>Не можна дарувати кейси собі!'
+      Gifted: '%prefix% <reset><green>Подаровано <reset><yellow>%amount%x %cubelet% <reset><green>гравцеві <reset><yellow>%player%'
+      Received: '%prefix% <reset><green>Отримано <reset><yellow>%amount%x %cubelet% <reset><green>від <reset><yellow>%player%'
+    GiveKey:
+      Give: '%prefix% <reset><green>Видано <reset><yellow>%amount%x %cubelet% <reset><green>ключів гравцеві <reset><yellow>%player%'
+      Received: '%prefix% <reset><green>Отримано <reset><yellow>%amount%x %cubelet% <reset><green>ключів'
+    Info:
+      NotHave: '%prefix% <reset><gold><bold>%player% <reset><red>не має кейсів'
+      Have:
+        Header: '%prefix% <reset><gold><bold>%player% <reset><green>має такі кейси:'
+        List: ' <reset><gray>- %cubelet% <reset><gray>x%amount%'
+  Points:
+    Give: '%prefix% <reset><green>Видано <reset><yellow>%amount%x <reset><green>очок гравцеві <reset><yellow>%player%'
+    Set: '%prefix% <reset><green>Встановлено <reset><yellow>%amount%x <reset><green>очок гравцеві <reset><yellow>%player%'
+    Remove:
+      Removed: '%prefix% <reset><green>Вилучено <reset><yellow>%amount%x <reset><green>очок у гравця <reset><yellow>%player%'
+      NoBalance: '%prefix% <reset><gold>%player% <reset><red>не має <reset><gold>%amount%x <reset><red>очок. Поточний баланс: <reset><gold>%balance%'
+    Info: '%prefix% <reset><gold><bold>%player% <reset><green>має <reset><gold>%amount% <reset><green>очок.'
+Admin:
+  MachineRemoved: '%prefix% <green>Машину видалено за координатами <yellow>%x%, %y%, %z%<green>.'
+  TransactionFailed: '%prefix% <red>Не вдалося виконати операцію. Перевір журнал сервера.'
+  TransactionBusy: '%prefix% <yellow>Інша операція ще виконується. Спробуй знову.'
+  TypeCreated: '%prefix% <green>Створено тип кейса <yellow>%id%<green>: %name%'
+  TypeRemoved: '%prefix% <green>Тип кейса <yellow>%id%<green> видалено.'
+  MissingCaseType: '%prefix% <red>Такий тип кейса не існує.'
+  InvalidCaseTypeId: '%prefix% <red>ID типу кейса не може починатися з цифри.'
+  MachineCreated: <green>Машину створено.
+  ProfileLoadFailed: <red>Не вдалося завантажити профіль. Перезайди на сервер.
+  ReloadBusy: <yellow>Триває перезавантаження або активна операція. Повтори після завершення.
+  ReloadFailed: <red>Перезавантаження не вдалося. Перевір журнал сервера.
+  Cubelet:
+    Setup:
+      TypeIcon:
+        ErrorHoldCorrectItem: '%prefix% <reset><red>Тримай предмет у руці!'
+  Usage: '%prefix% <red>Використання: /%args%'
+  PlayerMissing: '%prefix% <red>Цього гравця немає в базі даних.'
+  PositiveAmount: '%prefix% <red>Кількість має бути більшою за нуль.'
+  NonnegativeAmount: '%prefix% <red>Кількість має бути не меншою за нуль.'
+  InvalidArgument: '%prefix% <red>Невірний аргумент. Використай /%args% help.'
+  PlayerOnly: <red>Ця команда доступна лише гравцям.
+  TypeMissing: '%prefix% <red>Цей тип кейса не існує.'
+  TypeExists: '%prefix% <red>Цей тип кейса вже існує.'
+  TypeInvalid: '%prefix% <red>Невірний ID типу кейса.'
+  MachineExists: '%prefix% <red>На цій позиції вже є машина.'
+  MachineMissing: '%prefix% <red>На цій позиції немає машини.'
+  MachineBlock: '%prefix% <red>Машина має бути розташована на блоці.'
+  PlayerOffline: '%prefix% <red>Гравець %args% не в мережі.'
+  RankActionbar: <white>Гравець <gold>%player%</gold> отримав <reset>%reward%
+  ProfileLoading: <red>Твій профіль ще завантажується. Спробуй ще раз.
+  MenuChangeHologramHeighta: <green>Змінити висоту голограми
+  MenuModifyIdleAnimationa: <green>Змінити анімацію очікування
+  MenuChangeDirectiona: <green>Змінити напрямок
+  MenuRemoveCubeletMachinec: <red>Видалити машину кейсів
+  MenuMachineEditor: Редактор машин
+  MenuPreviousPagea: <green>Попередня сторінка
+  MenuBackToConfiga: <green>До конфігурації
+  MenuBackToAnimationsa: <green>До анімацій
+  MenuToggleEnabledStatusa: <green>Перемкнути стан
+  MenuToggleRequirePermissiona: <green>Перемкнути вимогу дозволу
+  MenuToggleOutlineParticlesa: <green>Перемкнути частинки контуру
+  MenuToggleFloorParticlesa: <green>Перемкнути частинки підлоги
+  MenuToggleAroundParticlesa: <green>Перемкнути навколишні частинки
+  MenuChangeAnimationIcona: <green>Змінити іконку анімації
+  MenuChangeAnimationDisplayNamea: <green>Змінити назву анімації
+  MenuBackToOptionsa: <green>До параметрів
+  MenuOptionsMenua: <green>Меню параметрів
+  MenuAnimationsa: <green>Анімації
+  MenuCraftinga: <green>Крафт
+  MenuComingSoon4l: <dark_red><bold>Незабаром...
+  MenuClosea: <green>Закрити
+  MenuNextPagea: <green>Наступна сторінка
+  MenuAnyTypeCreatedc: <red>Типи не створені
+  MenuCubeletTypes: Типи кейсів
+  MenuCubeletTypeIcona: <green>Іконка типу кейса
+  MenuCubeletTypeNamea: <green>Назва типу кейса
+  MenuCubeletKeya: <green>Ключ кейса
+  MenuRaritiesa: <green>Рідкості
+  MenuRewardsa: <green>Нагороди
+  MenuSettingsa: <green>Налаштування
+  MenuReloadConfigurationc: <red>Перезавантажити конфігурацію
+  MenuBacka: <green>Назад
+  GiftFailed: <red>Не вдалося подарувати кейси. Можливо, вони вже недоступні.
+  MachineBusy: '%prefix% <red>Ця машина зараз зайнята.'
+Cubelet:
+  RewardRecovered: '%prefix% <green>Збережену нагороду видано.'
+  RewardPending: '%prefix% <yellow>Нагороду збережено. Її буде видано автоматично, коли ти будеш онлайн і в інвентарі буде достатньо місця.'
+  KeyRefunded: '%prefix% <green>Фізичний ключ повернуто.'
+  KeyReconciliation: '%prefix% <red>Операція з ключем потребує перевірки адміністратором.'
+  LoginReminder:
+  - ''
+  - <gold>%player% <reset><green>у тебе є <reset><gold>%amount% <reset><green>кейсів для відкриття!
+  - ''
+  BoxInUse:
+    Me: <red>Ти вже відкриваєш кейс тут!
+    Other: <gold>%player% <reset><red>вже відкриває кейс на цій машині!
+  Reward:
+    Broadcast: '%prefix% <reset><gold><bold>%player% <reset><green>отримав <bold>%reward% <reset><green>з <reset><gold>%cubelet%'
+    New:
+    - ''
+    - '%center%Здобич: %cubelet_type%'
+    - '%center%<reset><dark_purple>Ти отримав: <reset><green>%reward_name%'
+    - '%center%<reset><dark_purple>Рідкість: %reward_rarity%'
+    - ''
+    Duplicate:
+    - ''
+    - '%center%Здобич: %cubelet_type%'
+    - '%center%<reset><dark_purple>Ти отримав: <reset><green>%reward_name%'
+    - '%center%<reset><dark_purple>Рідкість: %reward_rarity%'
+    - '%center%<reset><dark_purple>Винагорода за дублікат: <reset><green>%points% очок здобичі'
+    - ''
+  NoCubelets:
+  - ''
+  - '%center%<reset><green>Купити кейси можна в нашому магазині <reset><red><bold>ТУТ<reset><green>!'
+  - '%center%<reset><gold>https://example.com'
+  - ''
+  KeyRefundQueued: '%prefix% <yellow>Ключ буде повернуто, коли в інвентарі з’явиться вільне місце.'
+Holograms:
+  CubeletAvailable:
+  - <yellow><bold>Машина кейсів
+  - <light_purple>Натисни, щоб відкрити
+  - '%blink%%cubelets_available% кейсів'
+  NoCubeletAvailable:
+  - <yellow><bold>Машина кейсів
+  - <light_purple>Натисни, щоб відкрити
+  Reward:
+    New:
+      Me:
+      - ''
+      - <green>Ти отримав
+      - <yellow><bold>%reward_name%
+      - '<dark_purple>Рідкість: %reward_rarity%'
+      - '%reward_icon%'
+      Other:
+      - ''
+      - <green>%player% отримав
+      - <yellow><bold>%reward_name%
+      - '<dark_purple>Рідкість: %reward_rarity%'
+      - '%reward_icon%'
+    Duplicate:
+    - <aqua><bold>ДУБЛІКАТ
+    - <gold>+%points% очок здобичі
+    - <yellow><bold>%reward_name%
+    - '<dark_purple>Рідкість: %reward_rarity%'
+    - '%reward_icon%'
+GUI:
+  opencubelet:
+    Layout:
+      Title: Кейси %current_page%/%total_pages%
+      NoneExpiration: Ніколи
+      Items:
+        Close:
+          Name: <blue>Закрити
+          Lore:
+          - <gray>Натисни, щоб закрити
+          - <gray>це меню
+        NoCubelets:
+          Name: <dark_red>У тебе немає кейсів
+          Lore:
+          - <gray>Отримуй кейси за ігри.
+          - <gray>Також їх можна придбати
+          - <gray>у нашому магазині.
+          - <gold>Натисни для посилання на магазин.
+        Ordered:
+          Type:
+            Name: <green>Сортування за - <reset><green><bold>Типом
+            Lore:
+            - <gray>Змінити порядок предметів
+            - <gray>у цьому меню.
+            - <gold>Натисни, щоб сортувати за датою!
+          Date:
+            Name: <green>Сортування за - <reset><green><bold>Датою отримання
+            Lore:
+            - <gray>Змінити порядок предметів
+            - <gray>у цьому меню.
+            - <gold>Натисни, щоб сортувати за типом!
+        Crafting:
+          Name: <yellow><bold>Створення кейсів
+          Lore:
+          - <gray>Використовуй наявні кейси та
+          - <gray>об'єднуй їх, щоб створювати
+          - <gray>кращі кейси, що містять
+          - <gray>рідкісніші предмети.
+          - <gold>Натисни, щоб відкрити.
+        Animations:
+          Name: <green><bold>Анімації
+          Lore:
+          - <gray>Обери анімацію
+          - <gray>відкриття кейсу.
+          - <gold>Натисни, щоб відкрити.
+        Gift:
+          Name: <aqua><bold>Подарувати кейс
+          Lore:
+          - <gray>Подаруй кейс
+          - <gray>обраному гравцеві.
+          - <gold>Натисни для пошуку гравця.
+        LootHistory:
+          Name: <light_purple><bold>Історія здобичі
+          Lore:
+          - <gray>Переглянь свою
+          - <gray>історію здобичі.
+          - <gold>Натисни, щоб відкрити.
+        NextPage:
+          Name: <gold>Наступна сторінка
+        PreviousPage:
+          Name: <gold>Попередня сторінка
+  preview:
+    Layout:
+      Title: Вміст %cubelet_type%
+      Items:
+        Reward:
+          Name: <yellow><bold>%reward_name%
+          Lore:
+          - '<dark_purple>Рідкість: %reward_rarity%'
+        Back:
+          Name: <blue>Назад
+          Lore:
+          - <gray>Повернутися до попереднього
+          - <gray>меню.
+        Close:
+          Name: <blue>Закрити
+          Lore:
+          - <gray>Натисни, щоб закрити
+          - <gray>це меню
+        NextPage:
+          Name: <gold>Наступна сторінка
+        PreviousPage:
+          Name: <gold>Попередня сторінка
+  giftplayer:
+    Layout:
+      Title: Обери отримувача подарунка
+      Items:
+        NoPlayer:
+          Name: <dark_red>Немає гравців онлайн
+          Lore:
+          - <gray>Немає гравців онлайн,
+          - <gray>яким можна подарувати кейс.
+        Player:
+          Name: <green>%player%
+          Lore:
+          - <gold>Натисни, щоб надіслати подарунок!
+        NextPage:
+          Name: <gold>Наступна сторінка
+        PreviousPage:
+          Name: <gold>Попередня сторінка
+        Back:
+          Name: <blue>Назад
+          Lore:
+          - <gray>Повернутися до попереднього
+          - <gray>меню.
+  animations:
+    Layout:
+      Title: Анімації кейсів
+      Items:
+        Animation:
+          Unlocked:
+            Name: <green>%animation%
+            Lore:
+            - <gray>Обери власну особливу
+            - <gray>анімацію відкриття
+            - ''
+            - <yellow>Натисни, щоб обрати
+          Locked:
+            Name: <green>%animation%
+            Lore:
+            - <gray>Обери власну особливу
+            - <gray>анімацію відкриття
+            - ''
+            - <red>Ще не розблоковано
+          Selected:
+            Name: <green>%animation%
+            Lore:
+            - <gray>Обери власну особливу
+            - <gray>анімацію відкриття
+            - ''
+            - <red>Вже обрано
+        RandomAnimation:
+          Selected:
+            Name: <green>Випадкова анімація
+            Lore:
+            - <gray>Випадкова анімація
+            - <gray>обиратиметься щоразу, коли ти
+            - <gray>відкриваєш кейс.
+            - ''
+            - <red>Вже увімкнено
+          NoSelected:
+            Name: <green>Випадкова анімація
+            Lore:
+            - <gray>Випадкова анімація
+            - <gray>обиратиметься щоразу, коли ти
+            - <gray>відкриваєш кейс.
+            - ''
+            - <yellow>Натисни, щоб увімкнути
+        NextPage:
+          Name: <gold>Наступна сторінка
+        PreviousPage:
+          Name: <gold>Попередня сторінка
+        Back:
+          Name: <blue>Назад
+          Lore:
+          - <gray>Повернутися до попереднього
+          - <gray>меню.
+  loothistory:
+    Layout:
+      Title: Історія здобичі
+      Items:
+        LootItem:
+          Name: <yellow><bold>%reward_name%
+          Lore:
+          - '<dark_purple>Знайдено в: <reset><green>%cubelet_name%'
+          - '<dark_purple>Отримано: <reset><green>%received% тому'
+        NoHistory:
+          Name: <dark_red>У тебе немає історії здобичі
+          Lore:
+          - <gray>Здобич можна отримати з кейсів.
+        Back:
+          Name: <blue>Назад
+          Lore:
+          - <gray>Повернутися до попереднього
+          - <gray>меню.
+        Close:
+          Name: <blue>Закрити
+          Lore:
+          - <gray>Натисни, щоб закрити
+          - <gray>це меню
+        NextPage:
+          Name: <gold>Наступна сторінка
+        PreviousPage:
+          Name: <gold>Попередня сторінка
+  giftamount:
+    Layout:
+      Title: Подарунок (%cubelet_type%) x%amount%
+      Items:
+        Cubelet:
+          Name: <green>%cubelet_name%
+          Lore:
+          - '<dark_purple>Отримувач: <reset><green>%receiver%'
+          - '<dark_purple>Кількість для подарунка: <reset><green>%gift_amount%'
+          - ''
+          - <gold>Натисни, щоб подарувати ці кейси!
+        Add:
+          Name: <gold>Додати 1
+        Substract:
+          Name: <gold>Відняти 1
+        Back:
+          Name: <blue>Назад
+          Lore:
+          - <gray>Повернутися до попереднього
+          - <gray>меню.
+  gift:
+    Layout:
+      Title: Подарувати кейси
+      Items:
+        Cubelet:
+          Name: <green>%cubelet_name%
+          Lore:
+          - '<dark_purple>Доступно: <reset><green>%cubelets_available%'
+          - ''
+          - <gold>Натисни, щоб подарувати ці кейси!
+        NextPage:
+          Name: <gold>Наступна сторінка
+        PreviousPage:
+          Name: <gold>Попередня сторінка
+        Close:
+          Name: <blue>Закрити
+          Lore:
+          - <gray>Натисни, щоб закрити
+          - <gray>це меню
+        Back:
+          Name: <blue>Назад
+          Lore:
+          - <gray>Повернутися до попереднього
+          - <gray>меню.
+  craftingconfirmation:
+    Layout:
+      Title: Створення кейсу
+      Ingredients:
+        Ingredient:
+          Cubelet: <gray>- <reset><aqua>%name% <reset><gray>x%amount%
+          Money: <gray>- <reset><aqua>%amount% монет
+          Points: <gray>- <reset><aqua>%amount% очок здобичі
+      Items:
+        Craft:
+          Name: <green><bold>СТВОРИТИ
+          Lore:
+          - <gray>Ти створюєш кейс. Його
+          - '<gray>вартість:'
+          - '%ingredients%'
+          - ''
+          - <dark_gray><italic>Цю дію неможливо скасувати.
+          - ''
+          - <gold>Натисни, щоб створити!
+        Cancel:
+          Name: <red><bold>СКАСУВАТИ
+          Lore:
+          - ''
+          - <gold>Натисни, щоб скасувати!
+  crafting:
+    Layout:
+      Title: Створення кейсів
+      NoAfford: <red>Не вистачає ресурсів для створення кейсу!
+      Ingredients:
+        Ingredient:
+          Cubelet: <gray>- <reset><aqua>%name% <reset><gray>x%amount% %status%
+          Money: <gray>- <reset><aqua>%amount% монет %status%
+          Points: <gray>- <reset><aqua>%amount% очок здобичі %status%
+        Status:
+          Available: <green>✓
+          NotAvailable: <red>✗
+        Lore:
+        - '<dark_purple>Інгредієнти:'
+        - '%ingredients%'
+        - ''
+        - '%description%'
+        - ''
+        - <dark_gray><italic>Створені кейси зникають через
+        - <dark_gray><italic>2 тижні.
+        - ''
+        - <gold>Натисни, щоб створити.
+      Items:
+        Points:
+          Name: <yellow><bold>Очки здобичі
+          Lore:
+          - '<dark_purple>У тебе: <reset><green>%points_available%'
+          - <gray>Очки здобичі нараховуються за
+          - <gray>дублікати у кейсах. Їх можна
+          - <gray>витратити на створення кейсів
+          - <gray>у машинах кейсів.
+        PlayerInfo:
+          Name: <yellow><bold>%player%
+          Lore:
+          - '<dark_purple>Кейси: <reset><green>%acubelets_available%'
+          - '<dark_purple>Очки здобичі: <reset><green>%acubelets_points%'
+        Back:
+          Name: <blue>Назад
+          Lore:
+          - <gray>Повернутися до попереднього
+          - <gray>меню.
+AdminUI:
+  Unset: "не задано"
+  BooleanTrue: "Так"
+  BooleanFalse: "Ні"
+  NumberRange: "Введи число від %min% до %max%!\n "
+  NoChoice: "- Ні\n "
+  CubeletsCommandDescription: "Керування кейсами"
+  PointsCommandDescription: "Керування поінтами"
+  F00190cde2cb8: ' <reset><gray>інвентарю, щоб додати його. '
+  F010d8433539a: ' <reset><gray>налаштування анімацій. '
+  F025d91990494: ' <reset><green>з рідкостей типу кейса <reset><yellow>'
+  F03cefc068100: '<reset><yellow>ЛКМ » <reset><green>Видалити предмет '
+  F03d9e67bede8: <reset><green>Увімкнено
+  F0510d69780bf: ' <reset><gray>та відкривши налаштування іконки '
+  F0635a653e0de: ' <reset><gray>натисни на нову рідкість '
+  F06820f208a2f: "- Зберегти та вийти\n "
+  F084a16c3c124: '<reset><yellow>Натисни, щоб створити нагороду '
+  F0923ae5eeacc: '<reset><yellow>Shift + ЛКМ » <reset><green>Змінити властивості нагороди '
+  F09b3af78363d: ' <reset><gray>Обери 1, щоб перейменувати тип кейса '
+  F0a507898ebbc: ' <reset><gray>щоб налаштувати нагороду. '
+  F0a98cc321c81: ' <reset><gray>Частинка: <reset><gold>'
+  F0ac67918e791: "  Введи назву типу кейса, \"cancel\", щоб повернутися.\n\n "
+  F0be8382bc348: ' <reset><gray>Ігнорування дублікатів: <reset><gold>'
+  F0d8f7cac09b8: "\n  ІКОНКА ТИПУ КЕЙСА\n "
+  F0d9c4c5c6b48: 'Увімкнути анімацію '
+  F0e9916903421: ' <reset><gray>щоб налаштувати рідкість. '
+  F0f9bb50523a4: '<reset><yellow>СКМ » <reset><green>Інгредієнт-очки '
+  F10c846bee8b3: "  Введи назву нагороди, \"cancel\", щоб повернутися.\n\n "
+  F125cadd749e2: ' <reset><green>Додано новий інгредієнт для кейса <reset><yellow>'
+  F1366471c47c3: ' <reset><gray>Інгредієнти: '
+  F15dd94b57edd: ' <reset><gray>показує частинки навколо кейса. '
+  F16dfa2f8e486: '<reset><yellow>ЛКМ » <reset><green>Змінити команди '
+  F171a72ab3353: '- Ігнорування дублікатів: '
+  F17498536f8ac: ' <reset><gray>доданих предметів. '
+  F193bb5091e13: "  Введи потрібну кількість, \"cancel\", щоб повернутися.\n\n "
+  F19fba03e5e0c: '- Встановити слот іконки рецепта ('
+  F1bc1473b1a59: ' <reset><gray>Натисни на предмет рідкості '
+  F1c89e578557b: "  Змінити назву нагороди, \"cancel\", щоб повернутися.\n\n "
+  F1d6ef0cc4f08: ' <reset><gray>Натисни на предмет зі свого '
+  F1d875b5674aa: ' <reset><green>Шаблон ''<reset><gold>'
+  F1e85d70c07d5: '- Встановити команду нагороди ('
+  F20ec2675506c: ' <reset><gray>змінити анімацію кейса. '
+  F213d9d419a78: ' <reset><gray>Кейс: <reset><gold>'
+  F22608e2ff4ee: "  Введи пряме посилання Mineskin, \"cancel\", щоб повернутися.\n\n "
+  F22e63a7c7d3c: ' <reset><gray>Вибери, чи анімація '
+  F2330aca56a43: '<reset><yellow>ПКМ » <reset><green>Змінити команду '
+  F256b3145e332: "  Для збереження рецепта потрібна кількість!\n  Напиши будь-що, щоб продовжити\n "
+  F259fc34990e3: '<reset><yellow>ПКМ » <reset><green>Змінити предмети '
+  F25c5d619056f: "  Введи команду нагороди, \"cancel\", щоб повернутися.\n  Доступні змінні: %player%\n\n "
+  F25ce0fdfde75: "\n  РЕДАГУВАННЯ КОМАНДИ НАГОРОДИ\n"
+  F25efe277b16a: "  Введи ID потрібного кейса, \"cancel\", щоб повернутися.\n  Доступні кейси: "
+  F264d595d63bb: <reset><green>Створити інгредієнт
+  F266b2bef3511: "  Введи дозвіл нагороди, \"cancel\", щоб повернутися.\n\n "
+  F267f88e44eaa: "  Змінити шанс рідкості, \"cancel\", щоб повернутися.\n  Діапазон: від 0 до 100\n\n "
+  F27b3b978aeab: "- UUID гравця\n "
+  F288852a17490: '<reset><yellow>ЛКМ » <reset><green>Змінити інгредієнт '
+  F28b89229e504: '<reset><yellow>ЛКМ » <reset><green>Інгредієнт-кейс '
+  F2afae1781991: ' <reset><gray>Перезавантаж конфігурацію, щоб '
+  F2b191330b40a: ' <reset><gray>У тебе немає '
+  F2b221e9f5cba: "  Введи діапазон очок за дублікат, \"cancel\", щоб повернутися.\n  Формат: мін-макс. Приклад: 50-450\n\n "
+  F2c21fba7cea7: '- Встановити назву рідкості ('
+  F2d626574a451: ' reload, щоб завантажити зміни'
+  F2dd95deddb0f: ' <reset><green>з назвою <reset><yellow>'
+  F2e25e9a85ee4: ' <reset><gray>Змінити назву для відображення '
+  F2ee3b71bf934: ' <reset><green>Видалено рідкість <reset><yellow>'
+  F2ef60acef806: "  Змінити діапазон очок за дублікат, \"cancel\", щоб повернутися.\n  Формат: мін-макс. Приклад: 50-450\n\n "
+  F2f00dc336053: ' <reset><gray>Слот: <reset><gold>'
+  F30498364dea8: ' <reset><gray>Лише для деяких анімацій. '
+  F30be5960100c: '<reset><yellow>Натисни, щоб вимкнути! '
+  F314dc0ee1890: ' <reset><gray>Дозволи: <reset><gold>'
+  F34615e03a73b: "  Введи шанс рідкості, \"cancel\", щоб повернутися.\n  Діапазон: від 0 до 100\n\n "
+  F34e5087a7820: "  Це недійсне число!\n "
+  F34fbf96c3d53: ' <reset><gray>показує частинки на підлозі. '
+  F35a9cf95e1b0: "\n  СТВОРЕННЯ ІНГРЕДІЄНТА-ГРОШЕЙ\n"
+  F36afb186d830: ' <reset><red>Кількість для видачі має бути більшою за 0!'
+  F37af097d86cf: ' <reset><gray>Шанс: <reset><gold>'
+  F38d8fa9d7398: <reset><gray>Схід
+  F38dadc831c33: '<reset><yellow>Натисни, щоб перезавантажити кейси! '
+  F3975bb1fba2c: '<reset><yellow>Натисни для налаштування '
+  F3bc528453daa: '- Встановити діапазон очок за дублікат ('
+  F3c1ab35258e0: ' <reset><gray>Нагороди: <reset><gold>'
+  F3c3f996eb190: '- Змінити рідкість нагороди ('
+  F3d6a746551ac: "  Змінити команду нагороди, \"cancel\", щоб повернутися.\n  Доступні змінні: %player%\n\n "
+  F3dbf8676946f: ' <reset><green>Видалено нагороду <reset><yellow>'
+  F3f05d6d8711c: ' <reset><red>Кількість для видалення має бути більшою за 0!'
+  F3fd266351f96: ' <reset><green>Змінено рідкість <reset><yellow>'
+  F4008b329a915: "  Обери дію: \n"
+  F406c3ce44b0b: <reset><yellow>Захід
+  F408410f8dd00: ' <reset><green>Доступні шаблони: <reset><yellow>'
+  F40d78efdf3e6: "  Для збереження рецепта потрібні тип кейса та кількість!\n  Напиши будь-що, щоб продовжити\n "
+  F414cf160ebd0: ' <reset><green>Збережено дані типу кейса <reset><yellow>'
+  F41f111d23f74: '  Значення має бути між '
+  F4269fe44378d: "\n  СТВОРЕННЯ КОМАНДИ НАГОРОДИ\n"
+  F4316ab514252: "\n  СТВОРЕННЯ ІНГРЕДІЄНТА-КЕЙСА\n"
+  F436a5b7b8ebe: '<reset><yellow>Натисни, щоб змінити предмет ключа! '
+  F43983be98c15: ' <reset><gray>Відкривай кейси, '
+  F43c8d7792f3b: ' <reset><gray>Натисни на свої предмети. '
+  F44923142b0a9: ' <reset><gray>Тип: <reset><gold>'
+  F44ce783cc8d6: '- Змінити дозвіл нагороди ('
+  F45e65253f6ab: ' <reset><gray>Анімація: <reset><gold>'
+  F45fed746d772: '- Змінити створюваний кейс ('
+  F47d5f615db20: '- Ігнорувати систему дублікатів ('
+  F487971bd6e6d: '- Зберегти
+
+    '
+  F487c5333c1e2: "  Для збереження рецепта потрібні тип кейса та слот!\n  Напиши будь-що, щоб продовжити\n "
+  F498071501469: ' <reset><gray>натисни на нову нагороду '
+  F4a09a561f959: ' <reset><gray>Рідкості: <reset><gold>'
+  F4b41f01393e9: ' <reset><gray>- Ключ типу кейса '
+  F4bdef53049a9: Редактор крафту | Рецепти
+  F4cbc00cd4832: '<reset><yellow>ПКМ » <reset><green>Інгредієнт-гроші '
+  F4d35033c6cb5: ' <reset><gray>- Назва типу кейса '
+  F4f8e3fd36f76: ' <reset><red>Ти вийшов із меню налаштувань типу!'
+  F4fbe43dfe42f: <reset><yellow>ПКМ » <reset><green>Зменшити висоту
+  F508408d2fb43: ' <reset><gray>у меню, щоб видалити її. '
+  F50a0ba8b4613: '%reward% | Предмети'
+  F52e3f4795be5: ' <reset><gray>Назва для відображення: <reset><gold>'
+  F5301e6b2c54d: "  Введи ім'я гравця, \"cancel\", щоб повернутися.\n\n "
+  F541f9164fb9a: ' <reset><gray>Відкрий меню анімацій, щоб '
+  F5477214dc015: ' <reset><gray>Натисни на скриню '
+  F552599ca7efa: ' <reset><green>Змінено інгредієнт кейса <reset><yellow>'
+  F57f90207fed7: ' <reset><green>без помилок!'
+  F587745425aaa: <reset><red>Немає створених інгредієнтів
+  F59c4028635be: ' тип не може починатися з цифри, використай, наприклад, ''normal''.'
+  F5a1ecd44057f: ' <reset><gray>змінити іконку. '
+  F5a4dd7381375: '%reward% | Команди'
+  F5b395c278984: ' <reset><green>Збережено текстуру голови типу кейса <reset><yellow>'
+  F5bc54a955f57: '- Вийти без збереження
+
+    '
+  F5e0fd20e4d8d: '%cubelet_type% | Анімації'
+  F5e809894c32e: ' <reset><gray>Кількість: <reset><gold>'
+  F5f86377a0a1c: '  Ключ типу налаштовано.'
+  F60f0a7a1d23a: "  Формат: мін-макс\n "
+  F616096c03598: <reset><yellow>Схід
+  F61bb0a1e2935: '<reset><yellow>ПКМ » <reset><green>Змінити інгредієнт '
+  F638373b32f5b: ' <reset><gray>Вибери, чи анімація '
+  F63ec55103a2c: "\n  КЛЮЧ ТИПУ КЕЙСА\n"
+  F64a9ae1cb1ed: '<reset><yellow>Натисни, щоб відкрити налаштування! '
+  F67b7a529a947: <reset><red>Немає створених рецептів
+  F68504e982fbe: "  Змінити слот іконки рецепта, \"cancel\", щоб повернутися.\n  Діапазон: від 0 до "
+  F68b694a8e7ed: ' <reset><green>Використай /'
+  F68c269c6db92: ' <reset><green>Збережено іконку типу кейса <reset><yellow>'
+  F697a58e256c6: "\n Вийти без збереження?\n \n"
+  F6c57771de718: '<reset><yellow>ЛКМ » <reset><green>Видалити рідкість '
+  F6df95b276d27: '<reset><yellow>Shift + ПКМ » <reset><green>Видалити нагороду '
+  F6fcd76ca5d77: ' <reset><gray>Команди: <reset><gold>'
+  F7076f50e6a85: '%reward% | Дозволи'
+  F70a86b848393: "\n  ПЕРЕЙМЕНУВАННЯ АНІМАЦІЇ\n"
+  F72f91b2bea8b: ' <reset><green>Додано нагороду <reset><yellow>'
+  F737b1f990d19: "  Не можна використовувати повітря як іконку!\n "
+  F73d3d693d06c: ' <reset><gray>Рідкість: <reset><gold>'
+  F73efb1d8d69d: ' <reset><gray>Стан: '
+  F7426f7e33657: '- Змінити потрібний кейс ('
+  F749e32077703: ' <reset><gray>щоб змінити налаштування '
+  F750a981617ee: "  Введи ID рідкості, \"cancel\", щоб повернутися.\n\n "
+  F751a32e01819: ' <reset><gray>натискаючи на машину. '
+  F75b1e24c0556: ' <reset><gray>Відкрий меню нагород і '
+  F75c9b9bd9ecc: "  Для збереження нагороди потрібні ID, назва, рідкість, дозвіл та іконка!\n  Напиши будь-що, щоб продовжити\n "
+  F75f4f516a05c: ' <reset><gray>Висота: <reset><gold>'
+  F768711850ee9: ' <reset><green>Змінено рецепт для кейса <reset><yellow>'
+  F770955fedfc2: '<reset><yellow>ЛКМ » '
+  F7878468989ba: "  Обери дію: \n "
+  F792f484d1204: "  Введи UUID гравця, \"cancel\", щоб повернутися.\n\n "
+  F79cf942f2a1e: ' <reset><gray>застосувати останні зміни. '
+  F79f70324aa7e: ' <reset><gray>Дозвіл: <reset><gold>'
+  F7b2775c182ab: <reset><green>Наступна сторінка
+  F7beb17ea8d0e: ' <reset><red>За цією адресою немає машини кейсів!'
+  F7d65c47b85d6: <reset><green>Створити рідкість
+  F7dc2ffe7260b: <reset><gray>Північ
+  F7e81cddf5d5e: ' <reset><green>з дозволів типу кейса <reset><yellow>'
+  F7eaa2a97a69c: "  Рідкість із таким ID уже існує. Зміни ID та повтори спробу\n  Напиши будь-що, щоб продовжити\n "
+  F7ed3647aaf31: "  Недійсне число!\n "
+  F7ede8688a0b0: ' <reset><gray>змінити налаштування крафту. '
+  F7f1583a314e5: '  Текстуру голови налаштовано методом '
+  F7fab960db8c6: ' <reset><gray>Натисни на ковадло '
+  F804414555b03: <reset><yellow>Південь
+  F80a00991b70f: ' <reset><gray>щоб відкрити меню перейменування '
+  F80ec692a0be1: ' <reset><gray>Назва: <reset><gold>'
+  F81286cef82b7: "  Недійсне пряме посилання Mineskin!\n "
+  F8131d02a6975: ' <reset><gray>Натисни на предмет нагороди '
+  F82033d13b503: '<reset><yellow>Натисни, щоб змінити текстуру голови! '
+  F832b6dfa81fe: ' <reset><gray>яка відображається в деяких меню. '
+  F83a2b82aaab5: ' <reset><green>до предметів нагороди <reset><yellow>'
+  F84cf23606d7d: ' <reset><green>з дозволів нагороди <reset><yellow>'
+  F84f9451801b4: <reset><green>Створити команду
+  F856062f0043a: ' <reset><gray>Створено рецептів: '
+  F86182113e4e1: '  Іконку нагороди налаштовано.'
+  F8635659aeafc: "- Предмет у руці\n "
+  F86439e9487c2: 'Параметри | '
+  F87243f0019c9: ' <reset><gray>Команда: <reset><gold>'
+  F8879fce90a8f: ' <reset><gray>доданих команд. '
+  F88f0b251a56d: <reset><yellow>Північ
+  F89aaa5abf8bb: ' <reset><green>з команд типу кейса <reset><yellow>'
+  F89f6ec99f8ca: <reset><yellow>ПКМ » <reset><green>Змінити частинки
+  F8a28b76e3d05: ' <reset><gray>та крафт. '
+  F8a8a018d47de: ' <reset><green>до дозволів типу кейса <reset><yellow>'
+  F8aaafd8059a3: '- Змінити назву анімації ('
+  F8ac5dd46b047: "  Тип створюваного кейса не існує!\n  Напиши будь-що, щоб продовжити\n "
+  F8b4c6958d87b: '- Змінити діапазон очок за дублікат ('
+  F8b9137cf23d7: <reset><yellow>Натисни, щоб змінити напрямок
+  F8bdbf9bf30f1: ' <reset><gray>Відкрий меню крафту, щоб '
+  F8e0217ac55d4: <reset><red>Немає створених рідкостей
+  F8f317e705810: '- Встановити потрібну кількість ('
+  F8f376493d41d: ' <reset><gray>Стан: <reset><green>Увімкнено '
+  F8f85cd42b546: ' <reset><gray>- Іконка типу кейса '
+  F90a95a8b70d4: '- Так
+
+    '
+  F925d785bcdd5: <reset><green>' успішно завантажено
+  F92939a80e048: ' <reset><gray>іконку, натиснувши цей предмет '
+  F92f991b0f80f: ' <reset><gray>створених рецептів. '
+  F930d3951e08e: ' <reset><gray>змінити налаштування анімацій. '
+  F960c05b42b37: "  Змінити рідкість нагороди, \"cancel\", щоб повернутися.\n  Доступні рідкості: "
+  F961cd89f1cdb: '%cubelet_type% | Нагороди'
+  F96d96007d1cf: "  Введи назву анімації, \"cancel\", щоб повернутися.\n\n "
+  F97073cd91756: "  Недійсна дія!\n "
+  F97241e1fffa9: "  Введи рядок текстури Base64, \"cancel\", щоб повернутися.\n\n "
+  F98335e4d8f4e: ' <reset><gray>створених нагород. '
+  F9bfd8638bc6f: ' <reset><gray>Іконка: <reset><gold>'
+  F9ca5c97fe349: "  Перемкни ігнорування дублікатів, \"cancel\", щоб повернутися.\n  Доступні значення: true або false"
+  F9cf87bac2a75: ' <reset><green>Успішно створено '
+  F9d35638a2172: <reset><yellow>ЛКМ » <reset><green>Змінити анімацію
+  F9ebe3aefa6e0: ' <reset><gray>Тут можна змінити '
+  F9f363c7802f0: <reset><red>Немає доданих предметів
+  F9f7fa413524c: '- Встановити назву нагороди ('
+  Fa091e4f57278: '<reset><yellow>ПКМ » <reset><green>Змінити дозвіл '
+  Fa0d6325733d1: ' <reset><gray>показує контур кейса частинками. '
+  Fa11c1bcae6ef: ' <reset><gray>тримаючи ключ у руці, '
+  Fa7099c833fc1: "  Колірні коди заборонені!\n "
+  Fa7871bb1b647: ' <reset><green>до команд типу кейса <reset><yellow>'
+  Fa8761b23532d: '<reset><yellow>ЛКМ » <reset><green>Видалити інгредієнт '
+  Fa8c4eecd0f02: '<reset><yellow>Натисни, щоб налаштувати крафт! '
+  Fa9c9f0e32885: ' <reset><green>Додано предмет <reset><yellow>'
+  Faa7e73329fdd: "\n  РЕДАГУВАННЯ НАГОРОДИ КЕЙСА\n"
+  Fabab4c9e4a66: "\n  РЕДАГУВАННЯ РЕЦЕПТА КЕЙСА\n"
+  Fabfb09884279: "  Для збереження нагороди потрібні назва, рідкість та іконка!\n  Напиши будь-що, щоб продовжити\n "
+  Facb74ce9b91d: "  Змінити назву рідкості (Можна використовувати MiniMessage), \"cancel\", щоб повернутися.\n\n "
+  Facd94e666452: "  Введи слот іконки рецепта, \"cancel\", щоб повернутися.\n  Діапазон: від 0 до "
+  Fadd49477479e: '<reset><yellow>СКМ » <reset><green>Змінити дозволи '
+  Faeb34805a635: ' <reset><gray>Предмети: <reset><gold>'
+  Faf47cc1549d5: 'Анімація '
+  Faf7af5529145: ' <reset><gray>створених типів. '
+  Fb0d38a5ee24f: ' <reset><green>Змінено нагороду <reset><yellow>'
+  Fb137be873fa1: '- Змінити шанс рідкості ('
+  Fb27e1ac8ce04: ' <reset><gray>нижнього інвентарю, щоб '
+  Fb297baf6ea8e: ' тип не існує!'
+  Fb3a01fe158ed: '<reset><yellow>ПКМ » <reset><green>Змінити рецепт '
+  Fb56f912d9280: <reset><yellow>ЛКМ » <reset><green>Збільшити висоту
+  Fb58fbf150591: "  Для збереження нагороди потрібно вказати команду!\n  Напиши будь-що, щоб продовжити\n "
+  Fb5aec86f37a1: ' <reset><green>Видалено машину кейсів за координатами'
+  Fb64474a2f6aa: '- Змінити слот іконки рецепта ('
+  Fb7c74f1d5df1: '  Недійсна дія!
+
+    '
+  Fb7d80f641bc3: ' <reset><red>Цей шаблон не існує'
+  Fb85e504c1001: '- Змінити назву рідкості ('
+  Fb8e9c50a9956: "\n  РЕДАГУВАННЯ ІНГРЕДІЄНТА-КЕЙСА\n"
+  Fb938c2b1cd34: ' <reset><green>до нагород типу кейса <reset><yellow>'
+  Fb963e7ee666f: Параметри | Анімації
+  Fb977ea990c1d: Редактор крафту | Інгредієнти
+  Fb98c2da45bd7: "  Ця рідкість не існує. Зміни її та повтори спробу\n  Напиши будь-що, щоб продовжити\n "
+  Fba6b24e1bf78: <reset><yellow>Натисни, щоб видалити машину
+  Fbd54d3041f48: ' <reset><gray>створених рідкостей. '
+  Fbe70f162def7: ' <reset><green>Видалено <reset><yellow>'
+  Fbeb678a7dfe2: ' <reset><gray>увімкнена та видима в меню. '
+  Fbf788a9ca584: ' <reset><gray>Батьківський елемент: <reset><gold>'
+  Fbfa465b2a0b0: "  Введи ID створюваного кейса, \"cancel\", щоб повернутися.\n  Доступні кейси: "
+  Fc154de5fbdae: <reset><red>Немає створених нагород
+  Fc1d1cdc34726: '- Встановити іконку нагороди з руки ('
+  Fc1f36688553c: ' <reset><gray>доданих дозволів. '
+  Fc266fbb75842: ' <reset><green>Додано рецепт для кейса <reset><yellow>'
+  Fc2a99c94b610: '- Встановити рідкість нагороди ('
+  Fc4e7a3550d18: Параметри | Головне
+  Fc5184f2587ce: '<reset><yellow>Натисни, щоб налаштувати анімації! '
+  Fc5e9020d2763: '<reset><yellow>Натисни, щоб налаштувати рідкості! '
+  Fc6646708381e: ' <reset><green>до рідкостей типу кейса <reset><yellow>'
+  Fc797215eb75e: '- Змінити потрібну кількість ('
+  Fc87efd4a9f25: "- Рядок Base64\n "
+  Fc898c4aa5d0b: ' <reset><green>Видалено предмет <reset><yellow>'
+  Fc917d6b0cbb3: '%cubelet_type% | Рідкості'
+  Fca61687a4bc3: "\n  СТВОРЕННЯ НАГОРОДИ КЕЙСА\n"
+  Fca668c9a4755: <reset><red>Немає доданих команд
+  Fca9e7b594724: "- Пряме посилання Mineskin\n "
+  Fcb7c863f2d01: '- Зберегти та вийти
+
+    '
+  Fcf7b69e874a2: "\n  ПЕРЕЙМЕНУВАННЯ ТИПУ КЕЙСА\n"
+  Fd03abe5a7460: '<reset><yellow>Натисни, щоб перейменувати кейс! '
+  Fd1133edd8d09: '<reset><yellow>СКМ » <reset><green>Видалити рецепт '
+  Fd1363e977b4b: '- Змінити ключ типу на предмет у руці ('
+  Fd259e0729a16: ' <reset><green>Збережено ключ типу кейса <reset><yellow>'
+  Fd267c797ed3d: "  Змінити створюваний кейс, \"cancel\", щоб повернутися.\n  Доступні кейси: "
+  Fd26d0ae5b172: "\n  РЕДАГУВАННЯ ІНГРЕДІЄНТА-ОЧОК\n"
+  Fd2f8f6449928: "  Для збереження рідкості потрібні ID, назва та шанс!\n  Напиши будь-що, щоб продовжити\n "
+  Fd3b84445ab45: "  Для збереження нагороди потрібно вказати дозвіл!\n  Напиши будь-що, щоб продовжити\n "
+  Fd4577eeebf96: ' <reset><gray>Термін дії: <reset><gold>'
+  Fd67bd4980430: <reset><yellow>СКМ » <reset><green>Скинути висоту
+  Fd6911dde4466: <reset><red>Вимкнено
+  Fd6b0337e1a18: ' <reset><gray>За замовчуванням: '
+  Fd6cb6a18fb0d: "- Вийти без збереження\n "
+  Fd72332c31de4: "\n  РЕДАГУВАННЯ ДОЗВОЛУ НАГОРОДИ\n"
+  Fd9d0618b29f1: "\n  СТВОРЕННЯ РЕЦЕПТА КЕЙСА\n"
+  Fd9d40d2306a4: '<reset><yellow>Натисни, щоб змінити налаштування '
+  Fdbd9e74c570b: '- Встановити дозвіл нагороди ('
+  Fdbf72ab10396: "\n  СТВОРЕННЯ РІДКОСТІ КЕЙСА\n"
+  Fdc3bb535f0ab: "\n  РЕДАГУВАННЯ ІНГРЕДІЄНТА-ГРОШЕЙ\n"
+  Fdc8fe1816913: <reset><green>Створити дозвіл
+  Fdd30fa54447f: '- Вибрати створюваний кейс ('
+  Fde696e705987: '<reset><yellow>ЛКМ » <reset><green>Видалити команду '
+  Fe1a8a6819f29: ' <reset><green>Ти додав <reset><yellow>'
+  Fe24ac05caa0e: ' <reset><gray>Очки за дублікат: <reset><gold>'
+  Fe3477fa7edb8: У руці немає предмета!
+  Fe38fddd1ccc4: ' <reset><gray>Відкрий меню рідкостей і '
+  Fe3bb7b6873cf: '- Перейменувати тип кейса ('
+  Fe4996b9834cd: "  Введи рідкість нагороди, \"cancel\", щоб повернутися.\n  Доступні рідкості: "
+  Fe4aea0933aa5: "- Ім'я гравця\n "
+  Fe50341135bbc: '- Встановити ID рідкості ('
+  Fe6044b6b41b7: '<reset><yellow>ЛКМ » <reset><green>Видалити дозвіл '
+  Fe608a558a902: <reset><yellow>Shift + клік » <reset><green>Зробити поточну висоту стандартною
+  Fe608b9b5f720: '- Встановити потрібний кейс ('
+  Fe6773ff3a25e: '%cubelet_type% | Налаштування'
+  Fe6f1566e1b87: "\n  СТВОРЕННЯ ІНГРЕДІЄНТА-ОЧОК\n"
+  Fe7e5d9191ea1: '- Змінити команду нагороди ('
+  Fe80e95c9a3f6: <reset><green>Створення нагороди
+  Fe8e7bb56d130: ' <reset><gray>створених інгредієнтів. '
+  Fe957471442da: ' <reset><green>Додано рідкість <reset><yellow>'
+  Fe9f4268cce00: <reset><green>Створити рецепт
+  Fec8dab268ba8: '<reset><yellow>Натисни, щоб налаштувати нагороди! '
+  Fecf722e73325: '- Встановити шанс рідкості ('
+  Fed62ca1f9baf: ' <reset><gray>Стан: <reset><red>Вимкнено '
+  Fefbc1a4d0d0e: ' <reset><green>Успішно видалено '
+  Ff0548cd54317: '- Змінити назву нагороди ('
+  Ff2d7309535dd: ' <reset><gray>Обери 2, щоб зберегти та вийти. '
+  Ff304ffb1eb47: ' <reset><gray>потребує дозволу для використання. '
+  Ff42c779d6c13: "  Введи назву рідкості (Можна використовувати MiniMessage), \"cancel\", щоб повернутися.\n\n "
+  Ff474d081e8a3: '%cubelet_type% | Конфігурація'
+  Ff484cc6c820f: ' <reset><green>Змінено <reset><yellow>'
+  Ff56d68cb0d4e: '- Змінити іконку нагороди на предмет у руці ('
+  Ff5da1e0bf167: <reset><red>Немає доданих дозволів
+  Ff67bcbe52dab: ' <reset><gray>Можна змінити '
+  Ff71a30fdacde: ' <reset><green>з команд нагороди <reset><yellow>'
+  Ff7683e5b8203: "  Пробіли заборонені!\n "
+  Ff9668111eda6: ' <reset><green>з нагород типу кейса <reset><yellow>'
+  Ff9d541882786: <reset><gray>Південь
+  Ffb3ec6e837b7: Предмет вибрано! Обери «Зберегти та вийти», щоб застосувати.
+  Ffb661c6cc3bc: '<reset><yellow>ЛКМ » <reset><green>Змінити інгредієнти '
+  Ffbd1409f1822: '<reset><yellow>Натисни, щоб змінити! '
+  Ffcf7a65977a9: '<reset><yellow>ПКМ » <reset><green>Видалити інгредієнт '
+  Ffde9b7e7951f: "\n  РЕДАГУВАННЯ РІДКОСТІ КЕЙСА\n"
+  Ffe4bf5151497: '<reset><yellow>Натисни, щоб увімкнути! '
+  Ffe57e3462e09: "\n  СТВОРЕННЯ ДОЗВОЛУ НАГОРОДИ\n"
+  Ffe6412e86af1: "  Змінити дозвіл нагороди, \"cancel\", щоб повернутися.\n\n "
+  Fff61e746e5fb: <reset><gray>Захід
+  Fff70bea9ab49: '<reset><yellow>ПКМ » <reset><green>Змінити рідкість '
+  Fffcb5e3c26c8: ' <reset><green>з предметів нагороди <reset><yellow>'
+TypeDefaults:
+  Description:
+  - <gray>Звичайний кейс із базовими нагородами.
+  Available:
+  - '<dark_purple>Отримано: <green>%received% тому'
+  - '<dark_purple>Закінчується: <green>через %expires%'
+  - ''
+  - '%description%'
+  - ''
+  - <gold>Натисни, щоб відкрити.
+  Expired:
+  - '<dark_purple>Отримано: <green>%received% тому'
+  - '<dark_purple>Закінчується: <red>Термін минув'
+  - ''
+  - '%description%'
+  - ''
+  KeyName: '<gold>Ключ: <reset>%type%'
+  KeyLore:
+  - <dark_gray><italic>Відкрий цей ключ біля машини кейсів.
+  - ''
+  - '<green><bold>ЛКМ: <reset><gold>Переглянути нагороди'
+  - '<green><bold>ПКМ: <reset><gold>Відкрити ключ'
+  UnknownReward: <gray>Невідома нагорода
+
+Journal:
+  NoEffects: "<yellow>Окремі дії нагороди не записані (стара або суто внутрішня операція)."
+  EffectRow: "<gray>Крок %step% | %kind% | %state% | %payload% | %detail%"
+  Verified: "<green>Перевірений результат записано або безпечне відновлення завершено. Перевірте journal list для залишкових дій."
+  RefundScan: "<yellow>Перевірка підтверджених повернень. Результати доступні через journal list."
+  ItemPayload: "Серіалізований предмет (деталі недоступні)"
+  RecoveryUsage: "<yellow>Команди: journal effects [id], journal effect [id] [крок] [поточний-стан] [APPLIED/NO_EFFECT] confirm, journal resume [id] confirm, journal reconcile [id] confirm, journal craft [id] [поточний-стан] [DEBITED/NOT_DEBITED/REFUNDED/NOT_REFUNDED] confirm, journal provider [id] confirm, journal retryrefunds confirm."
+  ConsoleOnly: "<red>Ця операція доступна лише в консолі сервера."
+  Empty: "<green>Невирішених транзакцій немає."
+  Failed: "<red>Операція не виконана, активна або її стан змінився. Перевір журнал."
+  Row: "<gray>%kind% <white>%id% <gray>гравець=%player% стан=%state% деталі=%detail%"
+  Resolved: "<green>Ручне звіряння записано. Зовнішні дії не повторювалися."
+  Restored: "<green>Кейс повернено або оригінальний ключ додано до черги повернення."
+  Usage: "<yellow>/%command% journal list | /%command% journal resolve [open/craft] [id] [state] confirm | /%command% journal restore [id] [state] confirm. Повернення дозволено лише після перевірки, що ключ списано або нагороду чи повернення не видано."
+
+CommandUsage:
+  Usage1: "<gray> - <green>/%command% give [гравець] [кількість]"
+  Usage2: "<gray> - <green>/%command% remove [гравець] [кількість]"
+  Usage3: "<gray> - <green>/%command% set [гравець] [кількість]"
+  Usage4: "<gray> - <green>/%command% info [гравець]"
+  Usage5: "<gray> - <green>/%command% gift [гравець]"
+  Usage6: "<gray> - <green>/%command% preview [ID типу]"
+  Usage7: "<gray> - <green>/%command% history"
+  Usage8: "<gray> - <green>/%command% [give/remove] [гравець] [ID типу] [кількість]"
+  Usage9: "<gray> - <green>/%command% [info/clear] [гравець]"
+  Usage10: "<gray> - <green>/%command% givekey [гравець] [ID типу] [кількість]"
+  Usage11: "<gray> - <green>/%command% machine [create/remove/edit]"
+  Usage12: "<gray> - <green>/%command% type"
+  Usage13: "<gray> - <green>/%command% setup [ID типу]"
+  Usage14: "<gray> - <green>/%command% options"
+  Usage15: "<gray> - <green>/%command% reload"
+
+AdminExtra:
+  None: "немає"
+  Yes: "так"
+  No: "ні"
+  EditType: "<yellow>Натисни, щоб редагувати тип %id%"

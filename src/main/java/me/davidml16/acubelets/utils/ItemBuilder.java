@@ -71,7 +71,7 @@ public class ItemBuilder {
      * @return The cloned instance.
      */
     public me.davidml16.acubelets.utils.ItemBuilder clone() {
-        return new me.davidml16.acubelets.utils.ItemBuilder(is);
+        return new me.davidml16.acubelets.utils.ItemBuilder(is.clone());
     }
 
     /**
@@ -91,7 +91,7 @@ public class ItemBuilder {
      */
     public me.davidml16.acubelets.utils.ItemBuilder setName(String name) {
         ItemMeta im = is.getItemMeta();
-        im.setDisplayName(name);
+        im.displayName(me.davidml16.acubelets.localization.Text.item(name));
         is.setItemMeta(im);
         return this;
     }
@@ -170,7 +170,7 @@ public class ItemBuilder {
      */
     public me.davidml16.acubelets.utils.ItemBuilder setLore(String... lore) {
         ItemMeta im = is.getItemMeta();
-        im.setLore(Arrays.asList(lore));
+        im.lore(Arrays.stream(lore).map(me.davidml16.acubelets.localization.Text::item).toList());
         is.setItemMeta(im);
         return this;
     }
@@ -182,7 +182,7 @@ public class ItemBuilder {
      */
     public me.davidml16.acubelets.utils.ItemBuilder setLore(List<String> lore) {
         ItemMeta im = is.getItemMeta();
-        im.setLore(lore);
+        im.lore(lore.stream().map(me.davidml16.acubelets.localization.Text::item).toList());
         is.setItemMeta(im);
         return this;
     }
@@ -194,10 +194,10 @@ public class ItemBuilder {
      */
     public me.davidml16.acubelets.utils.ItemBuilder removeLoreLine(String line) {
         ItemMeta im = is.getItemMeta();
-        List<String> lore = new ArrayList<>(im.getLore());
+        List<String> lore = im.lore()==null?new ArrayList<>():new ArrayList<>(im.lore().stream().map(me.davidml16.acubelets.localization.Text::serialize).toList());
         if (!lore.contains(line)) return this;
         lore.remove(line);
-        im.setLore(lore);
+        im.lore(lore.stream().map(me.davidml16.acubelets.localization.Text::item).toList());
         is.setItemMeta(im);
         return this;
     }
@@ -209,10 +209,10 @@ public class ItemBuilder {
      */
     public me.davidml16.acubelets.utils.ItemBuilder removeLoreLine(int index) {
         ItemMeta im = is.getItemMeta();
-        List<String> lore = new ArrayList<>(im.getLore());
-        if (index < 0 || index > lore.size()) return this;
+        List<String> lore = im.lore()==null?new ArrayList<>():new ArrayList<>(im.lore().stream().map(me.davidml16.acubelets.localization.Text::serialize).toList());
+        if (index < 0 || index >= lore.size()) return this;
         lore.remove(index);
-        im.setLore(lore);
+        im.lore(lore.stream().map(me.davidml16.acubelets.localization.Text::item).toList());
         is.setItemMeta(im);
         return this;
     }
@@ -225,9 +225,9 @@ public class ItemBuilder {
     public me.davidml16.acubelets.utils.ItemBuilder addLoreLine(String line) {
         ItemMeta im = is.getItemMeta();
         List<String> lore = new ArrayList<>();
-        if (im.hasLore()) lore = new ArrayList<>(im.getLore());
+        if (im.hasLore()) lore = new ArrayList<>(im.lore().stream().map(me.davidml16.acubelets.localization.Text::serialize).toList());
         lore.add(line);
-        im.setLore(lore);
+        im.lore(lore.stream().map(me.davidml16.acubelets.localization.Text::item).toList());
         is.setItemMeta(im);
         return this;
     }
@@ -240,9 +240,9 @@ public class ItemBuilder {
      */
     public me.davidml16.acubelets.utils.ItemBuilder addLoreLine(String line, int pos) {
         ItemMeta im = is.getItemMeta();
-        List<String> lore = new ArrayList<>(im.getLore());
+        List<String> lore = im.lore()==null?new ArrayList<>():new ArrayList<>(im.lore().stream().map(me.davidml16.acubelets.localization.Text::serialize).toList());
         lore.set(pos, line);
-        im.setLore(lore);
+        im.lore(lore.stream().map(me.davidml16.acubelets.localization.Text::item).toList());
         is.setItemMeta(im);
         return this;
     }

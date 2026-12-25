@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation10;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
 import me.davidml16.acubelets.animations.Animation;
@@ -11,7 +13,6 @@ import me.davidml16.acubelets.utils.Sounds;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.util.Vector;
 
 import java.util.Arrays;
@@ -23,7 +24,7 @@ public class Animation10_Task extends Animation {
 		super(main, animationSettings);
 	}
 
-	private ArmorStand armorStand;
+	private VisualActor armorStand;
 	private Location armorStandLocation;
 
 	@Override
@@ -42,15 +43,15 @@ public class Animation10_Task extends Animation {
 			Objects.requireNonNull(armorStandLocation).add(0, 0.05, 0);
 
 		if(time > 0 && time < 70)
-			armorStand.teleport(armorStandLocation);
+			AnimationMotion.move(armorStand, armorStandLocation);
 
 		if(time == 50) {
 
 			Location eye = armorStand.getEyeLocation().add(0.0D, 0.4D, 0.0D);
 
-			for (Location location2 : LocationUtils.getCircle(armorStand.getLocation().clone().add(0, 0.75,0), 0.25D, 50)) {
+			for (Location location2 : LocationUtils.getCircle(AnimationMotion.location(armorStand).clone().add(0, 0.75,0), 0.25D, 50)) {
 
-				Vector direction = location2.toVector().subtract(armorStand.getLocation().clone().add(0, 0.75,0).toVector()).normalize();
+				Vector direction = location2.toVector().subtract(AnimationMotion.location(armorStand).clone().add(0, 0.75,0).toVector()).normalize();
 				UtilParticles.display(Particles.CLOUD, direction, eye, 0.3F);
 
 			}
@@ -65,7 +66,7 @@ public class Animation10_Task extends Animation {
 		} else if(time > 70 && time < 83) {
 
 			Objects.requireNonNull(armorStandLocation).add(0, -0.85, 0);
-			armorStand.teleport(armorStandLocation);
+			AnimationMotion.move(armorStand, armorStandLocation);
 
 			getMain().getFireworkUtil().spawn(
 					armorStandLocation.clone().add(0, 1.75, 0),
@@ -88,7 +89,7 @@ public class Animation10_Task extends Animation {
 		armorStand = ASSpawner.spawn(getMain(), getCubeletBox(), getCubeletType(), false, false, getBoxLocation().clone().add(0, -1.25, 0));
 		getMain().getAnimationHandler().getEntities().add(armorStand);
 
-		armorStandLocation = armorStand.getLocation();
+		armorStandLocation = AnimationMotion.location(armorStand);
 		Sounds.playSound(getCubeletBox().getLocation(), Sounds.MySound.FIREWORK_LAUNCH, 0.5f, 0);
 
 		addRunnable("spiral", new Animation10_Spiral(armorStand));
@@ -104,7 +105,7 @@ public class Animation10_Task extends Animation {
 		cancelRunnables();
 
 		if(getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			if(armorStand != null) armorStand.remove();
+			if(armorStand != null) AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 		}
 		
@@ -127,7 +128,7 @@ public class Animation10_Task extends Animation {
 	@Override
 	public void onRewardReveal() {
 
-		armorStand.remove();
+		AnimationMotion.remove(armorStand);
 		armorStand = null;
 
 	}

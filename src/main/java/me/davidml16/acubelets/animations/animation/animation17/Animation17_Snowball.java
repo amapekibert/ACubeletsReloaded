@@ -1,20 +1,21 @@
 package me.davidml16.acubelets.animations.animation.animation17;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.utils.LocationUtils;
 import me.davidml16.acubelets.utils.ParticlesAPI.Particles;
 import me.davidml16.acubelets.utils.ParticlesAPI.UtilParticles;
 import me.davidml16.acubelets.utils.SkullUtils;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 
 import java.util.List;
 
-public class Animation17_Snowball extends BukkitRunnable {
+public class Animation17_Snowball extends RegionRunnable {
 
-	private final ArmorStand armorStand;
+	private final VisualActor armorStand;
 
 	private final List<Location> locations;
 
@@ -27,24 +28,24 @@ public class Animation17_Snowball extends BukkitRunnable {
 		this.step = step;
 		this.yDif = 0.0;
 
-		ArmorStand armorStand = center.getWorld().spawn(locations.get(step), ArmorStand.class);
+		VisualActor armorStand = VisualActor.spawn(locations.get(step), org.bukkit.entity.EntityType.ARMOR_STAND);
 		armorStand.setSilent(true);
 		armorStand.setVisible(false);
 		armorStand.setHelmet(SkullUtils.itemFromBase64("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMWRmZDc3MjRjNjlhMDI0ZGNmYzYwYjE2ZTAwMzM0YWI1NzM4ZjRhOTJiYWZiOGZiYzc2Y2YxNTMyMmVhMDI5MyJ9fX0="));
 		armorStand.setGravity(false);
 		armorStand.setSmall(small);
 		armorStand.setMarker(false);
-		armorStand.setRemoveWhenFarAway(false);
+
 		armorStand.setCustomNameVisible(false);
-		armorStand.setMetadata("ACUBELETS", new FixedMetadataValue(main, Boolean.TRUE));
-		armorStand.teleport(locations.get(step));
+
+		AnimationMotion.move(armorStand, locations.get(step));
 
 		main.getAnimationHandler().getEntities().add(armorStand);
 
 		this.armorStand = armorStand;
 	}
 
-	public ArmorStand getArmorStand() {
+	public VisualActor getArmorStand() {
 		return armorStand;
 	}
 
@@ -65,10 +66,10 @@ public class Animation17_Snowball extends BukkitRunnable {
 			loc2.setDirection(locations.get(0).clone().add(0, yDif, 0).toVector().subtract(loc2.toVector()));
 		else loc2.setDirection(locations.get(step + 1).clone().add(0, yDif, 0).toVector().subtract(loc2.toVector()));
 
-		armorStand.teleport(loc2);
+		AnimationMotion.move(armorStand, loc2);
 
-		UtilParticles.display(Particles.FIREWORKS_SPARK, armorStand.getLocation()
-				.add(armorStand.getLocation().getDirection().normalize().multiply(-1).multiply(1))
+		UtilParticles.display(Particles.FIREWORKS_SPARK, AnimationMotion.location(armorStand)
+				.add(AnimationMotion.location(armorStand).getDirection().normalize().multiply(-1).multiply(1))
 				.add(0, 1, 0), 3);
 
 		this.step++;

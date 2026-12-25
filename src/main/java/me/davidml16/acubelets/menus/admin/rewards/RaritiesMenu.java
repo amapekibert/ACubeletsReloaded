@@ -43,11 +43,11 @@ public class RaritiesMenu extends Menu {
             return;
         }
 
-        Inventory gui = createInventory(45, "%cubelet_type% | Rarities".replaceAll("%cubelet_type%", id));
+        Inventory gui = createInventory(45, me.davidml16.acubelets.localization.Text.ui("Fc917d6b0cbb3").replaceAll("%cubelet_type%", id));
 
         ItemStack edge = new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack();
-        ItemStack newRarity = new ItemBuilder(XMaterial.SUNFLOWER.parseItem()).setName(Utils.translate("&aCreate new rarity")).toItemStack();
-        ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(Utils.translate("&aBack to config")).toItemStack();
+        ItemStack newRarity = new ItemBuilder(XMaterial.SUNFLOWER.parseItem()).setName(Utils.translate(me.davidml16.acubelets.localization.Text.ui("F7d65c47b85d6"))).toItemStack();
+        ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuBackToConfiga")).toItemStack();
 
         fillBorders(edge);
 
@@ -59,13 +59,13 @@ public class RaritiesMenu extends Menu {
             gui.setItem(i, null);
 
         if (page > 0) {
-            gui.setItem(18, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(Utils.translate("&aPrevious page")).toItemStack());
+            gui.setItem(18, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuPreviousPagea")).toItemStack());
         } else {
             gui.setItem(18, new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack());
         }
 
         if (rarities.size() > (page + 1) * 21) {
-            gui.setItem(26, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(Utils.translate("&aNext page")).toItemStack());
+            gui.setItem(26, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuNextPagea")).toItemStack());
         } else {
             gui.setItem(26, new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack());
         }
@@ -78,18 +78,18 @@ public class RaritiesMenu extends Menu {
                         .setName(Utils.translate("&a" + rarity.getId()))
                         .setLore(
                                 "",
-                                Utils.translate(" &7Name: &6" + rarity.getName() + " "),
-                                Utils.translate(" &7Chance: &6" + rarity.getChance() + "% "),
-                                Utils.translate(" &7Duplicate Points: &6" + rarity.getDuplicatePointsRange() + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F80ec692a0be1") + rarity.getName() + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F37af097d86cf") + rarity.getChance() + "% "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fe24ac05caa0e") + rarity.getDuplicatePointsRange() + " "),
                                 "",
-                                Utils.translate("&eLeft-Click » &aRemove rarity "),
-                                Utils.translate("&eRight-Click » &aEdit rarity ")).toItemStack());
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F6c57771de718")),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fff70bea9ab49"))).toItemStack());
             }
         } else {
-            gui.setItem(22, new ItemBuilder(XMaterial.RED_STAINED_GLASS_PANE.parseItem()).setName(Utils.translate("&cAny rarity created")).setLore(
+            gui.setItem(22, new ItemBuilder(XMaterial.RED_STAINED_GLASS_PANE.parseItem()).setName(Utils.translate(me.davidml16.acubelets.localization.Text.ui("F8e0217ac55d4"))).setLore(
                     "",
-                    Utils.translate(" &7You dont have any "),
-                    Utils.translate(" &7rarity created. "),
+                    Utils.translate(me.davidml16.acubelets.localization.Text.ui("F2b191330b40a")),
+                    Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fbd54d3041f48")),
                     ""
             ).toItemStack());
         }
@@ -151,8 +151,8 @@ public class RaritiesMenu extends Menu {
 
                 cubeletType.getRarities().remove(rarityID);
 
-                player.sendMessage(Utils.translate(getMain().getLanguageHandler().getPrefix()
-                        + " &aYou removed rarity &e" + rarityID + " &afrom rarities of cubelet type &e" + cubeletType.getId()));
+                me.davidml16.acubelets.localization.Text.send(player,Utils.translate(getMain().getLanguageHandler().getPrefix()
+                        + me.davidml16.acubelets.localization.Text.ui("F2ee3b71bf934") + rarityID + me.davidml16.acubelets.localization.Text.ui("F025d91990494") + cubeletType.getId()));
 
                 playSound(SoundType.CLICK);
 

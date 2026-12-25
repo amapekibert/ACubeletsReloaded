@@ -19,31 +19,32 @@ public class TimeUtils {
      * converts time (in milliseconds) to human-readable format
      *  "<w> days, <x> hours, <y> minutes and (z) seconds"
      */
-    public static String millisToLongDHMS(long duration) {
+    public static String millisToLongDHMS(long duration) { return millisToLongDHMS(null,duration); }
+    public static String millisToLongDHMS(org.bukkit.entity.Player viewer,long duration) {
         StringBuffer res = new StringBuffer();
         long temp = 0;
         if (duration >= ONE_SECOND) {
             temp = duration / ONE_DAY;
             if (temp > 0) {
                 duration -= temp * ONE_DAY;
-                return res.append(temp).append(" ").append(temp > 1 ? Main.get().getLanguageHandler().getMessage("Times.Days") : Main.get().getLanguageHandler().getMessage("Times.Day")).toString();
+                return res.append(temp).append(" ").append(temp > 1 ? Main.get().getLanguageHandler().getMessage(viewer,"Times.Days") : Main.get().getLanguageHandler().getMessage(viewer,"Times.Day")).toString();
             }
 
             temp = duration / ONE_HOUR;
             if (temp > 0) {
                 duration -= temp * ONE_HOUR;
-                return res.append(temp).append(" ").append(temp > 1 ? Main.get().getLanguageHandler().getMessage("Times.Hours") : Main.get().getLanguageHandler().getMessage("Times.Hour")).toString();
+                return res.append(temp).append(" ").append(temp > 1 ? Main.get().getLanguageHandler().getMessage(viewer,"Times.Hours") : Main.get().getLanguageHandler().getMessage(viewer,"Times.Hour")).toString();
             }
 
             temp = duration / ONE_MINUTE;
             if (temp > 0) {
-                return res.append(temp).append(" ").append(temp > 1 ? Main.get().getLanguageHandler().getMessage("Times.Minutes") : Main.get().getLanguageHandler().getMessage("Times.Minute")).toString();
+                return res.append(temp).append(" ").append(temp > 1 ? Main.get().getLanguageHandler().getMessage(viewer,"Times.Minutes") : Main.get().getLanguageHandler().getMessage(viewer,"Times.Minute")).toString();
             }
 
             temp = duration / ONE_SECOND;
-            return res.append(temp).append(" ").append(temp > 1 ? Main.get().getLanguageHandler().getMessage("Times.Seconds") : Main.get().getLanguageHandler().getMessage("Times.Second")).toString();
+            return res.append(temp).append(" ").append(temp > 1 ? Main.get().getLanguageHandler().getMessage(viewer,"Times.Seconds") : Main.get().getLanguageHandler().getMessage(viewer,"Times.Second")).toString();
         } else {
-            return "0 " + Main.get().getLanguageHandler().getMessage("Times.Second");
+            return "0 " + Main.get().getLanguageHandler().getMessage(viewer,"Times.Second");
         }
     }
 }

@@ -1,11 +1,13 @@
 package me.davidml16.acubelets.tasks;
 
+import me.davidml16.acubelets.utils.RegionTasks;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import me.davidml16.acubelets.Main;
 import org.bukkit.Bukkit;
 
 public class DataSaveTask {
 
-	private int id;
+	private ScheduledTask scheduledTask;
 
 	private Main main;
 	public DataSaveTask(Main main) {
@@ -15,20 +17,20 @@ public class DataSaveTask {
 	class Task implements Runnable {
 		@Override
 		public void run() {
-			if(main.getPlayerCount() > 0)
+			if(!Bukkit.getOnlinePlayers().isEmpty())
 				main.getPlayerDataHandler().saveAllPlayerDataAsync();
 		}
 	}
 	
-	public int getId() { return id; }
+	public ScheduledTask getTask() { return scheduledTask; }
 
 	@SuppressWarnings("deprecation")
 	public void start() {
-		id = Bukkit.getServer().getScheduler().scheduleSyncRepeatingTask(main, new Task(), 6000, 6000);
+		scheduledTask = RegionTasks.globalTimer(main, new Task(), 6000, 6000);
 	}
 	
 	public void stop() {
-		Bukkit.getServer().getScheduler().cancelTask(id);
+		if (scheduledTask != null) scheduledTask.cancel();
 	}
 	
 }

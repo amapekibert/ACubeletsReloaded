@@ -29,7 +29,7 @@ public class GiftCubeletMenu extends Menu {
 	@Override
 	public void OnPageOpened(int page) {
 
-		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("giftamount");
+		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("giftamount",getOwner());
 
 		Player player = getOwner();
 		GiftGuiSession session = (GiftGuiSession) getAttribute(AttrType.GIFT_GUISESSION_ATTR);
@@ -55,7 +55,7 @@ public class GiftCubeletMenu extends Menu {
 		}
 
 		Inventory gui = createInventory(getSize(), guiLayout.getMessage("Title")
-				.replaceAll("%cubelet_type%", Utils.removeColors(session.getCubeletType().getName()))
+				.replaceAll("%cubelet_type%", Utils.removeColors(session.getCubeletType().getName(getOwner())))
 				.replaceAll("%amount%", String.valueOf(session.getCubeletAmount())));
 
 		ItemStack back = new ItemBuilder(XMaterial.matchXMaterial(guiLayout.getMessage("Items.Back.Material"))
@@ -91,7 +91,7 @@ public class GiftCubeletMenu extends Menu {
 		ItemStack cubelet = new ItemBuilder(session.getCubeletType()
 				.getIcon()
 				.clone()).setName(Utils.translate(guiLayout.getMessage("Items.Cubelet.Name")
-				.replace("%cubelet_name%", session.getCubeletType().getName()))).setLore(cubeletLore).toItemStack();
+				.replace("%cubelet_name%", session.getCubeletType().getName(getOwner())))).setLore(cubeletLore).toItemStack();
 		cubelet = NBTEditor.set(cubelet, "send", NBTEditor.CUSTOM_DATA, "action");
 		gui.setItem(getCenterSlot(), cubelet);
 
@@ -125,34 +125,20 @@ public class GiftCubeletMenu extends Menu {
 
 		switch (action) {
 
-			case "send":
-
-				player.sendMessage(Utils.translate(getMain().getLanguageHandler()
-						.getMessage("Commands.Cubelets.Gift.Gifted")
-						.replaceAll("%amount%", String.valueOf(giftGuiSession.getCubeletAmount()))
-						.replaceAll("%cubelet%", Utils.removeColors(giftGuiSession.getCubeletType().getName()))
-						.replaceAll("%player%", giftGuiSession.getTargetName())));
-
-				Player target = Bukkit.getPlayer(giftGuiSession.getTarget());
-
-				if (target != null) {
-
-					target.sendMessage(Utils.translate(getMain().getLanguageHandler()
-							.getMessage("Commands.Cubelets.Gift.Received")
-							.replaceAll("%amount%", String.valueOf(giftGuiSession.getCubeletAmount()))
-							.replaceAll("%cubelet%", Utils.removeColors(giftGuiSession.getCubeletType().getName()))
-							.replaceAll("%player%", player.getName())));
-
-				}
-
-				playSound(SoundType.NOTE_PLING);
-
-				getMain().getTransactionHandler()
-						.transferCubelets(player.getUniqueId(), giftGuiSession.getTarget(), giftGuiSession.getCubeletType(), giftGuiSession.getCubeletAmount());
-
-				player.closeInventory();
-
-				break;
+            case "send":
+                int amount=giftGuiSession.getCubeletAmount();
+                getMain().getTransactionHandler().transferCubelets(player.getUniqueId(),giftGuiSession.getTarget(),giftGuiSession.getCubeletType(),amount).thenAccept(ok->{
+                    me.davidml16.acubelets.utils.RegionTasks.entity(getMain(),player,()->{
+                        if(!ok){getMain().getLanguageHandler().send(player,"Admin.GiftFailed");return;}
+                        me.davidml16.acubelets.localization.Text.send(player,getMain().getLanguageHandler().getMessage(player,"Commands.Cubelets.Gift.Gifted").replace("%amount%",String.valueOf(amount)).replace("%cubelet%",Utils.removeColors(giftGuiSession.getCubeletType().getName(player))).replace("%player%",giftGuiSession.getTargetName()));
+                        playSound(SoundType.NOTE_PLING);
+                    });
+                    if(ok){Player target=Bukkit.getPlayer(giftGuiSession.getTarget());if(target!=null)me.davidml16.acubelets.utils.RegionTasks.entity(getMain(),target,()->{
+                        me.davidml16.acubelets.localization.Text.send(target,getMain().getLanguageHandler().getMessage(target,"Commands.Cubelets.Gift.Received").replace("%amount%",String.valueOf(amount)).replace("%cubelet%",Utils.removeColors(giftGuiSession.getCubeletType().getName(target))).replace("%player%",player.getName()));
+                    });}
+                });
+                player.closeInventory();
+                break;
 
 			case "add":
 

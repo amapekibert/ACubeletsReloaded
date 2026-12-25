@@ -20,21 +20,38 @@ public class HologramHandler {
     private HologramImplementation implementation;
 
     private ColorAnimation colorAnimation;
-    private String actualColor;
+    private volatile String actualColor;
 
-    private int visibilityDistance = 75;
+    private volatile int visibilityDistance = 75;
 
     public HologramHandler(Main main) {
 
         this.main = main;
         this.colorAnimation = new ColorAnimation();
-        this.actualColor = "&c";
+        this.actualColor = "<red>";
 
-        if(main.getServer().getPluginManager().isPluginEnabled("HolographicDisplays"))
-            implementation = new HolographicDisplaysImpl(main, this);
-        else if(main.getServer().getPluginManager().isPluginEnabled("DecentHolograms"))
-            implementation = new DecentHologramsImpl(main, this);
+        // Legacy hologram providers assume a primary thread. Use the native PacketEvents
+        // renderer on Folia so per-viewer holograms are not dropped by external providers.
+        boolean folia=me.davidml16.acubelets.animations.AnimationMotion.isFolia();
+        if(!folia && main.getServer().getPluginManager().isPluginEnabled("HolographicDisplays")) implementation=new HolographicDisplaysImpl(main,this);
+        else if(!folia && main.getServer().getPluginManager().isPluginEnabled("DecentHolograms")) implementation=new DecentHologramsImpl(main,this);
+        else if(!folia && main.getServer().getPluginManager().isPluginEnabled("FancyHolograms")) implementation=selectFancyHolograms(main);
+        else implementation=new me.davidml16.acubelets.holograms.implementations.PacketHologramsImpl(main,this);
 
+    }
+
+    private HologramImplementation selectFancyHolograms(Main main) {
+        try {
+            Class.forName("com.fancyinnovations.fancyholograms.api.FancyHolograms");
+            return new me.davidml16.acubelets.holograms.implementations.FancyHologramsV3Impl(main, this);
+        } catch (ClassNotFoundException ignored) {
+        }
+        try {
+            Class.forName("de.oliver.fancyholograms.api.FancyHologramsPlugin");
+            return new me.davidml16.acubelets.holograms.implementations.FancyHologramsImpl(main, this);
+        } catch (ClassNotFoundException | LinkageError ignored) {
+        }
+        return new me.davidml16.acubelets.holograms.implementations.PacketHologramsImpl(main, this);
     }
 
     public HologramImplementation getImplementation() {
@@ -69,18 +86,18 @@ public class HologramHandler {
         List<String> lines = new ArrayList<String>();
 
         int available = 0;
-        if(main.getPlayerDataHandler().getPlayersData().containsKey(p.getUniqueId()))
-            available = main.getPlayerDataHandler().getData(p).getCubelets().size();
+        var profile=main.getPlayerDataHandler().getData(p);
+        if(profile!=null)available=(int)profile.getCubelets().stream().filter(c->c.getExpire()<0||c.getExpire()>System.currentTimeMillis()).count();
 
         if(available > 0) {
-            for(String line : main.getLanguageHandler().getMessageList("Holograms.CubeletAvailable")) {
+            for(String line : main.getLanguageHandler().getMessageList(p,"Holograms.CubeletAvailable")) {
                 lines.add(Utils.translate(line
                         .replaceAll("%blink%", actualColor)
                         .replaceAll("%cubelets_available%", String.valueOf(available))
                 ));
             }
         } else {
-            for(String line : main.getLanguageHandler().getMessageList("Holograms.NoCubeletAvailable")) {
+            for(String line : main.getLanguageHandler().getMessageList(p,"Holograms.NoCubeletAvailable")) {
                 lines.add(Utils.translate(line
                         .replaceAll("%blink%", actualColor)
                         .replaceAll("%cubelets_available%", String.valueOf(available))
@@ -94,21 +111,21 @@ public class HologramHandler {
         List<String> lines = new ArrayList<String>();
 
         if (p.getUniqueId().equals(opening.getUuid())) {
-            for(String line : main.getLanguageHandler().getMessageList("Holograms.Reward.New.Me")) {
+            for(String line : main.getLanguageHandler().getMessageList(p,"Holograms.Reward.New.Me")) {
                 lines.add(Utils.translate(line
                         .replaceAll("%player%", opening.getName())
-                        .replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName()))
-                        .replaceAll("%cubelet_type%", Matcher.quoteReplacement(Utils.removeColors(reward.getParentCubelet().getName())))
-                        .replaceAll("%reward_rarity%",  Matcher.quoteReplacement(reward.getRarity().getName()))
+                        .replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName(p)))
+                        .replaceAll("%cubelet_type%", Matcher.quoteReplacement(Utils.removeColors(reward.getParentCubelet().getName(p))))
+                        .replaceAll("%reward_rarity%",  Matcher.quoteReplacement(reward.getRarityName(p)))
                 ));
             }
         } else {
-            for(String line : main.getLanguageHandler().getMessageList("Holograms.Reward.New.Other")) {
+            for(String line : main.getLanguageHandler().getMessageList(p,"Holograms.Reward.New.Other")) {
                 lines.add(Utils.translate(line
                         .replaceAll("%player%", opening.getName())
-                        .replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName()))
-                        .replaceAll("%cubelet_type%", Matcher.quoteReplacement(Utils.removeColors(reward.getParentCubelet().getName())))
-                        .replaceAll("%reward_rarity%",  Matcher.quoteReplacement(reward.getRarity().getName()))
+                        .replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName(p)))
+                        .replaceAll("%cubelet_type%", Matcher.quoteReplacement(Utils.removeColors(reward.getParentCubelet().getName(p))))
+                        .replaceAll("%reward_rarity%",  Matcher.quoteReplacement(reward.getRarityName(p)))
                 ));
             }
         }
@@ -116,15 +133,16 @@ public class HologramHandler {
         return lines;
     }
 
-    public List<String> getLinesRewardDuplicated(Reward reward, int duplicatePoints) {
+    public List<String> getLinesRewardDuplicated(Reward reward, int duplicatePoints) { return getLinesRewardDuplicated(null,reward,duplicatePoints); }
+    public List<String> getLinesRewardDuplicated(Player p, Reward reward, int duplicatePoints) {
         List<String> lines = new ArrayList<String>();
 
-        for(String line : main.getLanguageHandler().getMessageList("Holograms.Reward.Duplicate")) {
+        for(String line : main.getLanguageHandler().getMessageList(p,"Holograms.Reward.Duplicate")) {
             lines.add(Utils.translate(line
                     .replaceAll("%points%", ""+duplicatePoints)
-                    .replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName()))
-                    .replaceAll("%cubelet_type%", Matcher.quoteReplacement(Utils.removeColors(reward.getParentCubelet().getName())))
-                    .replaceAll("%reward_rarity%",  Matcher.quoteReplacement(reward.getRarity().getName()))
+                    .replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName(p)))
+                    .replaceAll("%cubelet_type%", Matcher.quoteReplacement(Utils.removeColors(reward.getParentCubelet().getName(p))))
+                    .replaceAll("%reward_rarity%",  Matcher.quoteReplacement(reward.getRarityName(p)))
             ));
         }
 

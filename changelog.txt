@@ -17,3 +17,12 @@ This update includes some bug fixes.
 
 -# Download on SpigotMC or BuiltByBit:
 -# [SpigotMC](<https://www.spigotmc.org/resources/acubelets.78092/>) | [BuiltByBit](<https://builtbybit.com/resources/acubelets.45566/>)
+2.7.0: PacketEvents virtual animation actors and per-viewer container key localization.
+
+2.7.1: viewer cleanup, region-safe block overlays, live admin localization, recipe snapshots and journal recovery.
+
+2.7.2: native duplicate credit, stale balance protection, pagination snapshots and raw MiniMessage key templates.
+
+2.7.3: per-effect reward journal, durable plans, safe resume/recovery and provider-bound economy reconciliation.
+
+2.7.4: durable deferred reward delivery; safe shutdown cancellation; preserve selected reward on restart; hologram race fixes.

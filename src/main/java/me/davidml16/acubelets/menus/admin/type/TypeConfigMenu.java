@@ -27,73 +27,73 @@ public class TypeConfigMenu extends Menu {
 
         String id = (String) getAttribute(AttrType.CUSTOM_ID_ATTR);
 
-        Inventory gui = createInventory(45, "%cubelet_type% | Configuration".replaceAll("%cubelet_type%", id));
+        Inventory gui = createInventory(45, me.davidml16.acubelets.localization.Text.ui("Ff474d081e8a3").replaceAll("%cubelet_type%", id));
         ItemStack edge = new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack();
 
         CubeletType type = getMain().getCubeletTypesHandler().getTypeBydId(id);
-        gui.setItem(4, new ItemBuilder(type.getIcon().clone()).setName(Utils.translate(type.getName())).toItemStack());
+        gui.setItem(4, new ItemBuilder(type.getIcon().clone()).setName(Utils.translate(type.getName(getOwner()))).toItemStack());
 
         gui.setItem(19, new ItemBuilder(XMaterial.ARMOR_STAND.parseItem())
-                .setName(Utils.translate("&aAnimations"))
+                .setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuAnimationsa"))
                 .setLore(
                         "",
-                        Utils.translate(" &7Open animations gui to "),
-                        Utils.translate(" &7chance cubelet animation. "),
-                        Utils.translate(" &7to begin rarity setup. "),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F541f9164fb9a")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F20ec2675506c")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F0e9916903421")),
                         "",
-                        Utils.translate("&eClick to config animations! ")
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fc5184f2587ce"))
                 ).toItemStack());
 
         gui.setItem(21, new ItemBuilder(XMaterial.ITEM_FRAME.parseItem())
-                .setName(Utils.translate("&aRarities"))
+                .setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuRaritiesa"))
                 .setLore(
                         "",
-                        Utils.translate(" &7Open rarities gui and "),
-                        Utils.translate(" &7click on new rarity "),
-                        Utils.translate(" &7to begin rarity setup. "),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fe38fddd1ccc4")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F0635a653e0de")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F0e9916903421")),
                         "",
-                        Utils.translate(" &7Click the rarity item "),
-                        Utils.translate(" &7in the GUI to remove it. "),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F1bc1473b1a59")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F508408d2fb43")),
                         "",
-                        Utils.translate("&eClick to config rarities! ")
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fc5e9020d2763"))
                 ).toItemStack());
 
         gui.setItem(23, new ItemBuilder(XMaterial.GOLD_NUGGET.parseItem())
-                .setName(Utils.translate("&aRewards"))
+                .setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuRewardsa"))
                 .setLore(
                         "",
-                        Utils.translate(" &7Open rewards gui and "),
-                        Utils.translate(" &7click on new reward "),
-                        Utils.translate(" &7to begin reward setup. "),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F75b1e24c0556")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F498071501469")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F0a507898ebbc")),
                         "",
-                        Utils.translate(" &7Click the rewards item "),
-                        Utils.translate(" &7in the GUI to remove it. "),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F8131d02a6975")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F508408d2fb43")),
                         "",
-                        Utils.translate("&eClick to config rewards! ")
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fec8dab268ba8"))
                 ).toItemStack());
 
-        gui.setItem(25, new ItemBuilder(XMaterial.CHEST.parseItem()).setName(Utils.translate("&aSettings"))
+        gui.setItem(25, new ItemBuilder(XMaterial.CHEST.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuSettingsa"))
                 .setLore(
                         "",
-                        Utils.translate(" &7Click on the chest "),
-                        Utils.translate(" &7to change some settings "),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F5477214dc015")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F749e32077703")),
                         "",
-                        Utils.translate(" &7- Cubelet type name "),
-                        Utils.translate(" &7- Cubelet type icon "),
-                        Utils.translate(" &7- Cubelet type key "),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F4d35033c6cb5")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F8f85cd42b546")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F4b41f01393e9")),
                         "",
-                        Utils.translate("&eClick to open settings menu! ")
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F64a9ae1cb1ed"))
                 )
                 .toItemStack());
 
         gui.setItem(40, new ItemBuilder(XMaterial.BARRIER.parseItem())
-                .setName(Utils.translate("&cReload configuration "))
+                .setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuReloadConfigurationc"))
                 .setLore(
                         "",
-                        Utils.translate(" &7Reload configuration to "),
-                        Utils.translate(" &7update last changes made. "),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F2afae1781991")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F79cf942f2a1e")),
                         "",
-                        Utils.translate("&eClick reload cubelets! ")
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F38dadc831c33"))
                 )
                 .toItemStack());
 
@@ -144,7 +144,7 @@ public class TypeConfigMenu extends Menu {
             getMain().getPluginHandler().reloadAll();
 
             if(!getMain().getLanguageHandler().isEmptyMessage("Commands.Reload"))
-                player.sendMessage(getMain().getLanguageHandler().getMessage("Commands.Reload"));
+                getMain().getLanguageHandler().send(player,"Commands.Reload");
 
             playSound(SoundType.ANVIL_USE);
 

@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation17;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
 import me.davidml16.acubelets.animations.Animation;
@@ -12,10 +14,7 @@ import me.davidml16.acubelets.utils.Sounds;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.metadata.FixedMetadataValue;
 
 import java.util.Arrays;
@@ -26,9 +25,9 @@ import java.util.Set;
 public class Animation17_Task extends Animation {
 
 	private final Set<Animation17_Snowball> snowballs = new HashSet<>();
-	private ArmorStand armorStand;
+	private VisualActor armorStand;
 	private Location armorStandLocation;
-	private LivingEntity snowman;
+	private VisualActor snowman;
 	private Location snowmanLocation;
 	private double boxLocIncrease = -0.75;
 	private double circleSize = 0.0D;
@@ -44,22 +43,14 @@ public class Animation17_Task extends Animation {
 
 		if (time == 18) {
 
-			snowman = (LivingEntity) getCubeletBox().getLocation()
-					.getWorld()
-					.spawnEntity(getLocationRotation(0), EntityType.SNOW_GOLEM);
+			snowman = VisualActor.spawn(getLocationRotation(0), EntityType.SNOW_GOLEM);
 
-			snowman.setCollidable(false);
-			snowman.setRemoveWhenFarAway(false);
-			snowman.setMetadata("ACUBELETS", new FixedMetadataValue(getMain(), Boolean.TRUE));
-
-			snowman.setAI(false);
-			snowman.setInvulnerable(true);
 			snowman.setSilent(true);
 
-			snowmanLocation = snowman.getLocation();
+			snowmanLocation = AnimationMotion.location(snowman);
 			snowmanLocation.setYaw(getCubeletBox().getRotation().value);
 			snowmanLocation.setPitch(0);
-			snowman.teleport(snowmanLocation);
+			AnimationMotion.move(snowman, snowmanLocation);
 
 		}
 
@@ -70,7 +61,7 @@ public class Animation17_Task extends Animation {
 					.add(0.5, -0.3, 0.5), SkullUtils.itemFromBase64("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMWRmZDc3MjRjNjlhMDI0ZGNmYzYwYjE2ZTAwMzM0YWI1NzM4ZjRhOTJiYWZiOGZiYzc2Y2YxNTMyMmVhMDI5MyJ9fX0="), false, false, true);
 			getMain().getAnimationHandler().getEntities().add(armorStand);
 
-			armorStandLocation = armorStand.getLocation();
+			armorStandLocation = AnimationMotion.location(armorStand);
 
 		}
 
@@ -81,9 +72,9 @@ public class Animation17_Task extends Animation {
 			newBoxLoc.add(0.0D, this.boxLocIncrease, 0.0D);
 			newBoxLoc.setYaw(rotation);
 
-			UtilParticles.display(Particles.FIREWORKS_SPARK, armorStand.getLocation().clone().add(0, 0.75, 0), 1);
+			UtilParticles.display(Particles.FIREWORKS_SPARK, AnimationMotion.location(armorStand).clone().add(0, 0.75, 0), 1);
 
-			armorStand.teleport(newBoxLoc);
+			AnimationMotion.move(armorStand, newBoxLoc);
 
 		} else if (time >= 24 && time <= 85) {
 
@@ -102,10 +93,10 @@ public class Animation17_Task extends Animation {
 
 			teleportLoc.setYaw(rotation);
 
-			Sounds.playSound(armorStand.getLocation(), Sounds.MySound.NOTE_PLING, 0.5F, 3F);
+			Sounds.playSound(AnimationMotion.location(armorStand), Sounds.MySound.NOTE_PLING, 0.5F, 3F);
 
-			UtilParticles.display(Particles.FIREWORKS_SPARK, armorStand.getLocation().clone().add(0, 0.75, 0), 1);
-			armorStand.teleport(teleportLoc);
+			UtilParticles.display(Particles.FIREWORKS_SPARK, AnimationMotion.location(armorStand).clone().add(0, 0.75, 0), 1);
+			AnimationMotion.move(armorStand, teleportLoc);
 
 			this.circleStep++;
 
@@ -118,25 +109,25 @@ public class Animation17_Task extends Animation {
 			Animation17_Snowball snowball1 = new Animation17_Snowball(getMain(), getCubeletBox().getLocation()
 					.clone()
 					.add(0.5, -1.5, 0.5), 3, 100, true, 0);
-			snowball1.runTaskTimer(getMain(), 0L, 1L);
+			snowball1.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			snowballs.add(snowball1);
 
 			Animation17_Snowball snowball2 = new Animation17_Snowball(getMain(), getCubeletBox().getLocation()
 					.clone()
 					.add(0.5, -1.5, 0.5), 3, 100, true, 25);
-			snowball2.runTaskTimer(getMain(), 0L, 1L);
+			snowball2.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			snowballs.add(snowball2);
 
 			Animation17_Snowball snowball3 = new Animation17_Snowball(getMain(), getCubeletBox().getLocation()
 					.clone()
 					.add(0.5, -1.5, 0.5), 3, 100, true, 50);
-			snowball3.runTaskTimer(getMain(), 0L, 1L);
+			snowball3.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			snowballs.add(snowball3);
 
 			Animation17_Snowball snowball4 = new Animation17_Snowball(getMain(), getCubeletBox().getLocation()
 					.clone()
 					.add(0.5, -1.5, 0.5), 3, 100, true, 75);
-			snowball4.runTaskTimer(getMain(), 0L, 1L);
+			snowball4.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			snowballs.add(snowball4);
 
 		}
@@ -176,12 +167,12 @@ public class Animation17_Task extends Animation {
 
 		cancelRunnables();
 
-		if (snowman != null) snowman.remove();
+		if (snowman != null) AnimationMotion.remove(snowman);
 
 		stopAnimationBlocks();
 
 		if (getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			if (armorStand != null) armorStand.remove();
+			if (armorStand != null) AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 		}
 
@@ -189,8 +180,8 @@ public class Animation17_Task extends Animation {
 			for (Animation17_Snowball snowball : snowballs) {
 				snowball.cancel();
 				if (getMain().getAnimationHandler().getEntities().contains(snowball.getArmorStand())) {
-					ArmorStand snowballArmorStand = snowball.getArmorStand();
-					if (snowballArmorStand != null) snowballArmorStand.remove();
+					VisualActor snowballArmorStand = snowball.getArmorStand();
+					if (snowballArmorStand != null) AnimationMotion.remove(snowballArmorStand);
 					getMain().getAnimationHandler().getEntities().remove(snowballArmorStand);
 				}
 			}
@@ -204,7 +195,7 @@ public class Animation17_Task extends Animation {
 
 		cancelRunnable("music");
 
-		Sounds.playSound(armorStand.getLocation(), Sounds.MySound.EXPLODE, 0.5F, 1F);
+		Sounds.playSound(AnimationMotion.location(armorStand), Sounds.MySound.EXPLODE, 0.5F, 1F);
 
 		getMain().getFireworkUtil()
 				.spawn(getCubeletBox().getLocation()
@@ -216,9 +207,9 @@ public class Animation17_Task extends Animation {
 	@Override
 	public void onRewardReveal() {
 
-		snowman.remove();
+		AnimationMotion.remove(snowman);
 
-		armorStand.remove();
+		AnimationMotion.remove(armorStand);
 		armorStand = null;
 
 	}
@@ -231,11 +222,11 @@ public class Animation17_Task extends Animation {
 		for (Animation17_Snowball snowball : snowballs) {
 			snowball.cancel();
 			if (getMain().getAnimationHandler().getEntities().contains(snowball.getArmorStand())) {
-				Entity entity = snowball.getArmorStand();
+				VisualActor entity = snowball.getArmorStand();
 				if (entity != null) {
 					getMain().getFireworkUtil()
 							.spawn(entity.getLocation(), FireworkEffect.Type.BURST, getColors().toArray(new Color[getColors().size()]));
-					entity.remove();
+					AnimationMotion.remove(entity);
 				}
 				getMain().getAnimationHandler().getEntities().remove(entity);
 			}

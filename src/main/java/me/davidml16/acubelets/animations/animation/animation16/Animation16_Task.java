@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation16;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import com.cryptomorin.xseries.XMaterial;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
@@ -12,8 +14,6 @@ import me.davidml16.acubelets.utils.Sounds;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Entity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Vector;
 
@@ -23,7 +23,7 @@ public class Animation16_Task extends Animation {
 
 	private final List<ItemStack> wools = new ArrayList<>();
 	private final Set<Animation16_Sheep> sheeps = new HashSet<>();
-	private ArmorStand armorStand;
+	private VisualActor armorStand;
 	private Location armorStandLocation;
 	private int actualWool = 0;
 	private double rotSpeed = 0.001;
@@ -40,19 +40,19 @@ public class Animation16_Task extends Animation {
 			Animation16_Sheep sheep1 = new Animation16_Sheep(getMain(), getCubeletBox().getLocation()
 					.clone()
 					.add(0.5, -0.5, 0.5), 3.5f, 90, 0);
-			sheep1.runTaskTimer(getMain(), 0L, 1L);
+			sheep1.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			sheeps.add(sheep1);
 
 			Animation16_Sheep sheep2 = new Animation16_Sheep(getMain(), getCubeletBox().getLocation()
 					.clone()
 					.add(0.5, -0.5, 0.5), 3.5f, 90, 30);
-			sheep2.runTaskTimer(getMain(), 0L, 1L);
+			sheep2.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			sheeps.add(sheep2);
 
 			Animation16_Sheep sheep3 = new Animation16_Sheep(getMain(), getCubeletBox().getLocation()
 					.clone()
 					.add(0.5, -0.5, 0.5), 3.5f, 90, 60);
-			sheep3.runTaskTimer(getMain(), 0L, 1L);
+			sheep3.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			sheeps.add(sheep3);
 
 		}
@@ -65,12 +65,12 @@ public class Animation16_Task extends Animation {
 
 				if (time > 40) armorStand.setHeadPose(armorStand.getHeadPose().add(0, rotSpeed, 0));
 
-				armorStand.teleport(armorStandLocation);
+				AnimationMotion.move(armorStand, armorStandLocation);
 
 				if (time % 2 == 0) {
 
 					if (time < 49)
-						Sounds.playSound(armorStand.getLocation(), Sounds.MySound.ORB_PICKUP, 0.5F, (float) 1);
+						Sounds.playSound(AnimationMotion.location(armorStand), Sounds.MySound.ORB_PICKUP, 0.5F, (float) 1);
 
 					armorStand.setHelmet(wools.get(actualWool));
 
@@ -115,7 +115,7 @@ public class Animation16_Task extends Animation {
 				.add(0.5, -0.3, 0.5), SkullUtils.itemFromBase64("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYmI5OTYwZWFkZTJkY2I2ZTc0NGM3ZDA4NGRlZjAwNTk5ZmU3MzI3ZTM5NzNjZDJjYTBhZjRhMmExZTZlYWMwOCJ9fX0="), false, false, true);
 		getMain().getAnimationHandler().getEntities().add(armorStand);
 
-		armorStandLocation = armorStand.getLocation();
+		armorStandLocation = AnimationMotion.location(armorStand);
 
 		wools.add(XMaterial.WHITE_WOOL.parseItem());
 		wools.add(XMaterial.RED_WOOL.parseItem());
@@ -142,8 +142,8 @@ public class Animation16_Task extends Animation {
 			for (Animation16_Sheep sheep : sheeps) {
 				sheep.cancel();
 				if (getMain().getAnimationHandler().getEntities().contains(sheep.getEntity())) {
-					Entity entity = sheep.getEntity();
-					if (entity != null) entity.remove();
+					VisualActor entity = sheep.getEntity();
+					if (entity != null) AnimationMotion.remove(entity);
 					getMain().getAnimationHandler().getEntities().remove(entity);
 				}
 			}
@@ -151,7 +151,7 @@ public class Animation16_Task extends Animation {
 		}
 
 		if (getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			if (armorStand != null) armorStand.remove();
+			if (armorStand != null) AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 		}
 
@@ -162,7 +162,7 @@ public class Animation16_Task extends Animation {
 
 		cancelRunnable("charge");
 
-		Sounds.playSound(armorStand.getLocation(), Sounds.MySound.EXPLODE, 0.5F, 1F);
+		Sounds.playSound(AnimationMotion.location(armorStand), Sounds.MySound.EXPLODE, 0.5F, 1F);
 
 		getMain().getFireworkUtil()
 				.spawn(getCubeletBox().getLocation()
@@ -174,14 +174,14 @@ public class Animation16_Task extends Animation {
 	@Override
 	public void onRewardReveal() {
 
-		armorStand.remove();
+		AnimationMotion.remove(armorStand);
 		armorStand = null;
 
 	}
 
 	private void chargeParticles() {
 		Random random = new Random();
-		Location loc = armorStand.getLocation().clone().add(0, 1, 0);
+		Location loc = AnimationMotion.location(armorStand).clone().add(0, 1, 0);
 		for (int i = 0; i < 500; i++) {
 			Location randomLoc = loc.clone();
 			randomLoc.add((random.nextDouble() - 0.5D) / 2.0D, (new Random().nextDouble() - 0.5D) / 2.0D, (random.nextDouble() - 0.5D) / 2.0D);
@@ -200,11 +200,11 @@ public class Animation16_Task extends Animation {
 		for (Animation16_Sheep sheep : sheeps) {
 			sheep.cancel();
 			if (getMain().getAnimationHandler().getEntities().contains(sheep.getEntity())) {
-				Entity entity = sheep.getEntity();
+				VisualActor entity = sheep.getEntity();
 				if (entity != null) {
 					getMain().getFireworkUtil()
 							.spawn(entity.getLocation(), FireworkEffect.Type.BURST, getColors().toArray(new Color[getColors().size()]));
-					entity.remove();
+					AnimationMotion.remove(entity);
 				}
 				getMain().getAnimationHandler().getEntities().remove(entity);
 			}

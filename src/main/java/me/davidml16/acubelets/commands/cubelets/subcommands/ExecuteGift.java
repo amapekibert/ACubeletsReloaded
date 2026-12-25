@@ -20,23 +20,23 @@ public class ExecuteGift {
 
     public boolean executeCommand(CommandSender sender, String label, String[] args) {
         if (!(sender instanceof Player)) {
-            sender.sendMessage(Utils.translate("&cThe commands only can be use by players!"));
+            main.getLanguageHandler().send(sender,"Admin.PlayerOnly");
             return true;
         }
 
         if(!main.isSetting("GiftCubeletsCommand")) return true;
 
         if (args.length == 1) {
-            sender.sendMessage("");
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " gift [player]"));
-            sender.sendMessage("");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " gift [player]");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
             return true;
         }
 
         String player = args[1];
 
         if(sender.getName().equalsIgnoreCase(player)) {
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getMessage("Commands.Cubelets.Gift.Yourself")));
+            me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Gift.Yourself")));
             return false;
         }
 
@@ -46,7 +46,7 @@ public class ExecuteGift {
 
                 if(name == null) {
 
-                    sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis player not exists in the database!"));
+                    main.getLanguageHandler().send(sender,"Admin.PlayerMissing");
 
                 } else {
 

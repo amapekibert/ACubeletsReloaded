@@ -454,6 +454,7 @@ public enum Particles {
 	private static boolean isLongDistance(Location location, List<Player> players) {
 		String world = location.getWorld().getName();
 		for (Player player : players) {
+            if (!org.bukkit.Bukkit.isOwnedByCurrentRegion(player)) continue;
 			Location playerLocation = player.getLocation();
 			if (!world.equals(playerLocation.getWorld()
 					.getName()) || playerLocation.distanceSquared(location) < 65536) {
@@ -1390,34 +1391,75 @@ public enum Particles {
 		 *
 		 * @param center Center location of the effect
 		 */
+		private static org.bukkit.Particle resolveBukkitParticle(Particles effect) {
+			return switch (effect) {
+				case EXPLOSION_NORMAL -> org.bukkit.Particle.POOF;
+				case EXPLOSION_LARGE -> org.bukkit.Particle.EXPLOSION;
+				case EXPLOSION_HUGE -> org.bukkit.Particle.EXPLOSION_EMITTER;
+				case FIREWORKS_SPARK -> org.bukkit.Particle.FIREWORK;
+				case WATER_BUBBLE -> org.bukkit.Particle.BUBBLE;
+				case WATER_SPLASH -> org.bukkit.Particle.SPLASH;
+				case WATER_WAKE -> org.bukkit.Particle.FISHING;
+				case SUSPENDED, SUSPENDED_DEPTH -> org.bukkit.Particle.UNDERWATER;
+				case CRIT -> org.bukkit.Particle.CRIT;
+				case CRIT_MAGIC -> org.bukkit.Particle.ENCHANTED_HIT;
+				case SMOKE_NORMAL -> org.bukkit.Particle.SMOKE;
+				case SMOKE_LARGE -> org.bukkit.Particle.LARGE_SMOKE;
+				case SPELL -> org.bukkit.Particle.EFFECT;
+				case SPELL_INSTANT -> org.bukkit.Particle.INSTANT_EFFECT;
+				case SPELL_MOB, SPELL_MOB_AMBIENT -> org.bukkit.Particle.ENTITY_EFFECT;
+				case SPELL_WITCH -> org.bukkit.Particle.WITCH;
+				case DRIP_WATER -> org.bukkit.Particle.DRIPPING_WATER;
+				case DRIP_LAVA -> org.bukkit.Particle.DRIPPING_LAVA;
+				case VILLAGER_ANGRY -> org.bukkit.Particle.ANGRY_VILLAGER;
+				case VILLAGER_HAPPY -> org.bukkit.Particle.HAPPY_VILLAGER;
+				case TOWN_AURA -> org.bukkit.Particle.MYCELIUM;
+				case NOTE -> org.bukkit.Particle.NOTE;
+				case PORTAL -> org.bukkit.Particle.PORTAL;
+				case ENCHANTMENT_TABLE -> org.bukkit.Particle.ENCHANT;
+				case FLAME -> org.bukkit.Particle.FLAME;
+				case LAVA -> org.bukkit.Particle.LAVA;
+				case CLOUD -> org.bukkit.Particle.CLOUD;
+				case REDSTONE -> org.bukkit.Particle.DUST;
+				case SNOWBALL, SNOW_SHOVEL -> org.bukkit.Particle.ITEM_SNOWBALL;
+				case SLIME -> org.bukkit.Particle.ITEM_SLIME;
+				case HEART -> org.bukkit.Particle.HEART;
+				case BARRIER -> org.bukkit.Particle.BLOCK_MARKER;
+				case ITEM_CRACK -> org.bukkit.Particle.ITEM;
+				case BLOCK_CRACK, BLOCK_DUST -> org.bukkit.Particle.BLOCK;
+				case WATER_DROP -> org.bukkit.Particle.RAIN;
+				case MOB_APPEARANCE -> org.bukkit.Particle.ELDER_GUARDIAN;
+			};
+		}
+
 		private void initializePacket(Location center) {
-			if (packet != null) {
+			if (packet != null || center == null || center.getWorld() == null) {
 				return;
 			}
+			org.bukkit.Particle bukkitParticle = resolveBukkitParticle(effect);
 			if (effect == Particles.REDSTONE) {
-				int r = (int) (offsetX * 255);
-				int g = (int) (offsetY * 255);
-				int b = (int) (offsetZ * 255);
-				if (r == 0 && g == 0 && b == 0) { // Normal redstone particle, no color data supplied
+				int r = Math.max(0, Math.min(255, (int) (offsetX * 255)));
+				int g = Math.max(0, Math.min(255, (int) (offsetY * 255)));
+				int b = Math.max(0, Math.min(255, (int) (offsetZ * 255)));
+				if (r == 0 && g == 0 && b == 0) {
 					r = 255;
 				}
-				center.getWorld()
-						.spawnParticle(org.bukkit.Particle.valueOf(effect.toString()), center, 0, new org.bukkit.Particle.DustOptions(Color.fromRGB(r, g, b), 1));
+				center.getWorld().spawnParticle(bukkitParticle, center, Math.max(1, amount), new org.bukkit.Particle.DustOptions(Color.fromRGB(r, g, b), 1));
 			} else if (effect == Particles.SPELL_MOB || effect == Particles.SPELL_MOB_AMBIENT) {
-				center.getWorld()
-						.spawnParticle(org.bukkit.Particle.valueOf(effect.toString()), center, amount, offsetX, offsetY, offsetZ, 1);
+				int r = Math.max(0, Math.min(255, (int) (offsetX * 255)));
+				int g = Math.max(0, Math.min(255, (int) (offsetY * 255)));
+				int b = Math.max(0, Math.min(255, (int) (offsetZ * 255)));
+				center.getWorld().spawnParticle(bukkitParticle, center, Math.max(1, amount), Color.fromRGB(r, g, b));
 			} else if (effect == Particles.NOTE) {
-				center.getWorld()
-						.spawnParticle(org.bukkit.Particle.valueOf(effect.toString()), center, amount, offsetX, 0, 0, 1);
-			} else if (effect == Particles.ITEM_CRACK) {
-				center.getWorld()
-						.spawnParticle(org.bukkit.Particle.valueOf(effect.toString()), center, amount, offsetX, offsetY, offsetZ, new ItemStack(data.getMaterial()));
-			} else if (effect == Particles.BLOCK_CRACK) {
-				center.getWorld()
-						.spawnParticle(org.bukkit.Particle.valueOf(effect.toString()), center, amount, offsetX, offsetY, offsetZ, data.getMaterial()
-								.createBlockData());
+				center.getWorld().spawnParticle(bukkitParticle, center, Math.max(1, amount), offsetX, 0, 0, 1);
+			} else if (effect == Particles.ITEM_CRACK && data != null) {
+				center.getWorld().spawnParticle(bukkitParticle, center, Math.max(1, amount), offsetX, offsetY, offsetZ, new ItemStack(data.getMaterial()));
+			} else if ((effect == Particles.BLOCK_CRACK || effect == Particles.BLOCK_DUST) && data != null) {
+				center.getWorld().spawnParticle(bukkitParticle, center, Math.max(1, amount), offsetX, offsetY, offsetZ, data.getMaterial().createBlockData());
+			} else if (effect == Particles.BARRIER) {
+				center.getWorld().spawnParticle(bukkitParticle, center, Math.max(1, amount), offsetX, offsetY, offsetZ, Material.BARRIER.createBlockData());
 			} else {
-				center.getWorld().spawnParticle(org.bukkit.Particle.valueOf(effect.toString()), center.getX(), center.getY(), center.getZ(), amount, offsetX, offsetY, offsetZ, speed);
+				center.getWorld().spawnParticle(bukkitParticle, center.getX(), center.getY(), center.getZ(), amount, offsetX, offsetY, offsetZ, speed);
 			}
 		}
 
@@ -1428,7 +1470,8 @@ public enum Particles {
 		 * @throws IllegalArgumentException If the player list is empty
 		 */
 		public void sendTo(Location center) throws IllegalArgumentException {
-			initializePacket(center);
+			Location copy=center.clone();
+			me.davidml16.acubelets.utils.RegionTasks.region(me.davidml16.acubelets.Main.get(),copy,()->initializePacket(copy));
 		}
 
 		/**

@@ -1,19 +1,20 @@
 package me.davidml16.acubelets.animations.animation.animation12;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.utils.LocationUtils;
 import me.davidml16.acubelets.utils.ParticlesAPI.Particles;
 import me.davidml16.acubelets.utils.ParticlesAPI.UtilParticles;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 
 import java.util.List;
 
-public class Animation12_Orbit extends BukkitRunnable {
+public class Animation12_Orbit extends RegionRunnable {
 
-	private final ArmorStand armorStand;
+	private final VisualActor armorStand;
 
 	private final List<Location> locations;
 
@@ -23,23 +24,23 @@ public class Animation12_Orbit extends BukkitRunnable {
 		this.locations = LocationUtils.getCircle(center, radius, points);
 		this.step = step;
 
-		ArmorStand armorStand = center.getWorld().spawn(locations.get(step), ArmorStand.class);
+		VisualActor armorStand = VisualActor.spawn(locations.get(step), org.bukkit.entity.EntityType.ARMOR_STAND);
 		armorStand.setSilent(true);
 		armorStand.setVisible(false);
 		armorStand.setGravity(false);
 		armorStand.setSmall(small);
 		armorStand.setMarker(false);
-		armorStand.setRemoveWhenFarAway(false);
+
 		armorStand.setCustomNameVisible(false);
-		armorStand.setMetadata("ACUBELETS", new FixedMetadataValue(main, Boolean.TRUE));
-		armorStand.teleport(locations.get(step));
+
+		AnimationMotion.move(armorStand, locations.get(step));
 
 		main.getAnimationHandler().getEntities().add(armorStand);
 
 		this.armorStand = armorStand;
 	}
 
-	public ArmorStand getArmorStand() {
+	public VisualActor getArmorStand() {
 		return armorStand;
 	}
 
@@ -53,9 +54,9 @@ public class Animation12_Orbit extends BukkitRunnable {
 
 	public void run() {
 
-		armorStand.teleport(locations.get(step));
+		AnimationMotion.move(armorStand, locations.get(step));
 
-		if (step % 3 == 0) UtilParticles.display(Particles.SPELL_WITCH, armorStand.getLocation().add(0, 1, 0), 10);
+		if (step % 3 == 0) UtilParticles.display(Particles.SPELL_WITCH, AnimationMotion.location(armorStand).add(0, 1, 0), 10);
 
 		this.step++;
 		if (step >= locations.size()) step = 0;

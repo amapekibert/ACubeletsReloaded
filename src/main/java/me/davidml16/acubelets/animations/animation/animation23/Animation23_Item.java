@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation23;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import com.cryptomorin.xseries.XMaterial;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.objects.rewards.Reward;
@@ -7,14 +9,13 @@ import me.davidml16.acubelets.utils.ParticlesAPI.Particles;
 import me.davidml16.acubelets.utils.ParticlesAPI.UtilParticles;
 import me.davidml16.acubelets.utils.Sounds;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.metadata.FixedMetadataValue;
 
 import java.util.List;
 
 public class Animation23_Item {
 
-	private final ArmorStand armorStand;
+	private final VisualActor armorStand;
 
 	private final Reward reward;
 
@@ -31,16 +32,15 @@ public class Animation23_Item {
 		this.locations = locations;
 		this.speedRate = 0;
 
-		ArmorStand armorStandItem = center.getWorld().spawn(locations.get(initialStep), ArmorStand.class);
+		VisualActor armorStandItem = VisualActor.spawn(locations.get(initialStep), org.bukkit.entity.EntityType.ARMOR_STAND);
 		armorStandItem.setSilent(true);
 		armorStandItem.setVisible(false);
 		armorStandItem.setGravity(false);
 		armorStandItem.setHelmet(headChecker ? XMaterial.RED_CONCRETE.parseItem() : XMaterial.BLACK_CONCRETE.parseItem());
 		armorStandItem.setSmall(false);
 		armorStandItem.setMarker(false);
-		armorStandItem.setRemoveWhenFarAway(false);
+
 		armorStandItem.setCustomNameVisible(false);
-		armorStandItem.setMetadata("ACUBELETS", new FixedMetadataValue(main, Boolean.TRUE));
 
 		main.getAnimationHandler().getEntities().add(armorStandItem);
 
@@ -49,7 +49,7 @@ public class Animation23_Item {
 		this.armorStand = armorStandItem;
 	}
 
-	public ArmorStand getArmorStand() {
+	public VisualActor getArmorStand() {
 		return armorStand;
 	}
 
@@ -74,12 +74,12 @@ public class Animation23_Item {
 	}
 
 	public void Tick() {
-		armorStand.teleport(locations.get(circleStep));
+		AnimationMotion.move(armorStand, locations.get(circleStep));
 
 		if (!active) return;
 		if (speedRate <= 0) return;
 
-		UtilParticles.display(Particles.CLOUD, armorStand.getLocation().add(0, 1.70, 0), 1);
+		UtilParticles.display(Particles.CLOUD, AnimationMotion.location(armorStand).add(0, 1.70, 0), 1);
 
 		this.circleStep += speedRate;
 		if (circleStep >= locations.size()) {

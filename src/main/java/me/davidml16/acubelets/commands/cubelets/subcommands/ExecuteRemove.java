@@ -22,15 +22,15 @@ public class ExecuteRemove {
 
         if(sender instanceof Player) {
             if (!main.playerHasPermission((Player) sender, "acubelets.admin")) {
-                sender.sendMessage(main.getLanguageHandler().getMessage("Commands.NoPerms"));
+                main.getLanguageHandler().send(sender,"Commands.NoPerms");
                 return false;
             }
         }
 
         if (args.length == 1 || args.length == 2) {
-            sender.sendMessage("");
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " remove [player] [typeID] [amount]"));
-            sender.sendMessage("");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " remove [player] [typeID] [amount]");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
             return false;
         }
 
@@ -38,8 +38,7 @@ public class ExecuteRemove {
 
         String id = args[2];
         if (!main.getCubeletTypesHandler().getTypes().containsKey(id)) {
-            sender.sendMessage(Utils.translate(
-                    main.getLanguageHandler().getPrefix() + " &cThis " + label + " type doesn't exists!"));
+            main.getLanguageHandler().send(sender,"Admin.MissingCaseType");
             return false;
         }
 
@@ -51,7 +50,7 @@ public class ExecuteRemove {
 
                 if(name == null) {
 
-                    sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis player not exists in the database!"));
+                    main.getLanguageHandler().send(sender,"Admin.PlayerMissing");
 
                 } else {
 
@@ -98,7 +97,7 @@ public class ExecuteRemove {
 
     private boolean execute(String[] args, String player, CommandSender sender, String id, long actualBalance, int amount) {
 
-        String name = main.getCubeletTypesHandler().getTypeBydId(id).getName();
+        String name = main.getCubeletTypesHandler().getTypeBydId(id).getName(sender instanceof org.bukkit.entity.Player view ? view : null);
 
         if(args.length == 3) {
 
@@ -106,22 +105,22 @@ public class ExecuteRemove {
 
                 CubeletsAPI.removeCubelet(player, id, 1);
 
-                String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.Remove.Removed");
+                String msg = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Remove.Removed");
                 msg = msg.replaceAll("%amount%", Integer.toString(amount));
-                msg = msg.replaceAll("%cubelet%",  main.getCubeletTypesHandler().getTypeBydId(id).getName());
+                msg = msg.replaceAll("%cubelet%",  main.getCubeletTypesHandler().getTypeBydId(id).getName(sender instanceof org.bukkit.entity.Player view ? view : null));
                 msg = msg.replaceAll("%player%", player);
-                sender.sendMessage(Utils.translate(msg));
+                me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                 return true;
 
             } else {
 
-                String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.Remove.NoBalance");
+                String msg = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Remove.NoBalance");
                 msg = msg.replaceAll("%amount%", Integer.toString(amount));
                 msg = msg.replaceAll("%cubelet%", Utils.removeColors(name));
                 msg = msg.replaceAll("%balance%", Long.toString(actualBalance));
                 msg = msg.replaceAll("%player%", player);
-                sender.sendMessage(Utils.translate(msg));
+                me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                 return false;
             }
@@ -136,20 +135,20 @@ public class ExecuteRemove {
 
                     CubeletsAPI.removeCubelet(player, id, amount);
 
-                    String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.Remove.Removed");
+                    String msg = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Remove.Removed");
                     msg = msg.replaceAll("%amount%", Integer.toString(amount));
-                    msg = msg.replaceAll("%cubelet%",  main.getCubeletTypesHandler().getTypeBydId(id).getName());
+                    msg = msg.replaceAll("%cubelet%",  main.getCubeletTypesHandler().getTypeBydId(id).getName(sender instanceof org.bukkit.entity.Player view ? view : null));
                     msg = msg.replaceAll("%player%", player);
-                    sender.sendMessage(Utils.translate(msg));
+                    me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                 } else {
 
-                    String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.Remove.NoBalance");
+                    String msg = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Remove.NoBalance");
                     msg = msg.replaceAll("%amount%", Integer.toString(amount));
                     msg = msg.replaceAll("%cubelet%", Utils.removeColors(name));
                     msg = msg.replaceAll("%balance%", Long.toString(actualBalance));
                     msg = msg.replaceAll("%player%", player);
-                    sender.sendMessage(Utils.translate(msg));
+                    me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                     return false;
                 }
@@ -158,8 +157,8 @@ public class ExecuteRemove {
 
             } else {
 
-                sender.sendMessage(Utils.translate(
-                        main.getLanguageHandler().getPrefix() + " &cAmount to remove need to be more than 0!"));
+                me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(
+                        main.getLanguageHandler().getPrefix(sender) + me.davidml16.acubelets.localization.Text.ui("F3f05d6d8711c")));
                 return false;
 
             }

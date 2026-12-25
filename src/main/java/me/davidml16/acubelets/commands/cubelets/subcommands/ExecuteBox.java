@@ -1,5 +1,6 @@
 package me.davidml16.acubelets.commands.cubelets.subcommands;
 
+import me.davidml16.acubelets.utils.RegionTasks;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.menus.admin.EditMachineMenu;
 import me.davidml16.acubelets.objects.Menu;
@@ -23,19 +24,19 @@ public class ExecuteBox {
     public boolean executeCommand(CommandSender sender, String label, String[] args) {
 
         if (!(sender instanceof Player)) {
-            sender.sendMessage(Utils.translate("&cThe commands only can be use by players!"));
+            main.getLanguageHandler().send(sender,"Admin.PlayerOnly");
             return true;
         }
 
         if (!main.playerHasPermission((Player) sender, "acubelets.admin")) {
-            sender.sendMessage(main.getLanguageHandler().getMessage("Commands.NoPerms"));
+            main.getLanguageHandler().send(sender,"Commands.NoPerms");
             return false;
         }
 
         if (args.length == 1) {
-            sender.sendMessage("");
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " machine [create/remove/edit]"));
-            sender.sendMessage("");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " machine [create/remove/edit]");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
             return false;
         }
 
@@ -47,33 +48,24 @@ public class ExecuteBox {
 
                 if (!main.getCubeletBoxHandler().getMachines().containsKey(block.getLocation())) {
 
-                    ArmorStand armorStand = block.getLocation().getWorld().spawn(block.getLocation().clone().add(0.5, 1.5, 0.5), ArmorStand.class);
-                    armorStand.setVisible(false);
-                    armorStand.setGravity(true);
-                    armorStand.setSmall(false);
-                    armorStand.setRemoveWhenFarAway(false);
-
-                    Bukkit.getScheduler().runTaskLater(main, () -> armorStand.setVelocity(new Vector(0, -10, 0)), 1);
-
-                    Sounds.playSound(((Player)sender), ((Player)sender).getLocation(), Sounds.MySound.ANVIL_USE, 10, 3);
-
-                    sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix()
-                            + " &aSuccesfully " + label + " new cubelet machine on" +
-                            " &aX: &e" + block.getLocation().getBlockX() +
-                            ", &aY: &e" + block.getLocation().getBlockY() +
-                            ", &aZ: &e" + block.getLocation().getBlockZ()));
-
-                    Bukkit.getScheduler().runTaskLater(main, () -> {
-                        double blockHeight = armorStand.getLocation().getY() - block.getLocation().getBlockY();
-                        main.getCubeletBoxHandler().createMachine(block.getLocation(), blockHeight);
-                        armorStand.remove();
-                    }, 10);
+                    org.bukkit.Location position=block.getLocation();
+                    Player player=(Player)sender;
+                    RegionTasks.region(main,position,()->{
+                        Block owned=position.getBlock();
+                        if(owned.getType().isAir()||main.getCubeletBoxHandler().getMachines().containsKey(position))return;
+                        double height=Math.max(0.125,owned.getBoundingBox().getMaxY()-position.getBlockY());
+                        main.getCubeletBoxHandler().createMachine(position,height);
+                        RegionTasks.entity(main,player,()->{
+                            Sounds.playSound(player,player.getLocation(),Sounds.MySound.ANVIL_USE,10,3);
+                            main.getLanguageHandler().send(player,"Admin.MachineCreated");
+                        });
+                    });
 
                     return true;
 
                 } else {
 
-                    sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis " + label + " machine location already exists!"));
+                    main.getLanguageHandler().send(sender,"Admin.MachineExists");
 
                     return false;
 
@@ -81,7 +73,7 @@ public class ExecuteBox {
 
             } else {
 
-                sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cA " + label + " machine needs to be a block!"));
+                main.getLanguageHandler().send(sender,"Admin.MachineBlock");
 
                 return false;
 
@@ -96,21 +88,18 @@ public class ExecuteBox {
 
                 if (main.getCubeletBoxHandler().getMachines().containsKey(block.getLocation())) {
 
-                    main.getCubeletBoxHandler().removeMachine(block.getLocation());
+                    if(!main.getCubeletBoxHandler().removeMachine(block.getLocation())){main.getLanguageHandler().send(sender,"Admin.MachineBusy");return false;}
 
                     Sounds.playSound(((Player)sender), ((Player)sender).getLocation(), Sounds.MySound.ANVIL_USE, 10, 3);
 
-                    sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix()
-                            + " &aSuccesfully removed " + label + " machine of" +
-                            " &aX: &e" + block.getLocation().getBlockX() +
-                            ", &aY: &e" + block.getLocation().getBlockY() +
-                            ", &aZ: &e" + block.getLocation().getBlockZ()));
+                    me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"Admin.MachineRemoved")
+                        .replace("%x%",Integer.toString(block.getX())).replace("%y%",Integer.toString(block.getY())).replace("%z%",Integer.toString(block.getZ())));
 
                     return true;
 
                 } else {
 
-                    sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis " + label + " machine location no exists!"));
+                    main.getLanguageHandler().send(sender,"Admin.MachineMissing");
 
                     return false;
 
@@ -118,7 +107,7 @@ public class ExecuteBox {
 
             } else {
 
-                sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cA " + label + " machine needs to be a block!"));
+                main.getLanguageHandler().send(sender,"Admin.MachineBlock");
 
                 return false;
 
@@ -142,7 +131,7 @@ public class ExecuteBox {
 
                 } else {
 
-                    sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis " + label + " machine location no exists!"));
+                    main.getLanguageHandler().send(sender,"Admin.MachineMissing");
 
                     return false;
 
@@ -150,7 +139,7 @@ public class ExecuteBox {
 
             } else {
 
-                sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cA " + label + " machine needs to be a block!"));
+                main.getLanguageHandler().send(sender,"Admin.MachineBlock");
 
                 return false;
 

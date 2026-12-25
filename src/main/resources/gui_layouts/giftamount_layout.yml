@@ -18,26 +18,26 @@ Layout:
 
     # Cubelet item
     Cubelet:
-      Name: '&a%cubelet_name%'
+      Name: '<green>%cubelet_name%'
       Lore:
-        - '&5Receiver: &a%receiver%'
-        - '&5Amount to gift: &a%gift_amount%'
+        - '<dark_purple>Receiver: <reset><green>%receiver%'
+        - '<dark_purple>Amount to gift: <reset><green>%gift_amount%'
         - ''
-        - '&6Click to send this cubelets!'
+        - '<gold>Click to send this cubelets!'
 
     # Add 1 to amount
     Add:
-      Name: '&6Add 1'
+      Name: '<gold>Add 1'
 
     # Substract 1 to amount
     Substract:
-      Name: '&6Substract 1'
+      Name: '<gold>Substract 1'
 
     # Back item
     Back:
-      Name: '&9Back'
+      Name: '<blue>Back'
       Material: 'BOOK'
       Slot: 5
       Lore:
-        - '&7Go back to the previous'
-        - '&7menu.'
+        - '<gray>Go back to the previous'
+        - '<gray>menu.'

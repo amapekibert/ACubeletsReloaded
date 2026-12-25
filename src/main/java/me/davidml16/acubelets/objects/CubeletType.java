@@ -1,6 +1,6 @@
 package me.davidml16.acubelets.objects;
 
-import com.cryptomorin.xseries.XItemStack;
+import me.davidml16.acubelets.utils.ComponentItems;
 import io.github.bananapuncher714.nbteditor.NBTEditor;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.interfaces.RarityComparator;
@@ -25,29 +25,31 @@ public class CubeletType {
 
     private final Main main;
 
-    private String id;
-    private String name;
+    private volatile String id;
+    private volatile String name;
 
-    private Long expireTime;
+    private volatile Long expireTime;
 
-    private ItemStack icon;
-    private List<String> loreAvailable;
-    private List<String> loreExpired;
-    private List<String> description;
+    private volatile ItemStack icon;
+    private volatile List<String> loreAvailable;
+    private volatile List<String> loreExpired;
+    private volatile List<String> description;
 
-    private String animation;
+    private volatile String animation;
 
-    private Map<String, List<Reward>> rewards;
-    private Map<String, Rarity> rarities;
+    private volatile Map<String, List<Reward>> rewards;
+    private volatile Map<String, Rarity> rarities;
 
-    private ItemStack key;
+    private volatile ItemStack key;
+    private record KeyTemplate(String name,List<String> lore){}
+    private volatile KeyTemplate keyTemplate=new KeyTemplate(null,null);
 
     public CubeletType(Main main, String id, String name) {
         this.main = main;
         this.id = id;
         this.name = name;
-        this.rewards = new HashMap<>();
-        this.rarities = new HashMap<>();
+        this.rewards = new java.util.concurrent.ConcurrentHashMap<>();
+        this.rarities = new java.util.concurrent.ConcurrentHashMap<>();
         this.expireTime = 0L;
     }
 
@@ -59,6 +61,36 @@ public class CubeletType {
         this.id = id;
     }
 
+    private volatile Map<String,Object> translations=Map.of();
+    public void setTranslationSnapshot(FileConfiguration config){
+        Map<String,Object> snapshot=new HashMap<>();var section=config.getConfigurationSection("type.translations");
+        if(section!=null)section.getValues(true).forEach((key,value)->{
+            int split=key.indexOf('.');if(split<0)return;
+            String normalized=me.davidml16.acubelets.handlers.LanguageHandler.normalize(key.substring(0,split))+key.substring(split);
+            if(value instanceof String)snapshot.put(normalized,value);else if(value instanceof List<?> list)snapshot.put(normalized,List.copyOf(list));
+        });
+        translations=Map.copyOf(snapshot);
+        // Keep raw MiniMessage templates. A serialized Component may have
+        // already escaped unresolved MiniPlaceholders, so cannot restore them.
+        keyTemplate=new KeyTemplate(config.getString("type.key.name"),config.isList("type.key.lore")?List.copyOf(config.getStringList("type.key.lore")):null);
+    }
+    public Object localized(org.bukkit.entity.Player viewer,String key) {
+        Map<String,Object> snapshot=translations;
+        for(String lang:main.getLanguageHandler().candidates(viewer)){Object value=snapshot.get(lang+"."+key);if(value!=null)return value;}
+        return null;
+    }
+    public String getName(org.bukkit.entity.Player viewer) {
+        Object v=localized(viewer,"name");
+        return me.davidml16.acubelets.localization.Text.markup(viewer,v instanceof String text?text:name);
+    }
+    private List<String> localList(org.bukkit.entity.Player viewer,String key,List<String> base) {
+        Object v=localized(viewer,key);
+        if(v instanceof List<?> list) return list.stream().filter(String.class::isInstance).map(String.class::cast).map(x->me.davidml16.acubelets.localization.Text.markup(viewer,x)).toList();
+        return base;
+    }
+    public List<String> getDescription(org.bukkit.entity.Player viewer) { return localList(viewer,"description",description); }
+    public List<String> getLoreAvailable(org.bukkit.entity.Player viewer) { return localList(viewer,"lore.opening.available",loreAvailable); }
+    public List<String> getLoreExpired(org.bukkit.entity.Player viewer) { return localList(viewer,"lore.opening.expired",loreExpired); }
     public String getName() {
         return name;
     }
@@ -72,7 +104,7 @@ public class CubeletType {
     }
 
     public void setRewards(Map<String, List<Reward>> rewards) {
-        this.rewards = rewards;
+        var copy=new java.util.concurrent.ConcurrentHashMap<String,List<Reward>>();rewards.forEach((id,list)->copy.put(id,new java.util.concurrent.CopyOnWriteArrayList<>(list)));this.rewards=copy;
     }
 
     public List<Reward> getAllRewards() {
@@ -118,7 +150,7 @@ public class CubeletType {
     }
 
     public void setRarities(Map<String, Rarity> rarities) {
-        this.rarities = rarities;
+        this.rarities = new java.util.concurrent.ConcurrentHashMap<>(rarities);
     }
 
     public ItemStack getIcon() {
@@ -134,7 +166,7 @@ public class CubeletType {
     }
 
     public void setLoreAvailable(List<String> loreAvailable) {
-        this.loreAvailable = loreAvailable;
+        this.loreAvailable = new java.util.concurrent.CopyOnWriteArrayList<>(loreAvailable);
     }
 
     public List<String> getLoreExpired() {
@@ -142,7 +174,7 @@ public class CubeletType {
     }
 
     public void setLoreExpired(List<String> loreExpired) {
-        this.loreExpired = loreExpired;
+        this.loreExpired = new java.util.concurrent.CopyOnWriteArrayList<>(loreExpired);
     }
 
     public List<String> getDescription() {
@@ -150,7 +182,7 @@ public class CubeletType {
     }
 
     public void setDescription(List<String> description) {
-        this.description = description;
+        this.description = new java.util.concurrent.CopyOnWriteArrayList<>(description);
     }
 
     public String getAnimation() {
@@ -175,12 +207,31 @@ public class CubeletType {
 
     public void setKey(ItemStack key) {
         this.key = key;
+        keyTemplate=new KeyTemplate(null,null);
     }
 
     public ItemStack getKeyNBT() {
         ItemStack key = getKey().clone();
         key = NBTEditor.set(key, getId(), NBTEditor.CUSTOM_DATA, "keyType");
         return key;
+    }
+
+    public ItemStack getKeyNBT(org.bukkit.entity.Player viewer) {
+        return getKeyNBT();
+    }
+    public ItemStack localizeKey(org.bukkit.entity.Player viewer,ItemStack original) {
+        ItemStack item=original.clone();
+        Object name = localized(viewer, "key.name");
+        Object lore = localized(viewer, "key.lore");
+        KeyTemplate template=keyTemplate;
+        if(name==null)name=template.name();if(lore==null)lore=template.lore();
+        ItemStack canonical=getKey();if(canonical==null)return item;
+        var meta=item.getItemMeta();var base=canonical.getItemMeta();
+        if(meta==null||base==null)return item;
+        meta.displayName(name instanceof String text ? me.davidml16.acubelets.localization.Text.component(viewer,text).decorationIfAbsent(net.kyori.adventure.text.format.TextDecoration.ITALIC,net.kyori.adventure.text.format.TextDecoration.State.FALSE) : base.displayName());
+        meta.lore(lore instanceof List<?> lines ? lines.stream().filter(String.class::isInstance).map(String.class::cast).map(line -> me.davidml16.acubelets.localization.Text.component(viewer,line).decorationIfAbsent(net.kyori.adventure.text.format.TextDecoration.ITALIC,net.kyori.adventure.text.format.TextDecoration.State.FALSE)).toList() : base.lore());
+        item.setItemMeta(meta);
+        return item;
     }
 
     public void addReward(String rarity, Reward reward) {
@@ -203,9 +254,12 @@ public class CubeletType {
         FileConfiguration config = main.getCubeletTypesHandler().getConfig(id);
 
         config.set("type.key", null);
-        if (!main.isSetting("SerializeBase64"))
-            XItemStack.serialize(key, Utils.getConfigurationSection(config, "type.key"));
-        else config.set("type.key", ItemStack64.itemStackToBase64(key));
+        if (!main.isSetting("SerializeBase64")) {
+            ComponentItems.serialize(key, Utils.getConfigurationSection(config, "type.key"));
+            KeyTemplate template=keyTemplate;
+            if(template.name()!=null)config.set("type.key.name",template.name());
+            if(template.lore()!=null)config.set("type.key.lore",template.lore());
+        } else config.set("type.key", ItemStack64.itemStackToBase64(key));
 
         config.set("type.rarities", new ArrayList<>());
 
@@ -248,10 +302,10 @@ public class CubeletType {
                 config.set("type.rewards.reward_" + i + ".permission", permissions);
 
 
-                List<ItemObject> itemObjects = reward.getItems();
+                List<ItemObject> itemObjects = new ArrayList<>(reward.getItems());
                 config.set("type.rewards.reward_" + i + ".item", new ArrayList<>());
                 for (int j = 0; j < itemObjects.size(); j++) {
-                    if (!main.isSetting("SerializeBase64")) XItemStack.serialize(itemObjects.get(j)
+                    if (!main.isSetting("SerializeBase64")) ComponentItems.serialize(itemObjects.get(j)
                             .getItemStack(), Utils.getConfigurationSection(config, "type.rewards.reward_" + i + ".item.item_" + j));
                     else
                         config.set("type.rewards.reward_" + i + ".item.item_" + j, ItemStack64.itemStackToBase64(itemObjects.get(j)
@@ -259,7 +313,7 @@ public class CubeletType {
                 }
 
                 if (!main.isSetting("SerializeBase64"))
-                    XItemStack.serialize(new ItemBuilder(reward.getIcon()).hideAttributes().toItemStack(), Utils.getConfigurationSection(config, "type.rewards.reward_" + i + ".icon"));
+                    ComponentItems.serialize(new ItemBuilder(reward.getIcon()).hideAttributes().toItemStack(), Utils.getConfigurationSection(config, "type.rewards.reward_" + i + ".icon"));
                 else
                     config.set("type.rewards.reward_" + i + ".icon", ItemStack64.itemStackToBase64(new ItemBuilder(reward.getIcon()).hideAttributes().toItemStack()));
 

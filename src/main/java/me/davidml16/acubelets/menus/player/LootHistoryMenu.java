@@ -38,10 +38,12 @@ public class LootHistoryMenu extends Menu {
 
 		Profile profile = getMain().getPlayerDataHandler().getData(player);
 
-		List<LootHistory> lootHistories = profile.getLootHistory();
+		if(profile==null)return;
+        List<LootHistory> lootHistories = new java.util.ArrayList<>(profile.getLootHistory());
+        final int totalHistory=lootHistories.size();
 		lootHistories.sort(new LootDateComparator());
 
-		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("loothistory");
+		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("loothistory",getOwner());
 
 		if (page > 0 && lootHistories.size() < (page * getPageSize()) + 1) {
 			openPage(getPage() - 1);
@@ -67,7 +69,7 @@ public class LootHistoryMenu extends Menu {
 
 		}
 
-		if (profile.getLootHistory().size() > (page + 1) * getPageSize()) {
+		if (totalHistory > (page + 1) * getPageSize()) {
 
 			int amount = guiLayout.getBoolean("Items.NextPage.ShowPageNumber") ? (page + 2) : 1;
 
@@ -113,13 +115,25 @@ public class LootHistoryMenu extends Menu {
 		if (lootHistories.size() > 0) {
 
 			for (LootHistory lootHistory : lootHistories) {
+                String caseName = lootHistory.getCubeletName();
+                String rewardName = lootHistory.getRewardHistory().getName();
+                var rewardId = lootHistory.getRewardHistory().getUUID();
+                outer: for (var type : getMain().getCubeletTypesHandler().getTypes().values()) {
+                    for (var reward : type.getAllRewards()) {
+                        if (reward.getRewardUUID().equals(rewardId)) {
+                            caseName = type.getName(getOwner());
+                            rewardName = reward.getName(getOwner());
+                            break outer;
+                        }
+                    }
+                }
 
 				List<String> lore = new ArrayList<>();
 
 				for (String line : guiLayout.getMessageList("Items.LootItem.Lore")) {
 
-					line = line.replaceAll("%cubelet_name%", lootHistory.getCubeletName());
-					line = line.replaceAll("%received%", TimeUtils.millisToLongDHMS(System.currentTimeMillis() - lootHistory.getReceived()));
+					line = line.replace("%cubelet_name%", caseName);
+					line = line.replaceAll("%received%", TimeUtils.millisToLongDHMS(getOwner(),System.currentTimeMillis() - lootHistory.getReceived()));
 
 					lore.add(Utils.translate(line));
 
@@ -128,8 +142,7 @@ public class LootHistoryMenu extends Menu {
 				ItemStack item = new ItemBuilder(lootHistory.getRewardHistory()
 						.getItemStack()
 						.clone()).setName(Utils.translate(guiLayout.getMessage("Items.LootItem.Name")
-						.replaceAll("%reward_name%", Matcher.quoteReplacement(lootHistory.getRewardHistory()
-								.getName())))).setLore(lore).hideAttributes().toItemStack();
+						.replaceAll("%reward_name%", Matcher.quoteReplacement(rewardName)))).setLore(lore).hideAttributes().toItemStack();
 
 				item = NBTEditor.set(item, UUID.randomUUID().toString(), NBTEditor.CUSTOM_DATA, "randomUUID");
 

@@ -20,38 +20,38 @@ Layout:
 
     # Each reward item
     Reward:
-      Name: '&e&l%reward_name%'
+      Name: '<yellow><bold>%reward_name%'
       Lore:
-        - '&5Rarity: %reward_rarity%'
+        - '<dark_purple>Rarity: %reward_rarity%'
 
     # Back item
     Back:
-      Name: '&9Back'
+      Name: '<blue>Back'
       Material: 'BOOK'
       Slot: 5
       Lore:
-        - '&7Go back to the previous'
-        - '&7menu.'
+        - '<gray>Go back to the previous'
+        - '<gray>menu.'
 
     # Close item
     Close:
-      Name: '&9Close'
+      Name: '<blue>Close'
       Material: 'BOOK'
       Slot: 5
       Lore:
-        - '&7Click to close'
-        - '&7this menu'
+        - '<gray>Click to close'
+        - '<gray>this menu'
 
     # Next page item
     NextPage:
-      Name: '&6Next page'
+      Name: '<gold>Next page'
       Material: 'SUGAR_CANE'
       Slot: 9
       ShowPageNumber: false
 
     # Previous page item
     PreviousPage:
-      Name: '&6Previous page'
+      Name: '<gold>Previous page'
       Material: 'SUGAR_CANE'
       Slot: 1
       ShowPageNumber: false

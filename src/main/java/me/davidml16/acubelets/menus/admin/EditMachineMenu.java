@@ -1,5 +1,6 @@
 package me.davidml16.acubelets.menus.admin;
 
+import me.davidml16.acubelets.utils.RegionTasks;
 import com.cryptomorin.xseries.XMaterial;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.effects.SimpleParticle;
@@ -36,27 +37,27 @@ public class EditMachineMenu extends Menu {
 
         CubeletMachine cubeletMachine = (CubeletMachine) getAttribute(AttrType.CUBELET_BOX_ATTR);
 
-        Inventory gui = createInventory(36, "Machine editor");
+        Inventory gui = createInventory(36, getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuMachineEditor"));
         ItemStack edge = new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack();
 
         ItemStack upArrow = SkullUtils.itemFromBase64("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTk5YWFmMjQ1NmE2MTIyZGU4ZjZiNjI2ODNmMmJjMmVlZDlhYmI4MWZkNWJlYTFiNGMyM2E1ODE1NmI2NjkifX19");
         ItemStack downArrow = SkullUtils.itemFromBase64("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvMzkxMmQ0NWIxYzc4Y2MyMjQ1MjcyM2VlNjZiYTJkMTU3NzdjYzI4ODU2OGQ2YzFiNjJhNTQ1YjI5YzcxODcifX19");
         ItemStack remove = SkullUtils.itemFromBase64("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGVkNjc5OTE0OTc4OGI5ZTkwMTY4MTFkM2EzZDBlZDFmNTUyNTMwZDY3Zjk4Njk0NTAzMmQ2ZTQzOWZhODk5ZCJ9fX0=");
 
-        gui.setItem(10, new ItemBuilder(XMaterial.ANVIL.parseMaterial()).setName(Utils.translate("&aChange hologram height"))
-                .setLore("", Utils.translate(" &7Height: &6" + String.format("%.3f", cubeletMachine.getBlockHeight())), "", Utils.translate("&eMiddle Click » &aReset height"), Utils.translate("&eShift Click » &aSet default height to actual"), "", Utils.translate("&eLeft Click » &aIncrease height"), Utils.translate("&eRight Click » &aDecrease height"))
+        gui.setItem(10, new ItemBuilder(XMaterial.ANVIL.parseMaterial()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuChangeHologramHeighta"))
+                .setLore("", Utils.translate(me.davidml16.acubelets.localization.Text.ui("F75f4f516a05c") + String.format("%.3f", cubeletMachine.getBlockHeight())), "", Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fd67bd4980430")), Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fe608a558a902")), "", Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fb56f912d9280")), Utils.translate(me.davidml16.acubelets.localization.Text.ui("F4fbe43dfe42f")))
                 .toItemStack());
-        gui.setItem(12, new ItemBuilder(XMaterial.HEART_OF_THE_SEA.parseMaterial()).setName(Utils.translate("&aModify idle animation"))
-                .setLore("", Utils.translate(" &7Animation: &6" + cubeletMachine.getBlockEffectModel()
-                        .name()), Utils.translate(" &7Particle: &6" + cubeletMachine.getBlockEffectParticle()
+        gui.setItem(12, new ItemBuilder(XMaterial.HEART_OF_THE_SEA.parseMaterial()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuModifyIdleAnimationa"))
+                .setLore("", Utils.translate(me.davidml16.acubelets.localization.Text.ui("F45e65253f6ab") + cubeletMachine.getBlockEffectModel()
+                        .name()), Utils.translate(me.davidml16.acubelets.localization.Text.ui("F0a98cc321c81") + cubeletMachine.getBlockEffectParticle()
                         .particle()
-                        .name()), "", Utils.translate("&eLeft Click » &aChange animation"), Utils.translate("&eRight Click » &aChange particle"))
+                        .name()), "", Utils.translate(me.davidml16.acubelets.localization.Text.ui("F9d35638a2172")), Utils.translate(me.davidml16.acubelets.localization.Text.ui("F89f6ec99f8ca")))
                 .toItemStack());
-        gui.setItem(14, new ItemBuilder(XMaterial.COMPASS.parseItem()).setName(Utils.translate("&aChange direction"))
-                .setLore("", Utils.translate(" " + (cubeletMachine.getRotation() == Rotation.NORTH ? "&eNorth" : "&7North")), Utils.translate(" " + (cubeletMachine.getRotation() == Rotation.SOUTH ? "&eSouth" : "&7South")), Utils.translate(" " + (cubeletMachine.getRotation() == Rotation.EAST ? "&eEast" : "&7East")), Utils.translate(" " + (cubeletMachine.getRotation() == Rotation.WEST ? "&eWest" : "&7West")), "", Utils.translate("&eClick to change direction"))
+        gui.setItem(14, new ItemBuilder(XMaterial.COMPASS.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuChangeDirectiona"))
+                .setLore("", Utils.translate(" " + (cubeletMachine.getRotation() == Rotation.NORTH ? me.davidml16.acubelets.localization.Text.ui("F88f0b251a56d") : me.davidml16.acubelets.localization.Text.ui("F7dc2ffe7260b"))), Utils.translate(" " + (cubeletMachine.getRotation() == Rotation.SOUTH ? me.davidml16.acubelets.localization.Text.ui("F804414555b03") : me.davidml16.acubelets.localization.Text.ui("Ff9d541882786"))), Utils.translate(" " + (cubeletMachine.getRotation() == Rotation.EAST ? me.davidml16.acubelets.localization.Text.ui("F616096c03598") : me.davidml16.acubelets.localization.Text.ui("F38d8fa9d7398"))), Utils.translate(" " + (cubeletMachine.getRotation() == Rotation.WEST ? me.davidml16.acubelets.localization.Text.ui("F406c3ce44b0b") : me.davidml16.acubelets.localization.Text.ui("Fff61e746e5fb"))), "", Utils.translate(me.davidml16.acubelets.localization.Text.ui("F8b9137cf23d7")))
                 .toItemStack());
-        gui.setItem(16, new ItemBuilder(remove).setName(Utils.translate("&cRemove cubelet machine"))
-                .setLore("", Utils.translate("&eClick to remove this machine"))
+        gui.setItem(16, new ItemBuilder(remove).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuRemoveCubeletMachinec"))
+                .setLore("", Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fba6b24e1bf78")))
                 .toItemStack());
 
         fillPage(edge);
@@ -113,8 +114,7 @@ public class EditMachineMenu extends Menu {
                 reloadMyMenu();
 
                 getMain().getHologramImplementation().moveHologram(cubeletMachine);
-                Bukkit.getScheduler()
-                        .runTaskLater(getMain(), () -> getMain().getHologramImplementation()
+                RegionTasks.regionLater(getMain(), cubeletMachine.getOriginalLocation(), () -> getMain().getHologramImplementation()
                                 .moveHologram(cubeletMachine), 5L);
 
             } else if (event.getClick() == ClickType.SHIFT_RIGHT || event.getClick() == ClickType.SHIFT_LEFT) {
@@ -164,12 +164,12 @@ public class EditMachineMenu extends Menu {
 
             if (getMain().getCubeletBoxHandler().getMachines().containsKey(cubeletMachine.getLocation())) {
 
-                getMain().getCubeletBoxHandler().removeMachine(cubeletMachine.getLocation());
+                if(!getMain().getCubeletBoxHandler().removeMachine(cubeletMachine.getOriginalLocation())){getMain().getLanguageHandler().send(player,"Admin.MachineBusy");return;}
 
                 playSound(SoundType.ANVIL_USE);
 
-                player.sendMessage(Utils.translate(getMain().getLanguageHandler()
-                        .getPrefix() + " &aSuccesfully removed cubelet machine of" + " &aX: &e" + cubeletMachine.getLocation()
+                me.davidml16.acubelets.localization.Text.send(player,Utils.translate(getMain().getLanguageHandler()
+                        .getPrefix() + me.davidml16.acubelets.localization.Text.ui("Fb5aec86f37a1") + " &aX: &e" + cubeletMachine.getLocation()
                         .getBlockX() + ", &aY: &e" + cubeletMachine.getLocation()
                         .getBlockY() + ", &aZ: &e" + cubeletMachine.getLocation().getBlockZ()));
 
@@ -181,14 +181,14 @@ public class EditMachineMenu extends Menu {
 
                     if (!menu.getAttribute(AttrType.CUBELET_BOX_ATTR).equals(cubeletMachine)) continue;
 
-                    menu.getOwner().closeInventory();
+                    me.davidml16.acubelets.utils.RegionTasks.entity(getMain(),menu.getOwner(),()->menu.getOwner().closeInventory());
 
                 }
 
             } else {
 
-                player.sendMessage(Utils.translate(getMain().getLanguageHandler()
-                        .getPrefix() + " &cThis cubelet machine location no exists!"));
+                me.davidml16.acubelets.localization.Text.send(player,Utils.translate(getMain().getLanguageHandler()
+                        .getPrefix() + me.davidml16.acubelets.localization.Text.ui("F7beb17ea8d0e")));
 
             }
 

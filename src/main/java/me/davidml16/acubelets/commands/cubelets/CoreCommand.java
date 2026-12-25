@@ -29,6 +29,7 @@ public class CoreCommand extends Command {
     private final ExecuteGiveKey executeGiveKey = new ExecuteGiveKey(main);
     private final ExecutePreview executePreview = new ExecutePreview(main);
     private final ExecuteLootHistory executeLootHistory = new ExecuteLootHistory(main);
+    private final ExecuteJournal executeJournal=new ExecuteJournal(main);
 
     public CoreCommand(String name) {
         super(name);
@@ -36,11 +37,12 @@ public class CoreCommand extends Command {
 
     @Override
     public boolean execute(CommandSender sender, String label, String[] args) {
+        if(sender instanceof Player p && main.getPlayerDataHandler().getData(p)==null){main.getLanguageHandler().send(sender,"Admin.ProfileLoading");return true;}
 
         if(args.length == 0) {
             if(sender instanceof Player) {
-                if(!main.getLanguageHandler().isEmptyMessage("Commands.Balance.Cubelets"))
-                    sender.sendMessage(main.getLanguageHandler().getMessage("Commands.Balance.Cubelets").replaceAll("%cubelets_available%", String.valueOf(main.getPlayerDataHandler().getData((Player) sender).getCubelets().size())));
+                if(!main.getLanguageHandler().getMessage(sender,"Commands.Balance.Cubelets").isEmpty())
+                    me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"Commands.Balance.Cubelets").replaceAll("%cubelets_available%", String.valueOf(main.getPlayerDataHandler().getData((Player) sender).getCubelets().size())));
                 return true;
             } else {
                 return sendCommandHelp(sender, label);
@@ -52,6 +54,8 @@ public class CoreCommand extends Command {
         }
 
         switch (args[0]) {
+            case "journal":
+                return executeJournal.executeCommand(sender,label,args);
             case "help":
                 return sendCommandHelp(sender, label);
             case "machine":
@@ -82,9 +86,9 @@ public class CoreCommand extends Command {
                 return executeLootHistory.executeCommand(sender, label, args);
         }
 
-        sender.sendMessage("");
-        sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cInvalid argument, use /" + label + " help to see available commands"));
-        sender.sendMessage("");
+        me.davidml16.acubelets.localization.Text.send(sender,"");
+        main.getLanguageHandler().sendArgs(sender,"Admin.InvalidArgument",label);
+        me.davidml16.acubelets.localization.Text.send(sender,"");
         return false;
     }
 
@@ -93,50 +97,50 @@ public class CoreCommand extends Command {
         if(sender instanceof Player) {
 
             if(main.isSetting("GiftCubeletsCommand")) {
-                sender.sendMessage("");
-                sender.sendMessage(Utils.translate("&7 - &a/" + label + " gift [player]"));
+                me.davidml16.acubelets.localization.Text.send(sender,"");
+                me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage5").replace("%command%",label));
             } else {
-                sender.sendMessage("");
+                me.davidml16.acubelets.localization.Text.send(sender,"");
             }
 
             if(main.isSetting("Rewards.Preview.Enabled")) {
-                sender.sendMessage(Utils.translate("&7 - &a/" + label + " preview [typeID]"));
+                me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage6").replace("%command%",label));
             }
 
-            sender.sendMessage(Utils.translate("&7 - &a/" + label + " history"));
+            me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage7").replace("%command%",label));
 
             if (main.playerHasPermission((Player) sender, "acubelets.admin")) {
-                sender.sendMessage("");
-                sender.sendMessage(Utils.translate("&7 - &a/" + label + " [give/remove] [player] [typeID] [amount]"));
-                sender.sendMessage(Utils.translate("&7 - &a/" + label + " [info/clear] [player]"));
+                me.davidml16.acubelets.localization.Text.send(sender,"");
+                me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage8").replace("%command%",label));
+                me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage9").replace("%command%",label));
 
                 if(main.isSetting("UseKeys"))
-                    sender.sendMessage(Utils.translate("&7 - &a/" + label + " givekey [player] [typeID] [amount]"));
+                    me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage10").replace("%command%",label));
 
-                sender.sendMessage("");
-                sender.sendMessage(Utils.translate("&7 - &a/" + label + " machine [create/remove/edit]"));
-                sender.sendMessage("");
-                sender.sendMessage(Utils.translate("&7 - &a/" + label + " type"));
-                sender.sendMessage(Utils.translate("&7 - &a/" + label + " setup [typeID]"));
-                sender.sendMessage(Utils.translate("&7 - &a/" + label + " options"));
-                sender.sendMessage("");
-                sender.sendMessage(Utils.translate("&7 - &a/" + label + " reload"));
-                sender.sendMessage("");
+                me.davidml16.acubelets.localization.Text.send(sender,"");
+                me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage11").replace("%command%",label));
+                me.davidml16.acubelets.localization.Text.send(sender,"");
+                me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage12").replace("%command%",label));
+                me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage13").replace("%command%",label));
+                me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage14").replace("%command%",label));
+                me.davidml16.acubelets.localization.Text.send(sender,"");
+                me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage15").replace("%command%",label));
+                me.davidml16.acubelets.localization.Text.send(sender,"");
             } else {
-                sender.sendMessage("");
+                me.davidml16.acubelets.localization.Text.send(sender,"");
             }
 
         } else {
-            sender.sendMessage("");
-            sender.sendMessage(Utils.translate("&7 - &a/" + label + " [give/remove] [player] [typeID] [amount]"));
-            sender.sendMessage(Utils.translate("&7 - &a/" + label + " [info/clear] [player]"));
+            me.davidml16.acubelets.localization.Text.send(sender,"");
+            me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage8").replace("%command%",label));
+            me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage9").replace("%command%",label));
 
             if(main.isSetting("UseKeys"))
-                sender.sendMessage(Utils.translate("&7 - &a/" + label + " givekey [player] [typeID] [amount]"));
+                me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage10").replace("%command%",label));
 
-            sender.sendMessage("");
-            sender.sendMessage(Utils.translate("&7 - &a/" + label + " reload"));
-            sender.sendMessage("");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
+            me.davidml16.acubelets.localization.Text.send(sender,main.getLanguageHandler().getMessage(sender,"CommandUsage.Usage15").replace("%command%",label));
+            me.davidml16.acubelets.localization.Text.send(sender,"");
         }
 
         return true;

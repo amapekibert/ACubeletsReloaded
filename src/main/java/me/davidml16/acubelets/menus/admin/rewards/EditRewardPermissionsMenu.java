@@ -33,19 +33,19 @@ public class EditRewardPermissionsMenu extends Menu {
 
         Reward reward = (Reward) getAttribute(AttrType.REWARD_ATTR);
 
-        List<PermissionObject> permissions = reward.getPermissions();
+        List<PermissionObject> permissions = new java.util.ArrayList<>(reward.getPermissions());
 
         if(page > 0 && permissions.size() < (page * 21) + 1) {
             openPage(getPage() - 1);
             return;
         }
 
-        Inventory gui = createInventory(45, "%reward% | Permissions".replaceAll("%reward%", reward.getId()));
+        Inventory gui = createInventory(45, me.davidml16.acubelets.localization.Text.ui("F7076f50e6a85").replaceAll("%reward%", reward.getId()));
 
         ItemStack edge = new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack();
-        ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(Utils.translate("&aBack to config")).toItemStack();
+        ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuBackToConfiga")).toItemStack();
 
-        ItemStack newCommand = new ItemBuilder(XMaterial.SUNFLOWER.parseItem()).setName(Utils.translate("&aCreate new permission")).toItemStack();
+        ItemStack newCommand = new ItemBuilder(XMaterial.SUNFLOWER.parseItem()).setName(Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fdc8fe1816913"))).toItemStack();
 
         fillBorders(edge);
 
@@ -57,13 +57,13 @@ public class EditRewardPermissionsMenu extends Menu {
             gui.setItem(i, null);
 
         if (page > 0) {
-            gui.setItem(18, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(Utils.translate("&aPrevious page")).toItemStack());
+            gui.setItem(18, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuPreviousPagea")).toItemStack());
         } else {
             gui.setItem(18, new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack());
         }
 
         if (permissions.size() > (page + 1) * 21) {
-            gui.setItem(26, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(Utils.translate("&aNext page")).toItemStack());
+            gui.setItem(26, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuNextPagea")).toItemStack());
         } else {
             gui.setItem(26, new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack());
         }
@@ -81,20 +81,20 @@ public class EditRewardPermissionsMenu extends Menu {
                         .setName(Utils.translate("&a" + permission.getId()))
                         .setLore(
                                 "",
-                                Utils.translate(" &7Permission: &6" + permission.getPermission()),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F79f70324aa7e") + permission.getPermission()),
                                 "",
-                                Utils.translate("&eLeft-Click » &aRemove permission "),
-                                Utils.translate("&eRight-Click » &aEdit permission ")
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fe6044b6b41b7")),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fa091e4f57278"))
                         ).toItemStack());
 
             }
 
         } else {
 
-            gui.setItem(22, new ItemBuilder(XMaterial.RED_STAINED_GLASS_PANE.parseItem()).setName(Utils.translate("&cAny permissions added")).setLore(
+            gui.setItem(22, new ItemBuilder(XMaterial.RED_STAINED_GLASS_PANE.parseItem()).setName(Utils.translate(me.davidml16.acubelets.localization.Text.ui("Ff5da1e0bf167"))).setLore(
                     "",
-                    Utils.translate(" &7You dont have any "),
-                    Utils.translate(" &7permissions added. "),
+                    Utils.translate(me.davidml16.acubelets.localization.Text.ui("F2b191330b40a")),
+                    Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fc1f36688553c")),
                     ""
             ).toItemStack());
 
@@ -151,8 +151,8 @@ public class EditRewardPermissionsMenu extends Menu {
                 reward.getPermissions().remove(permissionObject);
                 reward.recreatePermissions();
 
-                player.sendMessage(Utils.translate(getMain().getLanguageHandler().getPrefix()
-                        + " &aYou removed &e" + permissionObject.getId() + " &afrom permissions of reward &e" + reward.getId()));
+                me.davidml16.acubelets.localization.Text.send(player,Utils.translate(getMain().getLanguageHandler().getPrefix()
+                        + me.davidml16.acubelets.localization.Text.ui("Fbe70f162def7") + permissionObject.getId() + me.davidml16.acubelets.localization.Text.ui("F84cf23606d7d") + reward.getId()));
 
                 reloadMenu();
 

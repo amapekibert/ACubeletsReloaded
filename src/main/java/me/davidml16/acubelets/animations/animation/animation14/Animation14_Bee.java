@@ -1,21 +1,22 @@
 package me.davidml16.acubelets.animations.animation.animation14;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.utils.LocationUtils;
 import me.davidml16.acubelets.utils.ParticlesAPI.Particles;
 import me.davidml16.acubelets.utils.ParticlesAPI.UtilParticles;
 import me.davidml16.acubelets.utils.Sounds;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 
 import java.util.List;
 
-public class Animation14_Bee extends BukkitRunnable {
+public class Animation14_Bee extends RegionRunnable {
 
-	private final ArmorStand armorStand;
+	private final VisualActor armorStand;
 
 	private final List<Location> locations;
 
@@ -25,25 +26,25 @@ public class Animation14_Bee extends BukkitRunnable {
 		this.locations = LocationUtils.getCircle(center, radius, points);
 		this.step = step;
 
-		ArmorStand armorStand = center.getWorld().spawn(locations.get(step), ArmorStand.class);
+		VisualActor armorStand = VisualActor.spawn(locations.get(step), org.bukkit.entity.EntityType.ARMOR_STAND);
 		armorStand.setSilent(true);
 		armorStand.setVisible(false);
 		armorStand.setGravity(false);
 		armorStand.setHelmet(planet);
 		armorStand.setSmall(small);
 		armorStand.setMarker(false);
-		armorStand.setRemoveWhenFarAway(false);
+
 		armorStand.setCustomNameVisible(false);
-		armorStand.setMetadata("ACUBELETS", new FixedMetadataValue(main, Boolean.TRUE));
-		armorStand.teleport(locations.get(step));
+
+		AnimationMotion.move(armorStand, locations.get(step));
 
 		main.getAnimationHandler().getEntities().add(armorStand);
-		Sounds.playSound(armorStand.getLocation(), Sounds.MySound.ORB_PICKUP, 0.5F, 3);
+		Sounds.playSound(AnimationMotion.location(armorStand), Sounds.MySound.ORB_PICKUP, 0.5F, 3);
 
 		this.armorStand = armorStand;
 	}
 
-	public ArmorStand getArmorStand() {
+	public VisualActor getArmorStand() {
 		return armorStand;
 	}
 
@@ -62,9 +63,9 @@ public class Animation14_Bee extends BukkitRunnable {
 			loc.setDirection(locations.get(0).clone().toVector().subtract(loc.toVector()));
 		else loc.setDirection(locations.get(step + 1).clone().toVector().subtract(loc.toVector()));
 
-		armorStand.teleport(loc);
+		AnimationMotion.move(armorStand, loc);
 
-		if (step % 3 == 0) UtilParticles.display(Particles.FIREWORKS_SPARK, armorStand.getLocation().add(0, 1, 0), 1);
+		if (step % 3 == 0) UtilParticles.display(Particles.FIREWORKS_SPARK, AnimationMotion.location(armorStand).add(0, 1, 0), 1);
 
 		this.step++;
 		if (step >= locations.size()) step = 0;

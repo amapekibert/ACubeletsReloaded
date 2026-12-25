@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation9;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
 import me.davidml16.acubelets.animations.Animation;
@@ -11,7 +13,6 @@ import me.davidml16.acubelets.utils.Sounds;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.util.Vector;
 
 import java.util.Arrays;
@@ -20,7 +21,7 @@ import java.util.Random;
 
 public class Animation9_Task extends Animation {
 
-	private ArmorStand armorStand;
+	private VisualActor armorStand;
 	private double boxLocIncrease = -1.25;
 	private double circleSize = 0.0D;
 	private int circleStep = 0;
@@ -40,9 +41,9 @@ public class Animation9_Task extends Animation {
 			newBoxLoc.add(0.0D, this.boxLocIncrease, 0.0D);
 			newBoxLoc.setYaw(rotation);
 
-			UtilParticles.display(Particles.FIREWORKS_SPARK, armorStand.getLocation().clone().add(0, 1.25, 0), 1);
+			UtilParticles.display(Particles.FIREWORKS_SPARK, AnimationMotion.location(armorStand).clone().add(0, 1.25, 0), 1);
 
-			armorStand.teleport(newBoxLoc);
+			AnimationMotion.move(armorStand, newBoxLoc);
 
 		} else if (time <= 60) {
 
@@ -61,10 +62,10 @@ public class Animation9_Task extends Animation {
 
 			teleportLoc.setYaw(rotation);
 
-			Sounds.playSound(armorStand.getLocation(), Sounds.MySound.NOTE_PLING, 0.5F, 3F);
+			Sounds.playSound(AnimationMotion.location(armorStand), Sounds.MySound.NOTE_PLING, 0.5F, 3F);
 
-			UtilParticles.display(Particles.FIREWORKS_SPARK, armorStand.getLocation().clone().add(0, 1.25, 0), 1);
-			armorStand.teleport(teleportLoc);
+			UtilParticles.display(Particles.FIREWORKS_SPARK, AnimationMotion.location(armorStand).clone().add(0, 1.25, 0), 1);
+			AnimationMotion.move(armorStand, teleportLoc);
 
 			this.circleStep++;
 
@@ -109,7 +110,7 @@ public class Animation9_Task extends Animation {
 		cancelRunnables();
 
 		if (getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			if (armorStand != null) armorStand.remove();
+			if (armorStand != null) AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 		}
 
@@ -118,16 +119,16 @@ public class Animation9_Task extends Animation {
 	@Override
 	public void onPreRewardReveal() {
 		if (getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			armorStand.remove();
+			AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 		}
 
 		getMain().getFireworkUtil()
-				.spawn(armorStand.getLocation()
+				.spawn(AnimationMotion.location(armorStand)
 						.clone()
 						.add(0, 1.55, 0), FireworkEffect.Type.BALL, getColors().get(0), getColors().get(1));
 
-		Sounds.playSound(armorStand.getLocation(), Sounds.MySound.EXPLODE, 0.5F, 1F);
+		Sounds.playSound(AnimationMotion.location(armorStand), Sounds.MySound.EXPLODE, 0.5F, 1F);
 
 
 	}
@@ -135,7 +136,7 @@ public class Animation9_Task extends Animation {
 	@Override
 	public void onRewardReveal() {
 
-		Sounds.playSound(armorStand.getLocation(), Sounds.MySound.LEVEL_UP, 0.5F, 1F);
+		Sounds.playSound(AnimationMotion.location(armorStand), Sounds.MySound.LEVEL_UP, 0.5F, 1F);
 
 	}
 
@@ -146,7 +147,7 @@ public class Animation9_Task extends Animation {
 	private void chargeParticles() {
 
 		Random random = new Random();
-		Location loc = armorStand.getLocation().clone().add(0, 3, 0);
+		Location loc = AnimationMotion.location(armorStand).clone().add(0, 3, 0);
 
 		for (int i = 0; i < 500; i++) {
 

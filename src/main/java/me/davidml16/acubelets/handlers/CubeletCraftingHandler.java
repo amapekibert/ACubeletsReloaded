@@ -21,7 +21,7 @@ public class CubeletCraftingHandler {
     private File file;
     private YamlConfiguration config;
 
-    private List<CraftParent> crafts;
+    private final List<CraftParent> crafts;
 
     private final int inventorySizeRows = 6;
     private final int inventorySize = 6 * 9;
@@ -30,7 +30,7 @@ public class CubeletCraftingHandler {
 
     public CubeletCraftingHandler(Main main) {
         this.main = main;
-        this.crafts = new ArrayList<>();
+        this.crafts = new java.util.concurrent.CopyOnWriteArrayList<>();
     }
 
     public File getFile() {
@@ -61,7 +61,7 @@ public class CubeletCraftingHandler {
         return null;
     }
 
-    public void saveConfig() {
+    public synchronized void saveConfig() {
         try {
             config.save(file);
         } catch (IOException e) {
@@ -69,7 +69,7 @@ public class CubeletCraftingHandler {
         }
     }
 
-    public void loadCrafting() {
+    public synchronized void loadCrafting() {
         crafts.clear();
 
         file = new File(main.getDataFolder(), "cubelet-crafting.yml");
@@ -103,31 +103,26 @@ public class CubeletCraftingHandler {
                     if(slot > (inventorySize - 10) || slot < 0) continue;
 
                     List<CraftIngredient> ingredients = new ArrayList<>();
-                    if(config.contains("cubelet-crafting.crafts." + cubeletType + ".ingredients")) {
-                        if (config.getConfigurationSection("cubelet-crafting.crafts." + cubeletType + ".ingredients") != null) {
-                            for (int i = 1; i <= config.getConfigurationSection("cubelet-crafting.crafts." + cubeletType + ".ingredients").getKeys(false).size(); i++) {
-                                String type = config.getString("cubelet-crafting.crafts." + cubeletType + ".ingredients." + i + ".type");
-                                if (!type.equalsIgnoreCase("money")
-                                        && !type.equalsIgnoreCase("cubelet")
-                                        && !type.equalsIgnoreCase("points")) continue;
-
-                                int amount = config.getInt("cubelet-crafting.crafts." + cubeletType + ".ingredients." + i + ".amount");
-
-                                if (type.equalsIgnoreCase("money")) {
-                                    if (main.getEconomyHandler().isLoaded())
-                                        ingredients.add(new CraftIngredient(cubeletType, CraftType.MONEY, amount));
-                                } else if (type.equalsIgnoreCase("cubelet")) {
-                                    String name = config.getString("cubelet-crafting.crafts." + cubeletType + ".ingredients." + i + ".name");
-                                    if (name == null) continue;
-                                    if (!main.getCubeletTypesHandler().getTypes().containsKey(name)) continue;
-
-                                    ingredients.add(new CraftIngredient(cubeletType, CraftType.CUBELET, name, amount));
-                                } else if (type.equalsIgnoreCase("points")) {
-                                    ingredients.add(new CraftIngredient(cubeletType, CraftType.POINTS, amount));
-                                }
+                    var section=config.getConfigurationSection("cubelet-crafting.crafts."+cubeletType+".ingredients");
+                    boolean valid=true;
+                    if(section!=null)for(String ingredientId:section.getKeys(false)){
+                        String path=ingredientId+".";
+                        String type=section.getString(path+"type","").toLowerCase(java.util.Locale.ROOT);
+                        int amount=section.getInt(path+"amount",0);
+                        if(amount<=0){valid=false;break;}
+                        switch(type){
+                            case "money" -> ingredients.add(new CraftIngredient(cubeletType,CraftType.MONEY,amount));
+                            case "points" -> ingredients.add(new CraftIngredient(cubeletType,CraftType.POINTS,amount));
+                            case "cubelet" -> {
+                                String name=section.getString(path+"name");
+                                if(name==null||!main.getCubeletTypesHandler().getTypes().containsKey(name)){valid=false;break;}
+                                ingredients.add(new CraftIngredient(cubeletType,CraftType.CUBELET,name,amount));
                             }
+                            default -> valid=false;
                         }
+                        if(!valid)break;
                     }
+                    if(!valid){main.getLogger().warning("Invalid crafting ingredients for "+cubeletType+"; recipe disabled");continue;}
 
                     crafts.add(new CraftParent(cubeletType, slot, ingredients));
                 }
@@ -142,10 +137,11 @@ public class CubeletCraftingHandler {
 
     }
 
-    public void saveCrafting() {
+    public synchronized void saveCrafting() {
         config.set("cubelet-crafting.crafts", new ArrayList<>());
 
-        for(CraftParent craftParent : crafts) {
+        for(CraftParent original : crafts) {
+            CraftParent craftParent=original.snapshot();
             config.set("cubelet-crafting.crafts." + craftParent.getCubeletType() + ".slot", craftParent.getSlot());
             config.set("cubelet-crafting.crafts." + craftParent.getCubeletType() + ".ingredients", new ArrayList<>());
 
@@ -164,43 +160,97 @@ public class CubeletCraftingHandler {
     }
 
     public boolean haveIngredient(Player player, CraftIngredient ingredient) {
-        if(ingredient.getCraftType() == CraftType.CUBELET) {
-            long amount = main.getPlayerDataHandler()
-                    .getData(Objects.requireNonNull(player.getPlayer()))
-                    .getCubelets().stream().filter(cubelet -> cubelet.getType().equalsIgnoreCase(ingredient.getName())).count();
-
-            return amount >= ingredient.getAmount();
-        } else if(ingredient.getCraftType() == CraftType.MONEY) {
-            return main.getEconomyHandler().getBalance(player) >= ingredient.getAmount();
-        } else if(ingredient.getCraftType() == CraftType.POINTS) {
-            return main.getPlayerDataHandler().getData(player).getLootPoints() >= ingredient.getAmount();
-        }
-
-        return false;
+        if(ingredient==null||ingredient.getAmount()<=0)return false;
+        Profile profile=main.getPlayerDataHandler().getData(player);
+        if(profile==null)return false;
+        return switch(ingredient.getCraftType()){
+            case CUBELET -> profile.getCubelets().stream().filter(c->c.getType().equalsIgnoreCase(ingredient.getName())&&(c.getExpire()==-1||c.getExpire()>System.currentTimeMillis())).count()>=ingredient.getAmount();
+            case POINTS -> profile.getLootPoints()>=ingredient.getAmount();
+            case MONEY -> main.getEconomyHandler().getBalance(player)>=ingredient.getAmount();
+        };
     }
 
     public boolean haveIngredients(Player player, CraftParent craft) {
-        for(CraftIngredient ingredient : craft.getIngrediens()) {
-            if(!haveIngredient(player, ingredient)) return false;
-        }
-        return true;
+        if(craft==null)return false;
+        var snapshot=craft.snapshot();
+        if(!haveNonMoneyIngredients(player,snapshot))return false;
+        long money=snapshot.getIngrediens().stream().filter(i->i.getCraftType()==CraftType.MONEY).mapToLong(CraftIngredient::getAmount).sum();
+        return money==0||main.getEconomyHandler().getBalance(player)>=money;
     }
 
-    public void removeIngredients(Player player, CraftParent craft) {
-        for(CraftIngredient ingredient : craft.getIngrediens()) {
-            if(ingredient.getCraftType() == CraftType.CUBELET) {
-                try {
-                    main.getTransactionHandler().removeCubelet(player.getUniqueId(), ingredient.getName(), ingredient.getAmount());
-                } catch (SQLException throwables) {
-                    throwables.printStackTrace();
+    private final java.util.Set<java.util.UUID> pending=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    public boolean haveNonMoneyIngredients(Player player,CraftParent craft){
+        java.util.Map<String,Long> counts=new java.util.HashMap<>();long points=0;
+        Profile profile=main.getPlayerDataHandler().getData(player);
+        if(profile==null||craft.getIngrediens().isEmpty())return false;
+        for(CraftIngredient i:craft.getIngrediens()){
+            if(i.getAmount()<=0)return false;
+            if(i.getCraftType()==CraftType.CUBELET)counts.merge(i.getName().toLowerCase(java.util.Locale.ROOT),(long)i.getAmount(),Long::sum);
+            else if(i.getCraftType()==CraftType.POINTS)points+=i.getAmount();
+        }
+        if(profile.getLootPoints()<points)return false;
+        return counts.entrySet().stream().allMatch(e->profile.getCubelets().stream().filter(c->c.getType().equalsIgnoreCase(e.getKey())&&(c.getExpire()==-1||c.getExpire()>System.currentTimeMillis())).count()>=e.getValue());
+    }
+    public boolean hasPending(){return !pending.isEmpty();}
+    public boolean isPending(java.util.UUID id){return pending.contains(id);}
+    private record Reservation(Profile profile,java.util.List<me.davidml16.acubelets.objects.Cubelet> cases,long points,me.davidml16.acubelets.objects.Cubelet result){}
+    private Reservation reserve(Player player,CraftParent craft){
+        Profile profile=main.getPlayerDataHandler().getData(player);if(profile==null)return null;
+        var type=main.getCubeletTypesHandler().getTypeBydId(craft.getCubeletType());if(type==null)return null;
+        synchronized(profile){
+            if(!haveNonMoneyIngredients(player,craft))return null;
+            var available=new java.util.ArrayList<>(profile.getCubelets());
+            var chosen=new java.util.ArrayList<me.davidml16.acubelets.objects.Cubelet>();long points=0;
+            for(CraftIngredient i:craft.getIngrediens()){
+                if(i.getCraftType()==CraftType.POINTS)points+=i.getAmount();
+                if(i.getCraftType()==CraftType.CUBELET){
+                    for(int k=0;k<i.getAmount();k++){
+                        var c=available.stream().filter(x->x.getType().equalsIgnoreCase(i.getName())&&(x.getExpire()==-1||x.getExpire()>System.currentTimeMillis())).findFirst().orElse(null);
+                        if(c==null)return null;available.remove(c);chosen.add(c);
+                    }
                 }
-            } else if(ingredient.getCraftType() == CraftType.MONEY) {
-                main.getEconomyHandler().removeBalance(player, ingredient.getAmount());
-            } else if(ingredient.getCraftType() == CraftType.POINTS) {
-                Profile profile = main.getPlayerDataHandler().getData(player);
-                profile.setLootPoints(profile.getLootPoints() - ingredient.getAmount());
             }
+            if(profile.getLootPoints()<points)return null;
+            return new Reservation(profile,java.util.List.copyOf(chosen),points,new me.davidml16.acubelets.objects.Cubelet(type));
         }
     }
-
+    public void craft(Player player,CraftParent craft,java.util.function.Consumer<Boolean> callback){
+        var id=player.getUniqueId();if(craft==null||main.getPluginHandler().isReloading()||main.getCubeletOpenHandler().isPending(id)||!pending.add(id)){callback.accept(false);return;}
+        // A running transaction must use exactly the same ingredients and price,
+        // even when an administrator edits the recipe from another region.
+        var snapshot=craft.snapshot();
+        var r=reserve(player,snapshot);if(r==null){pending.remove(id);callback.accept(false);return;}
+        var cost=snapshot.getIngrediens().stream().filter(i->i.getCraftType()==CraftType.MONEY).map(i->java.math.BigDecimal.valueOf(i.getAmount())).reduce(java.math.BigDecimal.ZERO,java.math.BigDecimal::add);
+        var db=main.getDatabaseHandler();var economy=main.getEconomyHandler();var op=java.util.UUID.randomUUID();
+        java.util.function.Consumer<Boolean> finish=ok->{pending.remove(id);if(main.isEnabled())me.davidml16.acubelets.utils.RegionTasks.entity(main,player,()->{main.getHologramImplementation().reloadHolograms(player);callback.accept(ok);});};
+        java.util.function.BiConsumer<String,String> review=(expected,reason)->{
+            main.getLogger().severe("Craft "+op+" requires reconciliation: "+reason);
+            db.craftState(op,expected,"WITHDRAWING".equals(expected)?"DEBIT_UNKNOWN":"REFUND_UNKNOWN",reason).whenComplete((v,e)->finish.accept(false));
+        };
+        Runnable refund=()->db.transitionCraft(op,"PAID","REFUNDING").whenComplete((claimed,error)->{
+            if(error!=null||!Boolean.TRUE.equals(claimed)){finish.accept(false);return;}
+            economy.refund(player,cost).whenComplete((ok,e)->{
+                if(e!=null){review.accept("REFUNDING","Refund outcome uncertain: "+e);return;}
+                if(!Boolean.TRUE.equals(ok)){db.craftState(op,"REFUNDING","REFUND_DUE","Provider rejected refund").whenComplete((v,err)->finish.accept(false));return;}
+                db.craftState(op,"REFUNDING","REFUNDED",null).whenComplete((v,err)->{if(err!=null)main.getLogger().severe("Refund succeeded but journal update failed: "+op);finish.accept(false);});
+            });
+        });
+        Runnable commit=()->db.commitCraft(op,id,r.cases(),r.points(),r.result()).whenComplete((ok,error)->{
+            if(error!=null){main.getLogger().severe("Craft "+op+" SQL outcome needs reconciliation: "+error);finish.accept(false);return;}
+            if(!Boolean.TRUE.equals(ok)){refund.run();return;}
+            finish.accept(true);
+        });
+        db.beginCraft(op,id,cost,economy.providerKey()).whenComplete((v,error)->{
+            if(error!=null){finish.accept(false);return;}
+            if(cost.signum()==0){commit.run();return;}
+            economy.withdraw(player,cost).whenComplete((paid,e)->{
+                if(e!=null){review.accept("WITHDRAWING","Withdrawal outcome uncertain: "+e);return;}
+                if(!Boolean.TRUE.equals(paid)){db.craftState(op,"WITHDRAWING","DECLINED",null).whenComplete((x,err)->finish.accept(false));return;}
+                db.craftState(op,"WITHDRAWING","PAID",null).whenComplete((x,err)->{
+                    if(err!=null){main.getLogger().severe("Craft payment succeeded but journal update failed: "+op);finish.accept(false);return;}
+                    commit.run();
+                });
+            });
+        });
+    }
 }

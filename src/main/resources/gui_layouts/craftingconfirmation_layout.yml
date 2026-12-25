@@ -16,30 +16,30 @@ Layout:
 
     # Ingredient lore line
     Ingredient:
-      Cubelet: '&7- &b%name% &7x%amount%'
-      Money: '&7- &b%amount% Coins'
-      Points: '&7- &b%amount% Loot Points'
+      Cubelet: '<gray>- <reset><aqua>%name% <reset><gray>x%amount%'
+      Money: '<gray>- <reset><aqua>%amount% Coins'
+      Points: '<gray>- <reset><aqua>%amount% Loot Points'
 
   # GUI items
   Items:
 
     # Accept craft
     Craft:
-      Name: '&a&lCRAFT'
+      Name: '<green><bold>CRAFT'
       Material: 'LIME_STAINED_GLASS_PANE'
       Lore:
-        - '&7You are buying a Cubelet and it will'
-        - '&7cost:'
+        - '<gray>You are buying a Cubelet and it will'
+        - '<gray>cost:'
         - '%ingredients%'
         - ''
-        - '&8&oThis process cannot be undone.'
+        - '<dark_gray><italic>This process cannot be undone.'
         - ''
-        - '&6Click to craft!'
+        - '<gold>Click to craft!'
 
     # Cancel craft
     Cancel:
-      Name: '&c&lCANCEL'
+      Name: '<red><bold>CANCEL'
       Material: 'RED_STAINED_GLASS_PANE'
       Lore:
         - ''
-        - '&6Click to cancel!'
+        - '<gold>Click to cancel!'

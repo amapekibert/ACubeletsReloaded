@@ -33,7 +33,7 @@ public class CraftingMenu extends Menu {
 
 		player.updateInventory();
 
-		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("crafting");
+		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("crafting",getOwner());
 
 		Inventory gui = createInventory(getSize(), guiLayout.getMessage("Title"));
 
@@ -99,7 +99,7 @@ public class CraftingMenu extends Menu {
 							lore.add(Utils.translate(guiLayout.getMessage("Ingredients.Ingredient.Cubelet")
 									.replaceAll("%name%", Utils.removeColors(getMain().getCubeletTypesHandler()
 											.getTypeBydId(ingredient.getName())
-											.getName()))
+											.getName(getOwner())))
 									.replaceAll("%amount%", "" + ingredient.getAmount())
 									.replaceAll("%status%", status)));
 						else if (ingredient.getCraftType() == CraftType.MONEY)
@@ -114,7 +114,7 @@ public class CraftingMenu extends Menu {
 
 				} else if (line.contains("%description%")) {
 
-					for (String desc_line : cubeletType.getDescription())
+					for (String desc_line : cubeletType.getDescription(getOwner()))
 						lore.add(Utils.translate(desc_line));
 
 				} else {
@@ -125,7 +125,7 @@ public class CraftingMenu extends Menu {
 
 			}
 
-			ItemStack item = new ItemBuilder(cubeletType.getIcon()).setName(Utils.translate(cubeletType.getName()))
+			ItemStack item = new ItemBuilder(cubeletType.getIcon()).setName(Utils.translate(cubeletType.getName(getOwner())))
 					.setLore(lore)
 					.toItemStack();
 			item = NBTEditor.set(item, craft.getCubeletType(), NBTEditor.CUSTOM_DATA, "cubeletType");
@@ -150,7 +150,7 @@ public class CraftingMenu extends Menu {
 		Player player = getOwner();
 
 		int slot = event.getRawSlot();
-		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("crafting");
+		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("crafting",getOwner());
 
 		if (event.getClick() == ClickType.DOUBLE_CLICK) return;
 
@@ -158,9 +158,9 @@ public class CraftingMenu extends Menu {
 
 			String haveIngredients = NBTEditor.getString(event.getCurrentItem(), "haveIngredients");
 
-			if (haveIngredients.equalsIgnoreCase("false")) {
+			if (haveIngredients.equalsIgnoreCase("false") && !getMain().getEconomyHandler().isNativeAsync()) {
 
-				player.sendMessage(getMain().getLayoutHandler().getLayout("crafting").getMessage("NoAfford"));
+				me.davidml16.acubelets.localization.Text.send(player,getMain().getLayoutHandler().getLayout("crafting",getOwner()).getMessage("NoAfford"));
 
 				return;
 

@@ -20,15 +20,15 @@ public class ExecuteGive {
         if(sender instanceof Player) {
             if (!main.playerHasPermission((Player) sender, "acubelets.admin")) {
                 if(!main.getLanguageHandler().isEmptyMessage("Commands.NoPerms"))
-                    sender.sendMessage(main.getLanguageHandler().getMessage("Commands.NoPerms"));
+                    main.getLanguageHandler().send(sender,"Commands.NoPerms");
                 return false;
             }
         }
 
         if (args.length == 1) {
-            sender.sendMessage("");
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " give [player] [amount]"));
-            sender.sendMessage("");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " give [player] [amount]");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
             return false;
         }
 
@@ -40,13 +40,13 @@ public class ExecuteGive {
 
                 if(name == null) {
 
-                    sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis player not exists in the database!"));
+                    main.getLanguageHandler().send(sender,"Admin.PlayerMissing");
 
                 } else {
 
                     if(args.length == 2) {
 
-                        sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " give [player] [amount]"));
+                        main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " give [player] [amount]");
 
                     } else if(args.length == 3) {
 
@@ -56,14 +56,14 @@ public class ExecuteGive {
 
                             PointsAPI.give(player, amount);
 
-                            String msg = main.getLanguageHandler().getMessage("Commands.Points.Give");
+                            String msg = main.getLanguageHandler().getMessage(sender,"Commands.Points.Give");
                             msg = msg.replaceAll("%amount%", Integer.toString(amount));
                             msg = msg.replaceAll("%player%", name);
-                            sender.sendMessage(Utils.translate(msg));
+                            me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                         } else {
 
-                            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cAmount to give need to be more than 0!"));
+                            main.getLanguageHandler().send(sender,"Admin.PositiveAmount");
 
                         }
                     }

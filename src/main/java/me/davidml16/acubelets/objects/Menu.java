@@ -29,13 +29,16 @@ public abstract class Menu {
     }
 
     public final void open() {
+        if(!Bukkit.isOwnedByCurrentRegion(owner)){me.davidml16.acubelets.utils.RegionTasks.entity(main,owner,this::open);return;}
         owner.updateInventory();
         openPage(0);
     }
 
     public final void openPage(int page) {
+        if(main.getPluginHandler().isReloading())return;
+        if(!Bukkit.isOwnedByCurrentRegion(owner)){me.davidml16.acubelets.utils.RegionTasks.entity(main,owner,()->openPage(page));return;}
         this.page = page;
-        OnPageOpened(page);
+        me.davidml16.acubelets.localization.Text.withViewer(owner,()->OnPageOpened(page));
     }
 
     public final void openInventory() {
@@ -46,12 +49,12 @@ public abstract class Menu {
     }
 
     public Inventory createInventory(int size, String title) {
-        this.inventory = Bukkit.createInventory(null, size, title);
+        this.inventory = Bukkit.createInventory(null, size, me.davidml16.acubelets.localization.Text.component(owner,title));
         return inventory;
     }
 
     public Inventory createInventory(InventoryType type, String title) {
-        this.inventory = Bukkit.createInventory(null, type, title);
+        this.inventory = Bukkit.createInventory(null, type, me.davidml16.acubelets.localization.Text.component(owner,title));
         return inventory;
     }
 

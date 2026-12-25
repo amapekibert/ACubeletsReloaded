@@ -5,25 +5,25 @@ import org.jetbrains.annotations.NotNull;
 
 public enum MachineEffectModel {
 
-    HELIX(new MachineHelixEffect()),
-    SPIRAL(new MachineSpiralEffect()),
-    SPHERE(new MachineSphereEffect()),
-    HEART(new MachineHeartEffect()),
-    PULSAR(new MachinePulsarEffect()),
-    BEACON(new MachineBeaconEffect()),
-    VORTEX(new MachineVortexEffect()),
-    RINGS(new MachineRingsEffect()),
-    SIMPLE(new MachineSimpleEffect()),
-    NONE(new MachineSimpleEffect());
+    HELIX(MachineHelixEffect::new),
+    SPIRAL(MachineSpiralEffect::new),
+    SPHERE(MachineSphereEffect::new),
+    HEART(MachineHeartEffect::new),
+    PULSAR(MachinePulsarEffect::new),
+    BEACON(MachineBeaconEffect::new),
+    VORTEX(MachineVortexEffect::new),
+    RINGS(MachineRingsEffect::new),
+    SIMPLE(MachineSimpleEffect::new),
+    NONE(MachineSimpleEffect::new);
 
-    private final MachineEffect effect;
+    private final java.util.function.Supplier<MachineEffect> factory;
 
-    MachineEffectModel(@NotNull MachineEffect effect) {
-        this.effect = effect;
+    MachineEffectModel(@NotNull java.util.function.Supplier<MachineEffect> factory) {
+        this.factory = factory;
     }
 
     @NotNull
-    public MachineEffect getEffect() {
-        return effect;
+    public MachineEffect newEffect() {
+        return factory.get();
     }
 }

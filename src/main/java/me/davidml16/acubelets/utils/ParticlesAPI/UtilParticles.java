@@ -3,7 +3,7 @@ package me.davidml16.acubelets.utils.ParticlesAPI;
 import me.davidml16.acubelets.Main;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 import org.bukkit.util.Vector;
 
 import java.awt.*;
@@ -40,7 +40,7 @@ public class UtilParticles {
     }
 
     public static void playHelix(final Location loc, final float i, final Particles effect) {
-        BukkitRunnable runnable = new BukkitRunnable() {
+        RegionRunnable runnable = new RegionRunnable() {
             double radius = 0;
             double step;
             double y = loc.getY();
@@ -66,7 +66,7 @@ public class UtilParticles {
                 radius += 1 / 50f;
             }
         };
-        runnable.runTaskTimer(Main.get(), 0, 1);
+        runnable.runTaskTimer(Main.get(), loc, 0, 1);
     }
 
     public static void display(Particles effect, Location location, int amount, float speed) {

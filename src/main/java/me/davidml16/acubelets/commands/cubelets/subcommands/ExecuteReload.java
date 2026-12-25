@@ -14,13 +14,12 @@ public class ExecuteReload {
     public boolean executeCommand(CommandSender sender, String label, String[] args) {
         if ((sender instanceof Player)) {
             if (!main.playerHasPermission((Player) sender, "acubelets.admin")) {
-                sender.sendMessage(main.getLanguageHandler().getMessage("Commands.NoPerms"));
+                main.getLanguageHandler().send(sender,"Commands.NoPerms");
                 return false;
             }
         }
 
-        main.getPluginHandler().reloadAll();
-        sender.sendMessage(main.getLanguageHandler().getMessage("Commands.Reload"));
+        main.getPluginHandler().requestReload(sender);
 
         return true;
     }

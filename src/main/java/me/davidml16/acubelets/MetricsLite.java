@@ -1,5 +1,6 @@
 package me.davidml16.acubelets;
 
+import me.davidml16.acubelets.utils.RegionTasks;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -235,7 +236,7 @@ public class MetricsLite {
                 // use the Bukkit scheduler
                 // Don't be afraid! The connection to the bStats server is still async, only the
                 // stats collection is sync ;)
-                Bukkit.getScheduler().runTask(plugin, () -> submitData());
+                RegionTasks.global(plugin, () -> submitData());
             }
         }, 1000 * 60 * 5, 1000 * 60 * 30);
         // Submit the data every 30 minutes, first time after 5 minutes to give other
@@ -253,8 +254,8 @@ public class MetricsLite {
     public JsonObject getPluginData() {
         JsonObject data = new JsonObject();
 
-        String pluginName = plugin.getDescription().getName();
-        String pluginVersion = plugin.getDescription().getVersion();
+        String pluginName = plugin.getPluginMeta().getName();
+        String pluginVersion = plugin.getPluginMeta().getVersion();
 
         data.addProperty("pluginName", pluginName); // Append the name of the plugin
         data.addProperty("id", pluginId); // Append the id of the plugin

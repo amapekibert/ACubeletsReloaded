@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation25;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
 import me.davidml16.acubelets.animations.Animation;
@@ -11,7 +13,6 @@ import me.davidml16.acubelets.utils.Sounds;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.util.EulerAngle;
 
@@ -21,9 +22,9 @@ import java.util.Set;
 
 public class Animation25_Task extends Animation {
 
-    private final Set<ArmorStand> souls = new HashSet<>();
-    private final Set<ArmorStand> witches = new HashSet<>();
-    private ArmorStand rewardStand;
+    private final Set<VisualActor> souls = new HashSet<>();
+    private final Set<VisualActor> witches = new HashSet<>();
+    private VisualActor rewardStand;
     private Location rewardLocation;
     private double spiralAngle = 0;
     private double witchAngle = 0;
@@ -61,24 +62,22 @@ public class Animation25_Task extends Animation {
         }
 
         if (time >= 40 && time <= 150 && time % 8 == 0) {
-            for (ArmorStand witch : witches) {
+            for (VisualActor witch : witches) {
                 if (witch != null && witch.isValid()) {
-                    UtilParticles.display(Particles.SPELL_WITCH, 0.2f, 0.4f, 0.2f, witch.getLocation(), 5);
-                    UtilParticles.display(Particles.SMOKE_NORMAL, 0.1f, 0.2f, 0.1f, witch.getLocation(), 2);
+                    UtilParticles.display(Particles.SPELL_WITCH, 0.2f, 0.4f, 0.2f, AnimationMotion.location(witch), 5);
+                    UtilParticles.display(Particles.SMOKE_NORMAL, 0.1f, 0.2f, 0.1f, AnimationMotion.location(witch), 2);
                 }
             }
         }
 
         if (time == 95) {
             rewardStand = ASSpawner.spawn(getMain(), getCubeletBox(), getCubeletType(), false);
-            rewardLocation = rewardStand.getLocation();
+            rewardLocation = AnimationMotion.location(rewardStand);
             getMain().getAnimationHandler()
                 .getEntities()
                 .add(rewardStand);
 
-            getCubeletBox().getLocation()
-                .getWorld()
-                .strikeLightningEffect(getCubeletBox().getLocation()
+            me.davidml16.acubelets.utils.RegionEffects.lightning(getCubeletBox().getLocation()
                     .clone()
                     .add(0.5, 1, 0.5));
 
@@ -99,7 +98,7 @@ public class Animation25_Task extends Animation {
                 if (time <= 135) {
                     rewardLocation.add(0, 0.022, 0);
                 }
-                rewardStand.teleport(rewardLocation);
+                AnimationMotion.move(rewardStand, rewardLocation);
                 rewardStand.setHeadPose(rewardStand.getHeadPose()
                     .add(0, 0.18, 0));
 
@@ -167,8 +166,8 @@ public class Animation25_Task extends Animation {
         cancelRunnables();
 
         try {
-            for (ArmorStand soul : souls) {
-                if (soul != null) soul.remove();
+            for (VisualActor soul : souls) {
+                if (soul != null) AnimationMotion.remove(soul);
                 getMain().getAnimationHandler()
                     .getEntities()
                     .remove(soul);
@@ -178,8 +177,8 @@ public class Animation25_Task extends Animation {
                  NullPointerException ignored) {}
 
         try {
-            for (ArmorStand witch : witches) {
-                if (witch != null) witch.remove();
+            for (VisualActor witch : witches) {
+                if (witch != null) AnimationMotion.remove(witch);
                 getMain().getAnimationHandler()
                     .getEntities()
                     .remove(witch);
@@ -194,7 +193,7 @@ public class Animation25_Task extends Animation {
             .getEntities()
             .contains(rewardStand)) {
             if (rewardStand != null)
-                rewardStand.remove();
+                AnimationMotion.remove(rewardStand);
             getMain().getAnimationHandler()
                 .getEntities()
                 .remove(rewardStand);
@@ -211,10 +210,10 @@ public class Animation25_Task extends Animation {
                 getColors().get(0),
                 getColors().get(1));
 
-        for (ArmorStand witch : witches) {
+        for (VisualActor witch : witches) {
             if (witch != null) {
-                UtilParticles.display(Particles.SPELL_WITCH, 0.3f, 0.5f, 0.3f, witch.getLocation(), 20);
-                witch.remove();
+                UtilParticles.display(Particles.SPELL_WITCH, 0.3f, 0.5f, 0.3f, AnimationMotion.location(witch), 20);
+                AnimationMotion.remove(witch);
             }
             getMain().getAnimationHandler()
                 .getEntities()
@@ -228,7 +227,7 @@ public class Animation25_Task extends Animation {
     @Override
     public void onRewardReveal() {
         if (rewardStand != null) {
-            rewardStand.remove();
+            AnimationMotion.remove(rewardStand);
             rewardStand = null;
         }
     }
@@ -245,14 +244,13 @@ public class Animation25_Task extends Animation {
                 (Math.random() - 0.5) * 3
             );
 
-        ArmorStand soul = soulLoc.getWorld()
-            .spawn(soulLoc, ArmorStand.class);
+        VisualActor soul = VisualActor.spawn(soulLoc, org.bukkit.entity.EntityType.ARMOR_STAND);
         soul.setSmall(true);
         soul.setGravity(false);
         soul.setVisible(false);
         soul.setMarker(false);
         soul.setHelmet(SkullUtils.itemFromBase64("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNjhkMjE4MzY0MDIxOGFiMzMwYWM1NmQyYWFiN2UyOWE5NzkwYTU0NWY2OTE2MTllMzg1NzhlYTRhNjlhZTBiNiJ9fX0="));
-        soul.setMetadata("ACUBELETS", new FixedMetadataValue(getMain(), Boolean.TRUE));
+
         soul.setMetadata("HALLOWEEN_SOUL", new FixedMetadataValue(getMain(), System.currentTimeMillis()));
 
         souls.add(soul);
@@ -267,18 +265,18 @@ public class Animation25_Task extends Animation {
     private void animateSouls() {
         spiralAngle += 0.15;
 
-        for (ArmorStand soul : souls) {
+        for (VisualActor soul : souls) {
             if (soul != null && soul.isValid()) {
-                Location soulLoc = soul.getLocation();
+                Location soulLoc = AnimationMotion.location(soul);
 
                 double radius = 0.5;
-                double x = Math.cos(spiralAngle + soul.getLocation()
+                double x = Math.cos(spiralAngle + AnimationMotion.location(soul)
                     .getX()) * radius * 0.1;
-                double z = Math.sin(spiralAngle + soul.getLocation()
+                double z = Math.sin(spiralAngle + AnimationMotion.location(soul)
                     .getZ()) * radius * 0.1;
                 soulLoc.add(x, 0.02, z);
 
-                soul.teleport(soulLoc);
+                AnimationMotion.move(soul, soulLoc);
                 soul.setHeadPose(new EulerAngle(0, spiralAngle * 0.5, 0));
 
                 UtilParticles.display(Particles.SPELL_WITCH, 0.1f, 0.1f, 0.1f, soulLoc, 1);
@@ -291,14 +289,13 @@ public class Animation25_Task extends Animation {
             .clone()
             .add(offsetX, 1 + offsetY, offsetZ);
 
-        ArmorStand witch = witchLoc.getWorld()
-            .spawn(witchLoc, ArmorStand.class);
+        VisualActor witch = VisualActor.spawn(witchLoc, org.bukkit.entity.EntityType.ARMOR_STAND);
         witch.setSmall(true);
         witch.setGravity(false);
         witch.setVisible(false);
         witch.setMarker(false);
         witch.setHelmet(SkullUtils.itemFromBase64("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvN2U3MWE2ZWIzMDNhYjdlNmY3MGVkNTRkZjkxNDZhODBlYWRmMzk2NDE3Y2VlOTQ5NTc3M2ZmYmViZmFkODg3YyJ9fX0="));
-        witch.setMetadata("ACUBELETS", new FixedMetadataValue(getMain(), Boolean.TRUE));
+
         witch.setMetadata("HALLOWEEN_WITCH", new FixedMetadataValue(getMain(), offsetX + "," + offsetZ));
 
         witches.add(witch);
@@ -319,7 +316,7 @@ public class Animation25_Task extends Animation {
             .clone()
             .add(0.5, 1, 0.5);
 
-        for (ArmorStand witch : witches) {
+        for (VisualActor witch : witches) {
             if (witch != null && witch.isValid()) {
                 String offsetData = witch.getMetadata("HALLOWEEN_WITCH")
                     .get(0)
@@ -339,7 +336,7 @@ public class Animation25_Task extends Animation {
                 Location newLoc = new Location(center.getWorld(), x, center.getY() + bobHeight, z);
                 newLoc.setYaw((float) Math.toDegrees(-angle + Math.PI / 2));
 
-                witch.teleport(newLoc);
+                AnimationMotion.move(witch, newLoc);
 
                 UtilParticles.display(Particles.SPELL_WITCH, 0.15f, 0.15f, 0.15f, newLoc, 3);
                 if (witchAngle % 1.0 < 0.1) {
@@ -352,13 +349,13 @@ public class Animation25_Task extends Animation {
     private void removeSoul() {
         if (souls.isEmpty()) return;
 
-        ArmorStand soul = souls.iterator().next();
+        VisualActor soul = souls.iterator().next();
         if (soul != null) {
-            UtilParticles.display(Particles.SMOKE_LARGE, 0.3f, 0.3f, 0.3f, soul.getLocation(), 15);
-            UtilParticles.display(Particles.SPELL_WITCH, 0.2f, 0.2f, 0.2f, soul.getLocation(), 10);
-            UtilParticles.display(Particles.PORTAL, 0.2f, 0.2f, 0.2f, soul.getLocation(), 5);
-            Sounds.playSound(soul.getLocation(), Sounds.MySound.GHAST_MOAN, 0.3F, 2F);
-            soul.remove();
+            UtilParticles.display(Particles.SMOKE_LARGE, 0.3f, 0.3f, 0.3f, AnimationMotion.location(soul), 15);
+            UtilParticles.display(Particles.SPELL_WITCH, 0.2f, 0.2f, 0.2f, AnimationMotion.location(soul), 10);
+            UtilParticles.display(Particles.PORTAL, 0.2f, 0.2f, 0.2f, AnimationMotion.location(soul), 5);
+            Sounds.playSound(AnimationMotion.location(soul), Sounds.MySound.GHAST_MOAN, 0.3F, 2F);
+            AnimationMotion.remove(soul);
             getMain().getAnimationHandler()
                 .getEntities()
                 .remove(soul);

@@ -1,5 +1,6 @@
 package me.davidml16.acubelets.handlers;
 
+import me.davidml16.acubelets.utils.RegionTasks;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.api.CubeletReceivedEvent;
 import me.davidml16.acubelets.database.DatabaseHandler;
@@ -24,95 +25,49 @@ public class TransactionHandler {
         this.main = main;
     }
 
-    public void giveCubelet(String player, String type, int amount, DatabaseHandler.Callback<CubeletType> callback) throws SQLException {
-
-        if(Bukkit.getPlayer(player) != null) {
-
-            UUID uuid = Bukkit.getPlayer(player).getUniqueId();
-
-            callback.done(giveCubelet(uuid, type, amount));
-
-        } else {
-
-            try {
-
-                main.getDatabaseHandler().getPlayerUUID(player, result -> {
-
-                    UUID uuid = UUID.fromString(result);
-
-                    try {
-
-                        callback.done(giveCubelet(uuid, type, amount));
-
-                    } catch (SQLException e) {
-                        e.printStackTrace();
-                    }
-
-                });
-
-            } catch (SQLException throwables) {
-                throwables.printStackTrace();
-            }
-
-        }
-
+    public void giveCubelet(String player,String type,int amount,DatabaseHandler.Callback<CubeletType> callback) throws SQLException {
+        var sender=me.davidml16.acubelets.localization.Text.viewer();
+        java.util.function.Consumer<UUID> action=id->{var selected=selectType(type);giveCommitted(id,selected,amount).whenComplete((given,error)->{
+            if(error!=null){main.getLogger().severe("Case grant failed: "+error);if(sender!=null)main.getLanguageHandler().send(sender,"Admin.TransactionFailed");return;}
+            if(given==null){if(sender!=null)main.getLanguageHandler().send(sender,"Admin.TransactionFailed");return;}
+            Runnable notify=()->me.davidml16.acubelets.localization.Text.withViewer(sender,()->callback.done(given));
+            if(sender instanceof Player p)RegionTasks.entity(main,p,notify);else if(sender!=null)RegionTasks.global(main,notify);else notify.run();
+        });};
+        Player online=Bukkit.getPlayer(player);if(online!=null)action.accept(online.getUniqueId());
+        else main.getDatabaseHandler().getPlayerUUID(player,value->action.accept(UUID.fromString(value)));
     }
-
-    public CubeletType giveCubelet(UUID uuid, String type, int amount) throws SQLException {
-        if (main.getCubeletTypesHandler().getTypes().containsKey(type) || type.equalsIgnoreCase("random")) {
-
-            CubeletType cubeletType = null;
-
-            if(!type.equalsIgnoreCase("random")) {
-                cubeletType =  main.getCubeletTypesHandler().getTypeBydId(type);
-            } else {
-                List<CubeletType> available = new ArrayList<>(main.getCubeletTypesHandler().getTypes().values());
-                cubeletType = available.get((int) (Math.random() * available.size()));
-            }
-
-            Collection<Cubelet> cubelets = new ArrayList<>();
-
-            if (amount > 0) {
-
-                for (int i = 1; i <= amount; i++)
-                    cubelets.add(new Cubelet(cubeletType));
-
-                main.getDatabaseHandler().addCubelets(uuid, cubelets);
-
-                if(Bukkit.getPlayer(uuid) != null) {
-
-                    Player target = Bukkit.getPlayer(uuid);
-
-                    main.getPlayerDataHandler().getData(Objects.requireNonNull(target)).getCubelets().addAll(cubelets);
-
-                    Bukkit.getScheduler().runTask(main, () -> {
-
-                        main.getMenuHandler().reloadAllMenus(target, CubeletsMenu.class);
-                        main.getMenuHandler().reloadAllMenus(target, CraftingMenu.class);
-                        main.getMenuHandler().reloadAllMenus(target, GiftMenu.class);
-                        main.getMenuHandler().reloadAllMenus(target, GiftCubeletMenu.class);
-
-                        main.getHologramImplementation().reloadHolograms(target);
-
-                        Bukkit.getPluginManager().callEvent(new CubeletReceivedEvent(target, main.getCubeletTypesHandler().getTypeBydId(type), amount));
-
-                    });
-
-                }
-
-            }
-
-            return cubeletType;
-        }
-
-        return null;
+    public CubeletType giveCubelet(UUID uuid,String type,int amount) throws SQLException {
+        CubeletType chosen=selectType(type);
+        if(chosen==null||amount<=0)return null;
+        giveCommitted(uuid,chosen,amount).exceptionally(error->{main.getLogger().severe("Case grant failed for "+uuid+": "+error);return null;});
+        return chosen;
     }
+    private CubeletType selectType(String id){
+        if(!"random".equalsIgnoreCase(id))return main.getCubeletTypesHandler().getTypeBydId(id);
+        var choices=new ArrayList<>(main.getCubeletTypesHandler().getTypes().values());
+        return choices.isEmpty()?null:choices.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(choices.size()));
+    }
+    private java.util.concurrent.CompletableFuture<CubeletType> giveCommitted(UUID uuid,CubeletType type,int amount){
+        if(type==null||amount<=0)return java.util.concurrent.CompletableFuture.completedFuture(null);
+        List<Cubelet> cases=new ArrayList<>();for(int i=0;i<amount;i++)cases.add(new Cubelet(type));
+        return main.getDatabaseHandler().insertCases(uuid,cases).thenApply(v->{
 
+            Player p=Bukkit.getPlayer(uuid);if(p!=null)RegionTasks.entity(main,p,()->{
+                refresh(uuid);Bukkit.getPluginManager().callEvent(new CubeletReceivedEvent(p,type,amount));
+            });return type;
+        });
+    }
+    private void refresh(UUID uuid){Player p=Bukkit.getPlayer(uuid);if(p!=null)RegionTasks.entity(main,p,()->{
+        main.getMenuHandler().reloadAllMenus(p,CubeletsMenu.class);main.getMenuHandler().reloadAllMenus(p,CraftingMenu.class);
+        main.getMenuHandler().reloadAllMenus(p,GiftMenu.class);main.getMenuHandler().reloadAllMenus(p,GiftCubeletMenu.class);
+        main.getHologramImplementation().reloadHolograms(p);
+    });}
     public void removeCubelet(String player, String type, int amount) throws SQLException {
 
-        if(Bukkit.getPlayer(player) != null) {
+        Player online=Bukkit.getPlayer(player);
+        if(online != null) {
 
-            UUID uuid = Bukkit.getPlayer(player).getUniqueId();
+            UUID uuid = online.getUniqueId();
 
             removeCubelet(uuid, type, amount);
 
@@ -142,64 +97,36 @@ public class TransactionHandler {
 
     }
 
-    public void removeCubelet(UUID uuid, String type, int amount) throws SQLException {
-        if (main.getCubeletTypesHandler().getTypes().containsKey(type)) {
-            if (amount > 0) {
-                if(Bukkit.getPlayer(uuid) != null) {
+    public void removeCubelet(UUID uuid,String type,int amount)throws SQLException{
+        if(amount<=0||!main.getCubeletTypesHandler().getTypes().containsKey(type))return;
+        main.getDatabaseHandler().deleteCases(uuid,type,amount).thenAccept(ids->{
 
-                    Player target = Bukkit.getPlayer(uuid);
-                    Profile profile = main.getPlayerDataHandler().getData(target);
-
-                    Collection<Cubelet> cubelets = new ArrayList<>();
-
-                    for (int i = 1; i <= amount; i++) {
-                        Optional<Cubelet> cb = profile.getCubelets().stream().filter(cubelet -> cubelet.getType().equalsIgnoreCase(type)).findFirst();
-                        if(cb.isPresent()) {
-                            Cubelet cubelet = cb.get();
-                            cubelets.add(cubelet);
-                            profile.getCubelets().remove(cubelet);
-                        }
-                    }
-
-                    Bukkit.getScheduler().runTask(main, () -> {
-
-                        main.getMenuHandler().reloadAllMenus(target, CubeletsMenu.class);
-                        main.getMenuHandler().reloadAllMenus(target, CraftingMenu.class);
-                        main.getMenuHandler().reloadAllMenus(target, GiftMenu.class);
-
-                        main.getHologramImplementation().reloadHolograms(target);
-
-                    });
-
-                    main.getDatabaseHandler().removeCubelets(uuid, cubelets);
-
-                } else {
-
-                    main.getDatabaseHandler().removeCubelet(uuid, type, amount);
-
-                }
-            }
-        }
+            refresh(uuid);
+        }).exceptionally(e->{main.getLogger().severe("Case removal failed: "+e);return null;});
     }
-
-    public void transferCubelets(UUID player, UUID target, CubeletType type, int amount) {
-        if (main.getCubeletTypesHandler().getTypes().containsKey(type.getId())) {
-
-            try {
-                removeCubelet(player, type.getId(), amount);
-                giveCubelet(target, type.getId(), amount);
-            } catch (SQLException e) {
-                e.printStackTrace();
-            }
-
+    public java.util.concurrent.CompletableFuture<Boolean> transferCubelets(UUID player,UUID target,CubeletType type,int amount){
+        if(player.equals(target)||amount<=0||type==null||main.getCubeletCraftingHandler().isPending(player)||main.getCubeletCraftingHandler().isPending(target))return java.util.concurrent.CompletableFuture.completedFuture(false);
+        Profile source=main.getPlayerDataHandler().getData(player);if(source==null)return java.util.concurrent.CompletableFuture.completedFuture(false);
+        List<Cubelet> selected;
+        synchronized(source){
+            selected=source.getCubelets().stream().filter(c->c.getType().equalsIgnoreCase(type.getId())&&(c.getExpire()==-1||c.getExpire()>System.currentTimeMillis())).limit(amount).toList();
+            if(selected.size()!=amount)return java.util.concurrent.CompletableFuture.completedFuture(false);
         }
+        return main.getDatabaseHandler().transferCases(player,target,selected).thenApply(ok->{
+            if(!ok)return false;
+            for(UUID id:List.of(player,target)){
+                Player online=Bukkit.getPlayer(id);if(online!=null)RegionTasks.entity(main,online,()->{main.getHologramImplementation().reloadHolograms(online);main.getMenuHandler().reloadAllMenus(online,CubeletsMenu.class);});
+            }
+            return true;
+        }).exceptionally(error->{main.getLogger().severe("Gift outcome uncertain, verify source="+player+" target="+target+" items="+selected+": "+error);return false;});
     }
 
     public void givePoints(String player, int amount) throws SQLException {
 
-        if(Bukkit.getPlayer(player) != null) {
+        Player online=Bukkit.getPlayer(player);
+        if(online != null) {
 
-            UUID uuid = Bukkit.getPlayer(player).getUniqueId();
+            UUID uuid = online.getUniqueId();
 
             givePoints(uuid, amount);
 
@@ -229,35 +156,20 @@ public class TransactionHandler {
 
     }
 
-    public void givePoints(UUID uuid, int amount) throws SQLException {
+    public void givePoints(UUID uuid,int amount)throws SQLException{
+        if(amount<0)return;
+        main.getDatabaseHandler().changePoints(uuid,amount,false).thenAccept(balance->{
 
-        if(Bukkit.getPlayer(uuid) != null) {
-
-            main.getPlayerDataHandler().getData(uuid).setLootPoints(main.getPlayerDataHandler().getData(uuid).getLootPoints() + amount);
-
-            Bukkit.getScheduler().runTask(main, () -> {
-
-                Player target = Bukkit.getPlayer(uuid);
-                main.getMenuHandler().reloadAllMenus(target, CubeletsMenu.class);
-                main.getMenuHandler().reloadAllMenus(target, CraftingMenu.class);
-                main.getMenuHandler().reloadAllMenus(target, GiftMenu.class);
-                main.getMenuHandler().reloadAllMenus(target, GiftCubeletMenu.class);
-
-            });
-
-        }
-
-        main.getDatabaseHandler().getPlayerLootPoints(uuid, done -> {
-            main.getDatabaseHandler().setPlayerLootPoints(uuid, done + amount);
-        });
-
+            refresh(uuid);
+        }).exceptionally(e->{main.getLogger().severe("Points update failed: "+e);return null;});
     }
 
     public void removePoints(String player, int amount) throws SQLException {
 
-        if(Bukkit.getPlayer(player) != null) {
+        Player online=Bukkit.getPlayer(player);
+        if(online != null) {
 
-            UUID uuid = Bukkit.getPlayer(player).getUniqueId();
+            UUID uuid = online.getUniqueId();
 
             removePoints(uuid, amount);
 
@@ -287,42 +199,20 @@ public class TransactionHandler {
 
     }
 
-    public void removePoints(UUID uuid, int amount) throws SQLException {
+    public void removePoints(UUID uuid,int amount)throws SQLException{
+        if(amount<0)return;
+        main.getDatabaseHandler().changePoints(uuid,-((long)amount),false).thenAccept(balance->{
 
-        if(Bukkit.getPlayer(uuid) != null) {
-            if ((main.getPlayerDataHandler().getData(uuid).getLootPoints() - amount) < 0)
-                main.getPlayerDataHandler().getData(uuid).setLootPoints(0);
-            else
-                main.getPlayerDataHandler().getData(uuid).setLootPoints(main.getPlayerDataHandler().getData(uuid).getLootPoints() - amount);
-
-            Bukkit.getScheduler().runTask(main, () -> {
-
-                Player target = Bukkit.getPlayer(uuid);
-                main.getMenuHandler().reloadAllMenus(target, CubeletsMenu.class);
-                main.getMenuHandler().reloadAllMenus(target, CraftingMenu.class);
-                main.getMenuHandler().reloadAllMenus(target, GiftMenu.class);
-                main.getMenuHandler().reloadAllMenus(target, GiftCubeletMenu.class);
-
-            });
-
-        }
-
-        main.getDatabaseHandler().getPlayerLootPoints(uuid, done -> {
-            if((done - amount) < 0) {
-                main.getDatabaseHandler().setPlayerLootPoints(uuid, 0);
-            }
-            else {
-                main.getDatabaseHandler().setPlayerLootPoints(uuid, done - amount);
-            }
-        });
-
+            refresh(uuid);
+        }).exceptionally(e->{main.getLogger().severe("Points update failed: "+e);return null;});
     }
 
     public void setPoints(String player, int amount) throws SQLException {
 
-        if(Bukkit.getPlayer(player) != null) {
+        Player online=Bukkit.getPlayer(player);
+        if(online != null) {
 
-            UUID uuid = Bukkit.getPlayer(player).getUniqueId();
+            UUID uuid = online.getUniqueId();
 
             setPoints(uuid, amount);
 
@@ -352,26 +242,12 @@ public class TransactionHandler {
 
     }
 
-    public void setPoints(UUID uuid, int amount) throws SQLException {
+    public void setPoints(UUID uuid,int amount)throws SQLException{
+        if(amount<0)return;
+        main.getDatabaseHandler().changePoints(uuid,amount,true).thenAccept(balance->{
 
-        if(Bukkit.getPlayer(uuid) != null) {
-
-            main.getPlayerDataHandler().getData(uuid).setLootPoints(amount);
-
-            Bukkit.getScheduler().runTask(main, () -> {
-
-                Player target = Bukkit.getPlayer(uuid);
-                main.getMenuHandler().reloadAllMenus(target, CubeletsMenu.class);
-                main.getMenuHandler().reloadAllMenus(target, CraftingMenu.class);
-                main.getMenuHandler().reloadAllMenus(target, GiftMenu.class);
-                main.getMenuHandler().reloadAllMenus(target, GiftCubeletMenu.class);
-
-            });
-
-        }
-
-        main.getDatabaseHandler().setPlayerLootPoints(uuid, amount);
-
+            refresh(uuid);
+        }).exceptionally(e->{main.getLogger().severe("Points update failed: "+e);return null;});
     }
 
 }

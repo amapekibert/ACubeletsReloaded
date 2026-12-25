@@ -28,13 +28,13 @@ public class HolographicDisplaysImpl implements HologramImplementation, Listener
     private static final double LINE_HEIGHT_REWARD = 0.32;
     private final Main main;
     private final HologramHandler hologramHandler;
-    private final HashMap<CubeletMachine, HashMap<UUID, Hologram>> holograms;
+    private final java.util.concurrent.ConcurrentMap<CubeletMachine, java.util.concurrent.ConcurrentMap<UUID, Hologram>> holograms;
     String debug = "%%__USER__%%";
 
     public HolographicDisplaysImpl(Main main, HologramHandler hologramHandler) {
         this.main = main;
         this.hologramHandler = hologramHandler;
-        this.holograms = new HashMap<>();
+        this.holograms = new java.util.concurrent.ConcurrentHashMap<>();
     }
 
     @Override
@@ -88,7 +88,7 @@ public class HolographicDisplaysImpl implements HologramImplementation, Listener
         visibilitySettings.setIndividualVisibility(p, VisibilitySettings.Visibility.VISIBLE);
 
         if (box.getState() == CubeletBoxState.EMPTY) {
-            List<String> lines = hologramHandler.getLines(p);
+            List<String> lines = hologramHandler.getLines(p).stream().map(l->me.davidml16.acubelets.localization.Text.legacy(p,l)).toList();
             int max = Math.max(main.getLanguageHandler()
                 .getMessageList("Holograms.CubeletAvailable")
                 .size(), main.getLanguageHandler().getMessageList("Holograms.NoCubeletAvailable").size());
@@ -101,7 +101,7 @@ public class HolographicDisplaysImpl implements HologramImplementation, Listener
                 .clone()
                 .add(0.5, (max * LINE_HEIGHT) + (box.getBlockHeight() + 0.1875), 0.5));
         } else if (box.getState() == CubeletBoxState.REWARD) {
-            List<String> lines = hologramHandler.getLinesReward(p, box.getPlayerOpening(), box.getLastReward());
+            List<String> lines = hologramHandler.getLinesReward(p, box.getPlayerOpening(), box.getLastReward()).stream().map(l->me.davidml16.acubelets.localization.Text.legacy(p,l)).toList();
 
             hologram.setPosition(box.getLocation()
                 .clone()
@@ -113,9 +113,7 @@ public class HolographicDisplaysImpl implements HologramImplementation, Listener
             }
         }
 
-        if (holograms.get(box) == null) holograms.put(box, new HashMap<>());
-
-        holograms.get(box).put(p.getUniqueId(), hologram);
+        holograms.computeIfAbsent(box, ignored -> new java.util.concurrent.ConcurrentHashMap<>()).put(p.getUniqueId(), hologram);
     }
 
     @Override
@@ -151,7 +149,7 @@ public class HolographicDisplaysImpl implements HologramImplementation, Listener
         }
 
         if (box.getState() == CubeletBoxState.EMPTY) {
-            List<String> lines = hologramHandler.getLines(p);
+            List<String> lines = hologramHandler.getLines(p).stream().map(l->me.davidml16.acubelets.localization.Text.legacy(p,l)).toList();
 
             VisibilitySettings visibilitySettings = hologram.getVisibilitySettings();
             if (!visibilitySettings.isVisibleTo(p))
@@ -214,7 +212,7 @@ public class HolographicDisplaysImpl implements HologramImplementation, Listener
                 Hologram hologram = holograms.get(box).get(p.getUniqueId());
                 hologram.getLines().clear();
 
-                List<String> lines = hologramHandler.getLinesReward(p, box.getPlayerOpening(), reward);
+                List<String> lines = hologramHandler.getLinesReward(p, box.getPlayerOpening(), reward).stream().map(l->me.davidml16.acubelets.localization.Text.legacy(p,l)).toList();
 
                 hologram.setPosition(box.getLocation()
                     .clone()
@@ -229,8 +227,9 @@ public class HolographicDisplaysImpl implements HologramImplementation, Listener
     }
 
     @Override
-    public void showTextAndIcon(CubeletMachine box, List<String> lines, ItemStack item) {
+    public void showTextAndIcon(CubeletMachine box, java.util.function.Function<Player,List<String>> source, ItemStack item) {
         for (Player p : Bukkit.getOnlinePlayers()) {
+            List<String> lines=source.apply(p);
             if (holograms.get(box) == null) continue;
 
             if (holograms.get(box).containsKey(p.getUniqueId())) {
@@ -242,7 +241,7 @@ public class HolographicDisplaysImpl implements HologramImplementation, Listener
                     .add(0.5, (lines.size() * LINE_HEIGHT_REWARD) + (box.getBlockHeight() + 0.1875), 0.5));
 
                 for (String line : lines) {
-                    if (!line.contains("%reward_icon%")) hologram.getLines().appendText(Utils.translate(line));
+                    if (!line.contains("%reward_icon%")) hologram.getLines().appendText(me.davidml16.acubelets.localization.Text.legacy(p,line));
                     else hologram.getLines().appendItem(item);
                 }
             }
@@ -269,7 +268,7 @@ public class HolographicDisplaysImpl implements HologramImplementation, Listener
     public RepeatingTask duplicationRewardHologram(CubeletMachine box, Reward reward) {
         int duplicationPoints = box.getLastDuplicationPoints();
 
-        return new RepeatingTask(main, 0, 1) {
+        return new RepeatingTask(main, box.getOriginalLocation(), 0, 1) {
             int pointsPerTick = duplicationPoints > 40 ? duplicationPoints / 40 : duplicationPoints > 20 ? duplicationPoints / 20 : 1;
             int pointsToShow = 0;
 
@@ -279,15 +278,14 @@ public class HolographicDisplaysImpl implements HologramImplementation, Listener
                     pointsPerTick = box.getLastDuplicationPoints() / 40;
                 }
 
-                List<String> lines = hologramHandler.getLinesRewardDuplicated(reward, pointsToShow);
-
                 for (Player p : Bukkit.getOnlinePlayers()) {
                     if (!main.isSetting("HDVisibleToAllPlayers"))
-                        if (!box.getPlayerOpening().getUuid().equals(p.getUniqueId())) continue;
+                        if (box.getPlayerOpening() == null || !box.getPlayerOpening().getUuid().equals(p.getUniqueId())) continue;
 
                     if (holograms.get(box) == null) continue;
 
                     if (holograms.get(box).containsKey(p.getUniqueId())) {
+                        List<String> lines = hologramHandler.getLinesRewardDuplicated(p, reward, pointsToShow).stream().map(l -> me.davidml16.acubelets.localization.Text.legacy(p, l)).toList();
                         Hologram hologram = holograms.get(box).get(p.getUniqueId());
                         hologram.setPosition(box.getLocation()
                             .clone()

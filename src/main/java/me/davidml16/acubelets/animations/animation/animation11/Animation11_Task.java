@@ -1,5 +1,8 @@
 package me.davidml16.acubelets.animations.animation.animation11;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
+import me.davidml16.acubelets.utils.RegionTasks;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
 import me.davidml16.acubelets.animations.Animation;
@@ -12,7 +15,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
@@ -32,7 +34,7 @@ public class Animation11_Task extends Animation {
 	private static final ItemStack PLANET_NEPTUNE = SkullUtils.itemFromBase64("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvODdkNjZmOTM5MDlhNmQ0NjQxYzY1MzA4MmUwNDc0OTY5MWRlODJjZjc3MjMyYmQyMGFiMzJhZGY0ZiJ9fX0=");
 
 	private final Set<Animation11_Planet> planets = new HashSet<>();
-	private ArmorStand armorStand;
+	private VisualActor armorStand;
 	private Location armorStandLocation;
 
 
@@ -69,7 +71,7 @@ public class Animation11_Task extends Animation {
 
 
 				Objects.requireNonNull(armorStand).setHeadPose(armorStand.getHeadPose().add(0, 0.05, 0));
-				if (time > 40) UtilParticles.display(Particles.FLAME, 0.25F, 0.25F, 0.25F, armorStand.getLocation()
+				if (time > 40) UtilParticles.display(Particles.FLAME, 0.25F, 0.25F, 0.25F, AnimationMotion.location(armorStand)
 						.clone()
 						.add(0, 1.75, 0), 1);
 
@@ -77,7 +79,7 @@ public class Animation11_Task extends Animation {
 
 		}
 
-		if (time < 160) armorStand.teleport(armorStandLocation);
+		if (time < 160) AnimationMotion.move(armorStand, armorStandLocation);
 
 		if (time == 40) {
 
@@ -88,7 +90,7 @@ public class Animation11_Task extends Animation {
 			Animation11_Planet mercury = new Animation11_Planet(getMain(), PLANET_MERCURY, armorStandLocation.clone()
 					.add(0, r_d(-1, 2), 0), 1.0f, randomPoints, true, r_d(0.05, 0.2), r_i(0, randomPoints));
 
-			mercury.runTaskTimer(getMain(), 0L, 1L);
+			mercury.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			planets.add(mercury);
 			removeLater(mercury, 115);
 
@@ -99,7 +101,7 @@ public class Animation11_Task extends Animation {
 			Animation11_Planet venus = new Animation11_Planet(getMain(), PLANET_VENUS, armorStandLocation.clone()
 					.add(0, r_d(-1, 2), 0), 1.5f, randomPoints, true, r_d(0.05, 0.2), r_i(0, randomPoints));
 
-			venus.runTaskTimer(getMain(), 0L, 1L);
+			venus.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			planets.add(venus);
 			removeLater(venus, 110);
 
@@ -110,7 +112,7 @@ public class Animation11_Task extends Animation {
 			Animation11_Planet earth = new Animation11_Planet(getMain(), PLANET_EARTH, armorStandLocation.clone()
 					.add(0, r_d(-1, 2), 0), 2.0f, randomPoints, true, r_d(0.05, 0.2), r_i(0, randomPoints));
 
-			earth.runTaskTimer(getMain(), 0L, 1L);
+			earth.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			planets.add(earth);
 			removeLater(earth, 105);
 
@@ -121,7 +123,7 @@ public class Animation11_Task extends Animation {
 			Animation11_Planet mars = new Animation11_Planet(getMain(), PLANET_MARS, armorStandLocation.clone()
 					.add(0, r_d(-1, 2), 0), 2.5f, randomPoints, true, r_d(0.05, 0.2), r_i(0, randomPoints));
 
-			mars.runTaskTimer(getMain(), 0L, 1L);
+			mars.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			planets.add(mars);
 			removeLater(mars, 100);
 
@@ -132,7 +134,7 @@ public class Animation11_Task extends Animation {
 			Animation11_Planet jupiter = new Animation11_Planet(getMain(), PLANET_JUPITER, armorStandLocation.clone()
 					.add(0, r_d(-1, 2), 0), 3.0f, randomPoints, true, r_d(0.05, 0.2), r_i(0, randomPoints));
 
-			jupiter.runTaskTimer(getMain(), 0L, 1L);
+			jupiter.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			planets.add(jupiter);
 			removeLater(jupiter, 95);
 
@@ -143,7 +145,7 @@ public class Animation11_Task extends Animation {
 			Animation11_Planet saturn = new Animation11_Planet(getMain(), PLANET_SATURN, armorStandLocation.clone()
 					.add(0, r_d(-1, 2), 0), 3.5f, randomPoints, true, r_d(0.05, 0.2), r_i(0, randomPoints));
 
-			saturn.runTaskTimer(getMain(), 0L, 1L);
+			saturn.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			planets.add(saturn);
 			removeLater(saturn, 90);
 
@@ -154,7 +156,7 @@ public class Animation11_Task extends Animation {
 			Animation11_Planet uranus = new Animation11_Planet(getMain(), PLANET_URANUS, armorStandLocation.clone()
 					.add(0, r_d(-1, 2), 0), 4.0f, randomPoints, true, r_d(0.05, 0.2), r_i(0, randomPoints));
 
-			uranus.runTaskTimer(getMain(), 0L, 1L);
+			uranus.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			planets.add(uranus);
 			removeLater(uranus, 85);
 
@@ -165,7 +167,7 @@ public class Animation11_Task extends Animation {
 			Animation11_Planet neptune = new Animation11_Planet(getMain(), PLANET_NEPTUNE, armorStandLocation.clone()
 					.add(0, r_d(-1, 2), 0), 4.5f, randomPoints, true, r_d(0.05, 0.2), r_i(0, randomPoints));
 
-			neptune.runTaskTimer(getMain(), 0L, 1L);
+			neptune.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			planets.add(neptune);
 			removeLater(neptune, 80);
 
@@ -174,15 +176,15 @@ public class Animation11_Task extends Animation {
 		if (time == 160) {
 
 			Sounds.playSound(getCubeletBox().getLocation(), Sounds.MySound.IRONGOLEM_DEATH, 0.5f, 0);
-			UtilParticles.display(Particles.EXPLOSION_LARGE, armorStand.getLocation().clone().add(0, 1.25, 0), 2);
+			UtilParticles.display(Particles.EXPLOSION_LARGE, AnimationMotion.location(armorStand).clone().add(0, 1.25, 0), 2);
 
 			armorStand.setGravity(true);
 
-			ASSpawner.setEntityNoclip(armorStand);
+			
 
 		} else if (time > 160 && time < 173) {
 
-			UtilParticles.display(Particles.FLAME, 0.10F, 0.25F, 0.15F, armorStand.getLocation()
+			UtilParticles.display(Particles.FLAME, 0.10F, 0.25F, 0.15F, AnimationMotion.location(armorStand)
 					.clone()
 					.add(0, 1.5, 0), 5);
 
@@ -203,7 +205,7 @@ public class Animation11_Task extends Animation {
 				.add(0, -1.25, 0));
 		getMain().getAnimationHandler().getEntities().add(armorStand);
 
-		armorStandLocation = armorStand.getLocation();
+		armorStandLocation = AnimationMotion.location(armorStand);
 		Sounds.playSound(getCubeletBox().getLocation(), Sounds.MySound.FIREWORK_LAUNCH, 0.5f, 0);
 
 		addRunnable("spiral", new Animation11_Spiral(armorStand));
@@ -222,8 +224,8 @@ public class Animation11_Task extends Animation {
 			for (Animation11_Planet planet : planets) {
 				planet.cancel();
 				if (getMain().getAnimationHandler().getEntities().contains(planet.getArmorStand())) {
-					ArmorStand armorStandPlanet = planet.getArmorStand();
-					if (armorStandPlanet != null) armorStandPlanet.remove();
+					VisualActor armorStandPlanet = planet.getArmorStand();
+					if (armorStandPlanet != null) AnimationMotion.remove(armorStandPlanet);
 					getMain().getAnimationHandler().getEntities().remove(armorStandPlanet);
 				}
 			}
@@ -231,7 +233,7 @@ public class Animation11_Task extends Animation {
 		}
 
 		if (getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			if (armorStand != null) armorStand.remove();
+			if (armorStand != null) AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 		}
 
@@ -252,7 +254,7 @@ public class Animation11_Task extends Animation {
 	@Override
 	public void onRewardReveal() {
 
-		armorStand.remove();
+		AnimationMotion.remove(armorStand);
 		armorStand = null;
 
 	}
@@ -270,13 +272,13 @@ public class Animation11_Task extends Animation {
 	}
 
 	public void removeLater(Animation11_Planet planet, long delay) {
-		Bukkit.getScheduler().runTaskLater(getMain(), () -> {
+		RegionTasks.regionLater(getMain(), getCubeletBox().getOriginalLocation(), () -> {
 			planet.cancel();
 			UtilParticles.display(Particles.SNOW_SHOVEL, planet.getArmorStand().getLocation().clone().add(0, 1, 0), 5);
 			Sounds.playSound(planet.getArmorStand().getLocation(), Sounds.MySound.LAVA_POP, 0.5F, 1);
 			if (getMain().getAnimationHandler().getEntities().contains(planet.getArmorStand())) {
-				ArmorStand armorStandPlanet = planet.getArmorStand();
-				if (armorStandPlanet != null) armorStandPlanet.remove();
+				VisualActor armorStandPlanet = planet.getArmorStand();
+				if (armorStandPlanet != null) AnimationMotion.remove(armorStandPlanet);
 				getMain().getAnimationHandler().getEntities().remove(armorStandPlanet);
 			}
 		}, delay);

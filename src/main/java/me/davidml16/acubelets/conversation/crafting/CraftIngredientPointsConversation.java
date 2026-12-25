@@ -20,13 +20,13 @@ public class CraftIngredientPointsConversation implements ConversationAbandonedL
         this.main = main;
     }
 
-    public Conversation getConversation(Player paramPlayer, CraftParent craftParent, CraftType craftType) {
-        Conversation conversation = (new ConversationFactory(main)).withModality(true).withLocalEcho(false).withFirstPrompt(new RewardMenuOptions()).withTimeout(3600).thatExcludesNonPlayersWithMessage("").addConversationAbandonedListener(this).buildConversation(paramPlayer);
+    public me.davidml16.acubelets.conversation.RegionConversation getConversation(Player paramPlayer, CraftParent craftParent, CraftType craftType) {
+        me.davidml16.acubelets.conversation.RegionConversation conversation = new me.davidml16.acubelets.conversation.RegionConversation(main,paramPlayer,new RewardMenuOptions());
         conversation.getContext().setSessionData("player", paramPlayer);
         conversation.getContext().setSessionData("craftParent", craftParent);
         conversation.getContext().setSessionData("craftType", craftType);
 
-        main.getConversationHandler().addConversation(paramPlayer);
+
 
         return conversation;
     }
@@ -39,7 +39,7 @@ public class CraftIngredientPointsConversation implements ConversationAbandonedL
         protected Prompt acceptValidatedInput(ConversationContext param1ConversationContext, String param1String) {
             switch (param1String) {
                 case "1":
-                    return new IntegerPrompt(main,this, ChatColor.YELLOW + "  Enter required amount, \"cancel\" to return.\n\n ", "amount");
+                    return new IntegerPrompt(main,this, () -> ChatColor.YELLOW + me.davidml16.acubelets.localization.Text.ui("F193bb5091e13"), "amount");
                 case "2":
                     if(param1ConversationContext.getSessionData("amount") != null) {
                         int amount = (int) param1ConversationContext.getSessionData("amount");
@@ -50,8 +50,8 @@ public class CraftIngredientPointsConversation implements ConversationAbandonedL
                         craftParent.getIngrediens().add(craftIngredient);
                         main.getCubeletCraftingHandler().saveCrafting();
 
-                        param1ConversationContext.getForWhom().sendRawMessage("\n" + Utils.translate(main.getLanguageHandler().getPrefix()
-                                + " &aYou added a new ingredient for cubelet &e" + craftParent.getCubeletType()));
+                        me.davidml16.acubelets.localization.Text.send((Player)param1ConversationContext.getSessionData("player"),"\n" + Utils.translate(main.getLanguageHandler().getPrefix()
+                                + me.davidml16.acubelets.localization.Text.ui("F125cadd749e2") + craftParent.getCubeletType()));
 
                         Sounds.playSound((Player) param1ConversationContext.getSessionData("player"),
                                 ((Player) param1ConversationContext.getSessionData("player")).getLocation(), Sounds.MySound.ANVIL_USE, 10, 3);
@@ -69,7 +69,7 @@ public class CraftIngredientPointsConversation implements ConversationAbandonedL
                         return Prompt.END_OF_CONVERSATION;
 
                     } else {
-                        return new ErrorPrompt(main, this, "\n" + ChatColor.RED + "  You need to setup amount to save craft!\n  Write anything to continue\n ");
+                        return new ErrorPrompt(main, this, () -> "\n" + ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("F256b3145e332"));
                     }
                 case "3":
                     return new ConfirmExitPrompt(main, this);
@@ -80,19 +80,19 @@ public class CraftIngredientPointsConversation implements ConversationAbandonedL
 
         public String getPromptText(ConversationContext param1ConversationContext) {
             String cadena = "";
-            cadena += ChatColor.GOLD + "" + ChatColor.BOLD + "\n  CUBELET INGREDIENT (LOOT POINTS) CREATION MENU\n";
+            cadena += ChatColor.GOLD + "" + ChatColor.BOLD + me.davidml16.acubelets.localization.Text.ui("Fe6f1566e1b87");
             cadena += ChatColor.GREEN + " \n";
 
             if (param1ConversationContext.getSessionData("amount") == null) {
-                cadena += ChatColor.RED + "    1 " + ChatColor.GRAY + "- Set required amount (" + ChatColor.RED + "none" + ChatColor.GRAY + ")\n";
+                cadena += ChatColor.RED + "    1 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F8f317e705810") + ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("Unset") + ChatColor.GRAY + ")\n";
             } else {
-                cadena += ChatColor.GREEN + "    1 " + ChatColor.GRAY + "- Set required amount (" + ChatColor.YELLOW + param1ConversationContext.getSessionData("amount") +  ChatColor.GRAY + ")\n";
+                cadena += ChatColor.GREEN + "    1 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F8f317e705810") + ChatColor.YELLOW + param1ConversationContext.getSessionData("amount") +  ChatColor.GRAY + ")\n";
             }
 
-            cadena += ChatColor.GREEN + "    2 " + ChatColor.GRAY + "- Save\n";
-            cadena += ChatColor.GREEN + "    3 " + ChatColor.GRAY + "- Exit and discard\n";
+            cadena += ChatColor.GREEN + "    2 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F487971bd6e6d");
+            cadena += ChatColor.GREEN + "    3 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F5bc54a955f57");
             cadena += ChatColor.GREEN + " \n";
-            cadena += ChatColor.GOLD + "" + ChatColor.YELLOW + "  Choose the option: \n";
+            cadena += ChatColor.GOLD + "" + ChatColor.YELLOW + me.davidml16.acubelets.localization.Text.ui("F4008b329a915");
             cadena += ChatColor.GREEN + " \n";
             return cadena;
         }

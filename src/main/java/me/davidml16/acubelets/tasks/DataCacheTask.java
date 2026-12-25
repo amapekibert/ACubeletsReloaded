@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.tasks;
 
+import me.davidml16.acubelets.utils.RegionTasks;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import me.davidml16.acubelets.Main;
 import org.bukkit.Bukkit;
 
@@ -9,7 +11,7 @@ import java.util.UUID;
 
 public class DataCacheTask {
 
-	private int id;
+	private ScheduledTask scheduledTask;
 
 	private Main main;
 	public DataCacheTask(Main main) {
@@ -20,7 +22,7 @@ public class DataCacheTask {
 		@Override
 		public void run() {
 
-			if(main.getPlayerCount() < 0) return;
+			
 
 			long currentTime = System.currentTimeMillis();
 
@@ -28,7 +30,8 @@ public class DataCacheTask {
 
 			for(UUID uuid : main.getPlayerDataHandler().getDisconnectCacheTime().keySet()) {
 
-				long playerDisconnectTime = main.getPlayerDataHandler().getDisconnectTime(uuid);
+				Long playerDisconnectTime = main.getPlayerDataHandler().getDisconnectTime(uuid);
+                if (playerDisconnectTime == null) continue;
 
 				if((currentTime - playerDisconnectTime) < 60000) continue;
 
@@ -38,23 +41,22 @@ public class DataCacheTask {
 
 			for(UUID uuid : removedUUIDs) {
 
-				main.getPlayerDataHandler().getPlayersData().remove(uuid);
-				main.getPlayerDataHandler().getDisconnectCacheTime().remove(uuid);
+				main.getPlayerDataHandler().expireDisconnected(uuid, currentTime);
 
 			}
 
 		}
 	}
 	
-	public int getId() { return id; }
+	public ScheduledTask getTask() { return scheduledTask; }
 
 	@SuppressWarnings("deprecation")
 	public void start() {
-		id = Bukkit.getServer().getScheduler().scheduleSyncRepeatingTask(main, new Task(), 600, 600);
+		scheduledTask = RegionTasks.globalTimer(main, new Task(), 600, 600);
 	}
 	
 	public void stop() {
-		Bukkit.getServer().getScheduler().cancelTask(id);
+		if (scheduledTask != null) scheduledTask.cancel();
 	}
 	
 }

@@ -20,40 +20,40 @@ Layout:
 
     # Cubelet item
     Cubelet:
-      Name: '&a%cubelet_name%'
+      Name: '<green>%cubelet_name%'
       Lore:
-        - '&5Available: &a%cubelets_available%'
+        - '<dark_purple>Available: <reset><green>%cubelets_available%'
         - ''
-        - '&6Click to send this cubelets!'
+        - '<gold>Click to send this cubelets!'
 
     # Next page item
     NextPage:
-      Name: '&6Next page'
+      Name: '<gold>Next page'
       Material: 'SUGAR_CANE'
       Slot: 9
       ShowPageNumber: false
 
     # Previous page item
     PreviousPage:
-      Name: '&6Previous page'
+      Name: '<gold>Previous page'
       Material: 'SUGAR_CANE'
       Slot: 1
       ShowPageNumber: false
 
     # Close item, this item is shown if gui is opened by command
     Close:
-      Name: '&9Close'
+      Name: '<blue>Close'
       Material: 'BOOK'
       Slot: 5
       Lore:
-        - '&7Click to close'
-        - '&7this menu'
+        - '<gray>Click to close'
+        - '<gray>this menu'
 
     # Back item, this item is shown if gui is opened by cubelet open gui
     Back:
-      Name: '&9Back'
+      Name: '<blue>Back'
       Material: 'BOOK'
       Slot: 5
       Lore:
-        - '&7Go back to the previous'
-        - '&7menu.'
+        - '<gray>Go back to the previous'
+        - '<gray>menu.'

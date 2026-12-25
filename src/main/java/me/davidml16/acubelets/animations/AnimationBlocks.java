@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations;
 
+import me.davidml16.acubelets.utils.RegionTasks;
+import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.utils.Cuboid;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -8,13 +10,13 @@ import org.bukkit.block.BlockState;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Directional;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 
 import java.util.*;
 
-public abstract class AnimationBlocks extends BukkitRunnable {
+public abstract class AnimationBlocks extends RegionRunnable {
 
-    private Set<BlockState> blockStates;
+    private Set<Location> blockStates;
     private Location[] locations;
 
     private Map<Integer, FakeBlock[]> fakeBlocks;
@@ -22,6 +24,17 @@ public abstract class AnimationBlocks extends BukkitRunnable {
     private Location boxLocation;
 
     private int step;
+    private volatile boolean restored;
+    private record BlockKey(UUID world,int x,int y,int z){
+        static BlockKey of(Location l){return new BlockKey(l.getWorld().getUID(),l.getBlockX(),l.getBlockY(),l.getBlockZ());}
+    }
+    // Per-viewer overlay ownership prevents an old scene's delayed restore from
+    // overwriting another animation at the same coordinates. Only the viewer's
+    // entity owner sends blocks or changes that viewer's entries.
+    private static final Map<UUID,java.util.concurrent.ConcurrentMap<BlockKey,AnimationBlocks>> overlays=new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<BlockKey,Location> shown=new HashMap<>();
+    public static void forgetViewer(UUID id){overlays.remove(id);}
+    public static void clearOverlays(){overlays.clear();}
 
     public AnimationBlocks(Location boxLocation) {
 
@@ -31,10 +44,8 @@ public abstract class AnimationBlocks extends BukkitRunnable {
 
         this.blockStates = new HashSet<>();
 
-        Cuboid cuboid = new Cuboid(boxLocation.clone().add(2, -1, 2), boxLocation.clone().add(-2, 3, -2));
-        for (Block cuboidBlock : cuboid) {
-            addBlockState(cuboidBlock.getState());
-        }
+        for(int x=-2;x<=2;x++)for(int y=-1;y<=3;y++)for(int z=-2;z<=2;z++)
+            blockStates.add(boxLocation.clone().add(x,y,z));
 
         this.fakeBlocks = new HashMap<>();
 
@@ -88,6 +99,7 @@ public abstract class AnimationBlocks extends BukkitRunnable {
     @Override
     public void run() {
 
+        if(restored)return;
         int actualStep = step / 6;
 
         FakeBlock[] fakeBlocks = getStepFakeBlocks(actualStep);
@@ -99,10 +111,10 @@ public abstract class AnimationBlocks extends BukkitRunnable {
 
         for(Player player : Bukkit.getOnlinePlayers()) {
 
-            if(!player.getLocation().getWorld().getName().equalsIgnoreCase(fakeBlocks[0].getLocation().getWorld().getName())) continue;
-
-            for(FakeBlock fakeBlock : fakeBlocks)
-                sendBlock(player, fakeBlock);
+            RegionTasks.entity(Main.get(), player, () -> {
+                if (restored || !player.getWorld().equals(fakeBlocks[0].getLocation().getWorld())) return;
+                for (FakeBlock fakeBlock : fakeBlocks) sendBlock(player, fakeBlock);
+            });
 
         }
 
@@ -112,13 +124,13 @@ public abstract class AnimationBlocks extends BukkitRunnable {
 
     public void addBlockState(BlockState blockState) {
 
-        blockStates.add(blockState);
+        blockStates.add(blockState.getLocation());
 
     }
 
     public Location getLocation(int index) {
 
-        if(locations.length < index)
+        if(index<0 || locations.length <= index)
             return null;
 
         return locations[index];
@@ -163,27 +175,42 @@ public abstract class AnimationBlocks extends BukkitRunnable {
     }
 
     public void restore() {
-
-        for(BlockState state : blockStates) state.update(true);
-
-        blockStates = null;
-        locations = null;
-        fakeBlocks = null;
-        boxLocation = null;
-
+        final Map<BlockKey,Location> positions;
+        synchronized(this){if(restored)return;restored=true;positions=Map.copyOf(shown);shown.clear();}
+        for(var entry:positions.entrySet()){
+            var key=entry.getKey();var location=entry.getValue();
+            RegionTasks.region(Main.get(),location,()->{
+                // Reading real block data is restricted to its region. Never
+                // load an unrelated chunk just to restore a client decoration.
+                BlockData data=location.getWorld().isChunkLoaded(location.getBlockX()>>4,location.getBlockZ()>>4)?location.getBlock().getBlockData().clone():null;
+                for(Player player:Bukkit.getOnlinePlayers())RegionTasks.entity(Main.get(),player,()->{
+                    var owned=overlays.get(player.getUniqueId());
+                    if(owned==null||!owned.remove(key,this))return;
+                    if(data!=null&&player.getWorld().equals(location.getWorld()))player.sendBlockChange(location,data);
+                });
+            });
+        }
     }
+    /** Shutdown: no live world reads or new scheduler tasks. Fake blocks are
+     * client-only and are discarded when the player receives its next chunk. */
+    public synchronized void discard(){restored=true;shown.clear();cancel();}
 
     public void sendBlock(Player player, FakeBlock fakeBlock) {
 
-        if(fakeBlock.getLocation() == null)
-            return;
-
+        if(fakeBlock.getLocation() == null || restored)return;
+        Location location=fakeBlock.getLocation().clone();
+        BlockKey key=BlockKey.of(location);
         BlockData blockData = Bukkit.createBlockData(fakeBlock.getXMaterial().parseMaterial());
 
         if(fakeBlock.hasBlockFace())
             ((Directional) blockData).setFacing(fakeBlock.getBlockFace());
 
-        player.sendBlockChange(fakeBlock.getLocation(), blockData);
+        synchronized(this){
+            if(restored)return;
+            shown.putIfAbsent(key,location);
+            overlays.computeIfAbsent(player.getUniqueId(),id->new java.util.concurrent.ConcurrentHashMap<>()).put(key,this);
+        }
+        player.sendBlockChange(location, blockData);
 
     }
 

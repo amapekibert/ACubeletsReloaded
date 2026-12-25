@@ -146,72 +146,48 @@ public class MessageUtils {
     private final static int CENTER_PX = 154;
 
     public static String centeredMessage(String message){
-        String[] lines = ChatColor.translateAlternateColorCodes('&', message).split("\n", 40);
-        StringBuilder returnMessage = new StringBuilder();
-
-
-        for (String line : lines) {
-            int messagePxSize = 0;
-            boolean previousCode = false;
-            boolean isBold = false;
-
-            for (char c : line.toCharArray()) {
-                if (c == '§') {
-                    previousCode = true;
-                } else if (previousCode) {
-                    previousCode = false;
-                    isBold = c == 'l';
-                } else {
-                    DefaultFontInfo dFI = DefaultFontInfo.getDefaultFontInfo(c);
-                    messagePxSize = isBold ? messagePxSize + dFI.getBoldLength() : messagePxSize + dFI.getLength();
-                    messagePxSize++;
-                }
-            }
-            int toCompensate = CENTER_PX - messagePxSize / 2;
-            int spaceLength = DefaultFontInfo.SPACE.getLength() + 1;
-            int compensated = 0;
-            StringBuilder sb = new StringBuilder();
-            while(compensated < toCompensate){
-                sb.append(" ");
-                compensated += spaceLength;
-            }
-            returnMessage.append(sb.toString()).append(line).append("\n");
+        String[] lines=message.split("\n",40);
+        StringBuilder result=new StringBuilder();
+        for(String line:lines){
+            int width=0;
+            for(char c:me.davidml16.acubelets.localization.Text.plain(line).toCharArray())width+=DefaultFontInfo.getDefaultFontInfo(c).getLength()+1;
+            result.append(" ".repeat(Math.max(0,(CENTER_PX-width/2)/4))).append(line).append("<reset>\n");
         }
-
-        return returnMessage.toString();
+        return result.toString();
     }
 
     public static void sendLootMessage(CubeletMachine cubeletMachine, CubeletType cubeletType, Reward reward) {
         Player target = Bukkit.getPlayer(cubeletMachine.getPlayerOpening().getUuid());
-        if (target != null) {
-            if(!Main.get().isSetting("Rewards.Duplication.Enabled")) {
-                newLootMessage(target, cubeletType, reward);
-            } else if (!Main.get().getCubeletRewardHandler().isDuplicated(cubeletMachine, reward)) {
-                newLootMessage(target, cubeletType, reward);
-            } else if(Main.get().isSetting("Rewards.Duplication.Enabled") && Main.get().getCubeletRewardHandler().isDuplicated(cubeletMachine, reward)) {
-                duplicateLootMessage(target, cubeletType, reward, cubeletMachine.getLastDuplicationPoints());
-            }
-        }
+        boolean duplicated = Main.get().isSetting("Rewards.Duplication.Enabled") && Main.get().getCubeletRewardHandler().isDuplicated(cubeletMachine, reward);
+        int points = cubeletMachine.getLastDuplicationPoints();
+        sendLootMessage(cubeletMachine.getPlayerOpening().getUuid(),cubeletType,reward,duplicated,points);
+    }
+    public static void sendLootMessage(java.util.UUID player,CubeletType cubeletType,Reward reward,boolean duplicated,int points){
+        Player target=Bukkit.getPlayer(player);
+        RegionTasks.entity(Main.get(),target,()->{
+            if(duplicated)duplicateLootMessage(target,cubeletType,reward,points);
+            else newLootMessage(target,cubeletType,reward);
+        });
     }
 
     private static void newLootMessage(Player target, CubeletType cubeletType, Reward reward) {
-        List<String> lines = Main.get().getLanguageHandler().getMessageList("Cubelet.Reward.New");
+        List<String> lines = Main.get().getLanguageHandler().getMessageList(target,"Cubelet.Reward.New");
 
         if(lines.isEmpty()) return;
 
         for (String line : lines) {
             if (line.contains("%center%")) {
                 line = line.replaceAll("%center%", "");
-                target.sendMessage(MessageUtils.centeredMessage(Utils.translate(line
-                        .replaceAll("%cubelet_type%", Matcher.quoteReplacement(cubeletType.getName()))
-                        .replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName()))
-                        .replaceAll("%reward_rarity%", Matcher.quoteReplacement(reward.getRarity().getName()))
+                me.davidml16.acubelets.localization.Text.send(target,MessageUtils.centeredMessage(Utils.translate(line
+                        .replaceAll("%cubelet_type%", Matcher.quoteReplacement(cubeletType.getName(target)))
+                        .replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName(target)))
+                        .replaceAll("%reward_rarity%", Matcher.quoteReplacement(reward.getRarityName(target)))
                 )));
             } else {
-                target.sendMessage(Utils.translate(line
-                        .replaceAll("%cubelet_type%", Matcher.quoteReplacement(cubeletType.getName()))
-                        .replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName()))
-                        .replaceAll("%reward_rarity%", Matcher.quoteReplacement(reward.getRarity().getName()))
+                me.davidml16.acubelets.localization.Text.send(target,Utils.translate(line
+                        .replaceAll("%cubelet_type%", Matcher.quoteReplacement(cubeletType.getName(target)))
+                        .replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName(target)))
+                        .replaceAll("%reward_rarity%", Matcher.quoteReplacement(reward.getRarityName(target)))
                 ));
             }
         }
@@ -223,24 +199,24 @@ public class MessageUtils {
             return;
         }
 
-        List<String> lines = Main.get().getLanguageHandler().getMessageList("Cubelet.Reward.Duplicate");
+        List<String> lines = Main.get().getLanguageHandler().getMessageList(target,"Cubelet.Reward.Duplicate");
 
         if(lines.isEmpty()) return;
 
         for (String line : lines) {
             if (line.contains("%center%")) {
                 line = line.replaceAll("%center%", "");
-                target.sendMessage(MessageUtils.centeredMessage(Utils.translate(line
-                        .replaceAll("%cubelet_type%", Matcher.quoteReplacement(cubeletType.getName()))
-                        .replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName()))
-                        .replaceAll("%reward_rarity%", Matcher.quoteReplacement(reward.getRarity().getName()))
+                me.davidml16.acubelets.localization.Text.send(target,MessageUtils.centeredMessage(Utils.translate(line
+                        .replaceAll("%cubelet_type%", Matcher.quoteReplacement(cubeletType.getName(target)))
+                        .replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName(target)))
+                        .replaceAll("%reward_rarity%", Matcher.quoteReplacement(reward.getRarityName(target)))
                         .replaceAll("%points%", ""+duplicatePoints)
                 )));
             } else {
-                target.sendMessage(Utils.translate(line
-                        .replaceAll("%cubelet_type%", Matcher.quoteReplacement(cubeletType.getName()))
-                        .replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName()))
-                        .replaceAll("%reward_rarity%", Matcher.quoteReplacement(reward.getRarity().getName()))
+                me.davidml16.acubelets.localization.Text.send(target,Utils.translate(line
+                        .replaceAll("%cubelet_type%", Matcher.quoteReplacement(cubeletType.getName(target)))
+                        .replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName(target)))
+                        .replaceAll("%reward_rarity%", Matcher.quoteReplacement(reward.getRarityName(target)))
                         .replaceAll("%points%", ""+duplicatePoints)
                 ));
             }
@@ -255,19 +231,19 @@ public class MessageUtils {
                         player.chat("/" + Main.get().getSetting("NoCubelets.Command"));
                         break;
                     case "console":
-                        Bukkit.getServer().dispatchCommand(Bukkit.getServer().getConsoleSender(),
-                                Main.get().getSetting("NoCubelets.Command").replaceAll("%player%", player.getName()));
+                        String command = Main.get().getSetting("NoCubelets.Command").replace("%player%", player.getName());
+                        RegionTasks.global(Main.get(), () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
                         break;
                 }
             } else {
-                List<String> lines = Main.get().getLanguageHandler().getMessageList("Cubelet.NoCubelets");
+                List<String> lines = Main.get().getLanguageHandler().getMessageList(player,"Cubelet.NoCubelets");
                 if(lines.isEmpty()) return;
                 for (String line : lines) {
                     if (line.contains("%center%")) {
                         line = line.replaceAll("%center%", "");
-                        player.sendMessage(MessageUtils.centeredMessage(Utils.translate(line)));
+                        me.davidml16.acubelets.localization.Text.send(player,MessageUtils.centeredMessage(Utils.translate(line)));
                     } else {
-                        player.sendMessage(Utils.translate(line));
+                        me.davidml16.acubelets.localization.Text.send(player,Utils.translate(line));
                     }
                 }
             }
@@ -276,31 +252,17 @@ public class MessageUtils {
 
     public static void sendBroadcastMessage(Main main, CubeletMachine cubeletMachine, CubeletType cubeletType, Reward reward) {
 
-        List<String> lines = new ArrayList<>();
-
-        String key = "Cubelet.Reward.Broadcast";
-        FileConfiguration config = main.getLanguageHandler().getConfig();
-
-        if(config.get(key) instanceof ArrayList)
-            lines.addAll(main.getLanguageHandler().getMessageList(key));
-        else
-            lines.add(main.getLanguageHandler().getMessage(key));
-
-        if(lines.isEmpty()) return;
-
-        for (String msg : lines) {
-            msg = msg.replaceAll("%player%", Matcher.quoteReplacement(cubeletMachine.getPlayerOpening().getName()));
-            msg = msg.replaceAll("%reward%", Matcher.quoteReplacement(Utils.getColorByText(reward.getRarity().getName()) + reward.getName()));
-            msg = msg.replaceAll("%cubelet%", Matcher.quoteReplacement(reward.getParentCubelet().getName()));
-
-            if (msg.contains("%center%")) {
-                msg = msg.replaceAll("%center%", "");
-                main.getServer().broadcastMessage(MessageUtils.centeredMessage(Utils.translate(msg)));
-            } else {
-                main.getServer().broadcastMessage(Utils.translate(msg));
-            }
-        }
-
+        sendBroadcastMessage(main,cubeletMachine.getPlayerOpening().getName(),cubeletType,reward);
     }
-
+    public static void sendBroadcastMessage(Main main,String opener,CubeletType cubeletType,Reward reward){
+        for(Player viewer:Bukkit.getOnlinePlayers()) {
+            RegionTasks.entity(main,viewer,()->{
+                for(String line:main.getLanguageHandler().getMessageList(viewer,"Cubelet.Reward.Broadcast")) {
+                    String msg=line.replace("%player%",opener).replace("%reward%",Utils.getColorByText(reward.getRarityName(viewer))+reward.getName(viewer)).replace("%cubelet%",cubeletType.getName(viewer));
+                    if(msg.contains("%center%"))msg=centeredMessage(msg.replace("%center%",""));
+                    me.davidml16.acubelets.localization.Text.send(viewer,Utils.translate(msg));
+                }
+            });
+        }
+    }
 }

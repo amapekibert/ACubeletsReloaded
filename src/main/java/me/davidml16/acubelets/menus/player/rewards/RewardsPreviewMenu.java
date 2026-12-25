@@ -36,16 +36,18 @@ public class RewardsPreviewMenu extends Menu {
 		Player player = getOwner();
 
 		CubeletType cubeletType = getMain().getCubeletTypesHandler().getTypeBydId(type);
-		List<Reward> rewards = cubeletType.getAllRewards();
+		if(cubeletType==null){player.closeInventory();return;}
+        List<Reward> rewards = new java.util.ArrayList<>(cubeletType.getAllRewards());
+        final int totalRewards=rewards.size();
 
-		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("preview");
+		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("preview",getOwner());
 
 		if (page > 0 && rewards.size() < (page * getPageSize()) + 1) {
 			openPage(getPage() - 1);
 			return;
 		}
 
-		Inventory gui = createInventory(getSize(), translateTitleVariables(guiLayout.getMessage("Title"), rewards.size()).replaceAll("%cubelet_type%", Matcher.quoteReplacement(Utils.translate(cubeletType.getName()))));
+		Inventory gui = createInventory(getSize(), translateTitleVariables(guiLayout.getMessage("Title"), rewards.size()).replaceAll("%cubelet_type%", Matcher.quoteReplacement(Utils.translate(cubeletType.getName(getOwner())))));
 
 		if (rewards.size() > getPageSize())
 			rewards = rewards.subList(page * getPageSize(), Math.min(((page * getPageSize()) + getPageSize()), rewards.size()));
@@ -64,7 +66,7 @@ public class RewardsPreviewMenu extends Menu {
 
 		}
 
-		if (cubeletType.getAllRewards().size() > (page + 1) * getPageSize()) {
+		if (totalRewards > (page + 1) * getPageSize()) {
 
 			int amount = guiLayout.getBoolean("Items.NextPage.ShowPageNumber") ? (page + 2) : 1;
 
@@ -115,16 +117,16 @@ public class RewardsPreviewMenu extends Menu {
 
 				if (reward.getIcon().getItemMeta().hasLore()) {
 
-					lore.addAll(reward.getIcon().getItemMeta().getLore());
+					lore.addAll(reward.getIcon().getItemMeta().lore().stream().map(me.davidml16.acubelets.localization.Text::serialize).toList());
 					lore.add("");
 
 				}
 
 				for (String line : guiLayout.getMessageList("Items.Reward.Lore")) {
 
-					line = line.replaceAll("%reward_rarity%", reward.getRarity().getName());
+					line = line.replaceAll("%reward_rarity%", Matcher.quoteReplacement(reward.getRarityName(getOwner())));
 					line = line.replaceAll("%reward_chance%", Double.toString(reward.getRarity().getChance()));
-					line = line.replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName()));
+					line = line.replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName(getOwner())));
 					line = line.replaceAll("%reward_id%", reward.getId());
 
 					lore.add(Utils.translate(line));
@@ -133,7 +135,7 @@ public class RewardsPreviewMenu extends Menu {
 
 				gui.addItem(new ItemBuilder(reward.getIcon()
 						.clone()).setName(Utils.translate(guiLayout.getMessage("Items.Reward.Name")
-								.replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName()))))
+								.replaceAll("%reward_name%", Matcher.quoteReplacement(reward.getName(getOwner())))))
 						.setLore(lore)
 						.hideAttributes()
 						.toItemStack());

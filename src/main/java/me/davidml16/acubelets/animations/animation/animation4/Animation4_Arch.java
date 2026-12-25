@@ -3,9 +3,9 @@ package me.davidml16.acubelets.animations.animation.animation4;
 import me.davidml16.acubelets.utils.ParticlesAPI.Particles;
 import me.davidml16.acubelets.utils.ParticlesAPI.UtilParticles;
 import org.bukkit.Location;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 
-public class Animation4_Arch extends BukkitRunnable {
+public class Animation4_Arch extends RegionRunnable {
 
     private final Location location;
 

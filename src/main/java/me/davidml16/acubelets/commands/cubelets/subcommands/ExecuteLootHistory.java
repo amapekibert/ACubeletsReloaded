@@ -17,7 +17,7 @@ public class ExecuteLootHistory {
     public boolean executeCommand(CommandSender sender, String label, String[] args) {
 
         if (!(sender instanceof Player)) {
-            sender.sendMessage(Utils.translate("&cThe commands only can be use by players!"));
+            main.getLanguageHandler().send(sender,"Admin.PlayerOnly");
             return true;
         }
 

@@ -1,20 +1,22 @@
 package me.davidml16.acubelets.animations.animation.animation21;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.utils.ParticlesAPI.Particles;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import com.cryptomorin.xseries.XMaterial;
-import com.cryptomorin.xseries.particles.ParticleDisplay;
+import me.davidml16.acubelets.utils.ParticlesAPI.UtilParticles;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.utils.LocationUtils;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 
 import java.awt.*;
 import java.util.List;
 
-public class Animation21_RotatingParticle extends BukkitRunnable {
+public class Animation21_RotatingParticle extends RegionRunnable {
 
-	private final ArmorStand armorStand;
+	private final VisualActor armorStand;
 
 	private List<Location> locations;
 
@@ -38,7 +40,7 @@ public class Animation21_RotatingParticle extends BukkitRunnable {
 		this.radius = radius;
 		this.points = points;
 
-		ArmorStand armorStand = center.getWorld().spawn(locations.get(step), ArmorStand.class);
+		VisualActor armorStand = VisualActor.spawn(locations.get(step), org.bukkit.entity.EntityType.ARMOR_STAND);
 		if (isWhite) armorStand.setHelmet(XMaterial.WHITE_CONCRETE.parseItem());
 		else armorStand.setHelmet(XMaterial.BLACK_CONCRETE.parseItem());
 		armorStand.setSilent(true);
@@ -46,17 +48,17 @@ public class Animation21_RotatingParticle extends BukkitRunnable {
 		armorStand.setGravity(false);
 		armorStand.setSmall(small);
 		armorStand.setMarker(false);
-		armorStand.setRemoveWhenFarAway(false);
+
 		armorStand.setCustomNameVisible(false);
-		armorStand.setMetadata("ACUBELETS", new FixedMetadataValue(main, Boolean.TRUE));
-		armorStand.teleport(locations.get(step));
+
+		AnimationMotion.move(armorStand, locations.get(step));
 
 		main.getAnimationHandler().getEntities().add(armorStand);
 
 		this.armorStand = armorStand;
 	}
 
-	public ArmorStand getArmorStand() {
+	public VisualActor getArmorStand() {
 		return armorStand;
 	}
 
@@ -77,14 +79,14 @@ public class Animation21_RotatingParticle extends BukkitRunnable {
 			loc2.setDirection(locations.get(0).clone().add(0, yDif, 0).toVector().subtract(loc2.toVector()));
 		else loc2.setDirection(locations.get(step + 1).clone().add(0, yDif, 0).toVector().subtract(loc2.toVector()));
 
-		armorStand.teleport(loc2);
+		AnimationMotion.move(armorStand, loc2);
 
-		if (isWhite) ParticleDisplay.colored(armorStand.getLocation()
-				.add(armorStand.getLocation().getDirection().normalize().multiply(-1).multiply(1))
-				.add(0, 1, 0), Color.WHITE, 3).spawn();
-		else ParticleDisplay.colored(armorStand.getLocation()
-				.add(armorStand.getLocation().getDirection().normalize().multiply(-1).multiply(1))
-				.add(0, 1, 0), Color.BLACK, 3).spawn();
+		if (isWhite) UtilParticles.display(Particles.REDSTONE, 255,255,255, AnimationMotion.location(armorStand)
+				.add(AnimationMotion.location(armorStand).getDirection().normalize().multiply(-1).multiply(1))
+				.add(0, 1, 0), 3);
+		else UtilParticles.display(Particles.REDSTONE, 0,0,0, AnimationMotion.location(armorStand)
+				.add(AnimationMotion.location(armorStand).getDirection().normalize().multiply(-1).multiply(1))
+				.add(0, 1, 0), 3);
 
 		this.step++;
 		if (step >= locations.size()) step = 0;

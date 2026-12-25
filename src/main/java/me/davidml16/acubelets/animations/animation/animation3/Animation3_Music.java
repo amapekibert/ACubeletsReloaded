@@ -2,9 +2,9 @@ package me.davidml16.acubelets.animations.animation.animation3;
 
 import me.davidml16.acubelets.utils.Sounds;
 import org.bukkit.Location;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 
-public class Animation3_Music extends BukkitRunnable {
+public class Animation3_Music extends RegionRunnable {
 
     private final Location musicLoc;
     private int tick = 0;

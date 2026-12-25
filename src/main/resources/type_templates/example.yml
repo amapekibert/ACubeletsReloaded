@@ -1,48 +1,65 @@
 type:
-  name: '&e&lExample Cubelet'
+  # Only display text is translated; IDs, rewards and probabilities remain shared.
+  translations:
+    uk:
+      name: '<gold>Приклад кейсу</gold>'
+      description: ['<gray>Приклад кейсу зі здобиччю.</gray>']
+      lore:
+        opening:
+          available: ['<dark_purple>Отримано: <reset><green>%received% тому', '<dark_purple>Термін дії: <reset><green>%expires%', '%description%', '<gold>Натисни, щоб відкрити.']
+          expired: ['<dark_purple>Отримано: <reset><green>%received% тому', '<red>Термін дії минув', '%description%']
+    ru:
+      name: '<gold>Пример кейса</gold>'
+      description: ['<gray>Пример кейса с добычей.</gray>']
+      lore:
+        opening:
+          available: ['<dark_purple>Получено: <reset><green>%received% назад', '<dark_purple>Срок действия: <reset><green>%expires%', '%description%', '<gold>Нажми, чтобы открыть.']
+          expired: ['<dark_purple>Получено: <reset><green>%received% назад', '<red>Срок действия истёк', '%description%']
+
+  name: '<yellow><bold>Example Cubelet'
   animation: animation2
   expiration: 2w
   icon:
     texture: base64:eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWYyMmI2YTNhMGYyNGJkZWVhYjJhNmFjZDliMWY1MmJiOTU5NGQ1ZjZiMWUyYzA1ZGRkYjIxOTQxMGM4In19fQ==
   description:
-    - '&7This is the most common type of'
-    - '&7Cubelet. Initial scans indicate'
-    - '&7that the contents of this cubelet'
-    - '&7will be probably basic.'
+    - '<gray>This is the most common type of'
+    - '<gray>Cubelet. Initial scans indicate'
+    - '<gray>that the contents of this cubelet'
+    - '<gray>will be probably basic.'
   lore:
     opening:
       available:
-        - '&5Received: &a%received% ago'
-        - '&5Expires: &aIn %expires%'
+        - '<dark_purple>Received: <reset><green>%received% ago'
+        - '<dark_purple>Expires: <reset><green>In %expires%'
         - ''
         - '%description%'
         - ''
-        - '&6Click to open.'
+        - '<gold>Click to open.'
       expired:
-        - '&5Received: &a%received% ago'
-        - '&5Expires: &cExpired'
+        - '<dark_purple>Received: <reset><green>%received% ago'
+        - '<dark_purple>Expires: <reset><red>Expired'
         - ''
         - '%description%'
         - ''
   rarities:
     common:
-      name: '&bCommon'
+      name: '<aqua>Common'
       chance: 55.4
       duplicatePointsRange: 50-100
     rare:
-      name: '&aRare'
+      name: '<green>Rare'
       chance: 23.4
       duplicatePointsRange: 100-250
     uncommon:
-      name: '&dUncommon'
+      name: '<light_purple>Uncommon'
       chance: 17.4
       duplicatePointsRange: 250-450
     mythical:
-      name: '&4Mythical'
+      name: '<dark_red>Mythical'
       chance: 2.7
       duplicatePointsRange: 450-650
     legendary:
-      name: '&6Legendary'
+      name: '<gold>Legendary'
       chance: 1.1
       duplicatePointsRange: 650-950
   rewards:
@@ -105,13 +122,13 @@ type:
         color: 212, 87, 87
   key:
     material: TRIPWIRE_HOOK
-    name: §e§lExample Cubelet's key
+    name: '<yellow><bold>Example Cubelet''s key'
     lore:
-      - §8§oGo to a Cubelets Machine to
-      - §8§oopen this key.
+      - '<dark_gray><italic>Go to a Cubelets Machine to'
+      - '<dark_gray><italic>open this key.'
       - ' '
-      - '§a§lLeft-Click: §6Preview rewards'
-      - '§a§lRight-Click: §6Open cubelet key'
+      - '<green><bold>Left-Click: <reset><gold>Preview rewards'
+      - '<green><bold>Right-Click: <reset><gold>Open cubelet key'
     enchants:
       DURABILITY: 1
     flags:

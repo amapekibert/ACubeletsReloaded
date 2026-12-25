@@ -21,15 +21,15 @@ public class ExecuteInfo {
         if(sender instanceof Player) {
             if (!main.playerHasPermission((Player) sender, "acubelets.admin")) {
                 if(!main.getLanguageHandler().isEmptyMessage("Commands.NoPerms"))
-                    sender.sendMessage(main.getLanguageHandler().getMessage("Commands.NoPerms"));
+                    main.getLanguageHandler().send(sender,"Commands.NoPerms");
                 return false;
             }
         }
 
         if (args.length == 1) {
-            sender.sendMessage("");
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " info [player]"));
-            sender.sendMessage("");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " info [player]");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
             return true;
         }
 
@@ -41,11 +41,11 @@ public class ExecuteInfo {
 
                 if(name == null) {
 
-                    sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis player not exists in the database!"));
+                    main.getLanguageHandler().send(sender,"Admin.PlayerMissing");
 
                 } else {
 
-                    if(Bukkit.getPlayer(player) == null) {
+                    if(Bukkit.getPlayer(player) == null || main.getPlayerDataHandler().getData(Bukkit.getPlayer(player))==null) {
 
                         try {
 
@@ -54,12 +54,12 @@ public class ExecuteInfo {
                                 UUID uuid = UUID.fromString(result);
 
                                 main.getDatabaseHandler().getPlayerLootPoints(uuid, points -> {
-                                    sender.sendMessage("");
-                                    String msg = main.getLanguageHandler().getMessage("Commands.Points.Info");
+                                    me.davidml16.acubelets.localization.Text.send(sender,"");
+                                    String msg = main.getLanguageHandler().getMessage(sender,"Commands.Points.Info");
                                     msg = msg.replaceAll("%player%", Matcher.quoteReplacement(name));
                                     msg = msg.replaceAll("%amount%", Matcher.quoteReplacement(Long.toString(points)));
-                                    sender.sendMessage(Utils.translate(msg));
-                                    sender.sendMessage("");
+                                    me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
+                                    me.davidml16.acubelets.localization.Text.send(sender,"");
                                 });
 
                             });
@@ -73,12 +73,12 @@ public class ExecuteInfo {
                         Player target = Bukkit.getPlayer(player);
                         long points = main.getPlayerDataHandler().getData(target).getLootPoints();
 
-                        sender.sendMessage("");
-                        String msg = main.getLanguageHandler().getMessage("Commands.Points.Info");
+                        me.davidml16.acubelets.localization.Text.send(sender,"");
+                        String msg = main.getLanguageHandler().getMessage(sender,"Commands.Points.Info");
                         msg = msg.replaceAll("%player%", Matcher.quoteReplacement(name));
                         msg = msg.replaceAll("%amount%", Matcher.quoteReplacement(Long.toString(points)));
-                        sender.sendMessage(Utils.translate(msg));
-                        sender.sendMessage("");
+                        me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
+                        me.davidml16.acubelets.localization.Text.send(sender,"");
 
                     }
 

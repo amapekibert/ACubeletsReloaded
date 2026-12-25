@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation5;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
 import me.davidml16.acubelets.animations.Animation;
@@ -7,7 +9,6 @@ import me.davidml16.acubelets.animations.AnimationSettings;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -19,7 +20,7 @@ public class Animation5_Task extends Animation {
 		super(main, animationSettings);
 	}
 
-	private ArmorStand armorStand;
+	private VisualActor armorStand;
 	private Location armorStandLocation;
 
 	private Set<Animation5_Ball> balls = new HashSet<>();
@@ -32,25 +33,25 @@ public class Animation5_Task extends Animation {
 		if(time == 35) {
 
 			Animation5_Ball ball = new Animation5_Ball(getMain(), getBoxLocation().clone().add(2, 0, 2));
-			ball.runTaskTimer(getMain(), 0L, 1L);
+			ball.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			balls.add(ball);
 
 		} else if(time == 45) {
 
 			Animation5_Ball ball = new Animation5_Ball(getMain(), getBoxLocation().clone().add(-2, 0, 2));
-			ball.runTaskTimer(getMain(), 0L, 1L);
+			ball.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			balls.add(ball);
 
 		} else if(time == 55) {
 
 			Animation5_Ball ball = new Animation5_Ball(getMain(), getBoxLocation().clone().add(-2, 0, -2));
-			ball.runTaskTimer(getMain(), 0L, 1L);
+			ball.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			balls.add(ball);
 
 		} else if(time == 65) {
 
 			Animation5_Ball ball = new Animation5_Ball(getMain(), getBoxLocation().clone().add(2, 0, -2));
-			ball.runTaskTimer(getMain(), 0L, 1L);
+			ball.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			balls.add(ball);
 
 		} else if(time == 75) {
@@ -58,7 +59,7 @@ public class Animation5_Task extends Animation {
 			startRunnable("music", 0L, 4L);
 
 			armorStand = ASSpawner.spawn(getMain(), getCubeletBox(), getCubeletType(), false);
-			armorStandLocation = armorStand.getLocation();
+			armorStandLocation = AnimationMotion.location(armorStand);
 			getMain().getAnimationHandler().getEntities().add(armorStand);
 
 		} else if(time > 75 && time < 175) {
@@ -68,7 +69,7 @@ public class Animation5_Task extends Animation {
 				if (time <= 125)
 					armorStandLocation.add(0, 0.02, 0);
 
-				armorStand.teleport(armorStandLocation);
+				AnimationMotion.move(armorStand, armorStandLocation);
 				armorStand.setHeadPose(armorStand.getHeadPose().add(0, rotSpeed, 0));
 				rotSpeed += 0.0030;
 
@@ -105,8 +106,8 @@ public class Animation5_Task extends Animation {
 			for(Animation5_Ball ball : balls) {
 				ball.cancel();
 				if(getMain().getAnimationHandler().getEntities().contains(ball.getArmorStand())) {
-					ArmorStand ballStand = ball.getArmorStand();
-					if(ballStand != null) ballStand.remove();
+					VisualActor ballStand = ball.getArmorStand();
+					if(ballStand != null) AnimationMotion.remove(ballStand);
 					getMain().getAnimationHandler().getEntities().remove(ballStand);
 				}
 			}
@@ -115,7 +116,7 @@ public class Animation5_Task extends Animation {
 		stopAnimationBlocks();
 
 		if(getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			if(armorStand != null) armorStand.remove();
+			if(armorStand != null) AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 		}
 
@@ -138,7 +139,7 @@ public class Animation5_Task extends Animation {
 
 		cancelRunnable("music");
 
-		armorStand.remove();
+		AnimationMotion.remove(armorStand);
 		armorStand = null;
 
 		for(Animation5_Ball ball : balls) {
@@ -146,8 +147,8 @@ public class Animation5_Task extends Animation {
 			ball.cancel();
 
 			if(getMain().getAnimationHandler().getEntities().contains(ball.getArmorStand())) {
-				ArmorStand ballStand = ball.getArmorStand();
-				if(ballStand != null) ballStand.remove();
+				VisualActor ballStand = ball.getArmorStand();
+				if(ballStand != null) AnimationMotion.remove(ballStand);
 				getMain().getAnimationHandler().getEntities().remove(ballStand);
 			}
 

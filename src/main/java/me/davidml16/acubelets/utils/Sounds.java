@@ -5,11 +5,10 @@ import org.bukkit.entity.Player;
 
 public class Sounds {
     public static void playSound(Location location, MySound mySound, float volume, float pitch) {
-        try {
-            location.getWorld()
-                .playSound(location, mySound.bukkitSound(), volume, pitch);
-        } catch (Exception localException) {
-        }
+        Location copy=location.clone();
+        RegionTasks.region(me.davidml16.acubelets.Main.get(),copy,()->{
+            try{copy.getWorld().playSound(copy,mySound.bukkitSound(),volume,pitch);}catch(IllegalArgumentException ignored){}
+        });
     }
 
     public static void playSound(Player player, Location location, MySound mySound, float volume, float pitch) {
@@ -158,7 +157,7 @@ public class Sounds {
         WOLF_BARK("WOLF_BARK", "ENTITY_WOLF_AMBIENT"),
         WOLF_DEATH("WOLF_DEATH", "ENTITY_WOLF_DEATH"),
         WOLF_GROWL("WOLF_GROWL", "ENTITY_WOLF_GROWL"),
-        WOLF_HOWL("WOLF_HOWL", "ENTITY_WOLF_HOWL"),
+        WOLF_HOWL("WOLF_HOWL", "ENTITY_WOLF_HOWL", "ENTITY_WOLF_GROWL"),
         WOLF_HURT("WOLF_HURT", "ENTITY_WOLF_HURT"),
         WOLF_PANT("WOLF_PANT", "ENTITY_WOLF_PANT"),
         WOLF_SHAKE("WOLF_SHAKE", "ENTITY_WOLF_SHAKE"),
@@ -174,10 +173,10 @@ public class Sounds {
         ZOMBIE_UNFECT("ZOMBIE_UNFECT", "ENTITY_ZOMBIE_VILLAGER_CONVERTED"),
         ZOMBIE_REMEDY("ZOMBIE_REMEDY", "ENTITY_ZOMBIE_VILLAGER_CURE"),
         ZOMBIE_WALK("ZOMBIE_WALK", "ENTITY_ZOMBIE_STEP"),
-        ZOMBIE_PIG_IDLE("ZOMBIE_PIG_IDLE", "ENTITY_ZOMBIE_PIG_AMBIENT", "ENTITY_ZOMBIE_PIGMAN_AMBIENT"),
-        ZOMBIE_PIG_ANGRY("ZOMBIE_PIG_ANGRY", "ENTITY_ZOMBIE_PIG_ANGRY", "ENTITY_ZOMBIE_PIGMAN_ANGRY"),
-        ZOMBIE_PIG_DEATH("ZOMBIE_PIG_DEATH", "ENTITY_ZOMBIE_PIG_DEATH", "ENTITY_ZOMBIE_PIGMAN_DEATH"),
-        ZOMBIE_PIG_HURT("ZOMBIE_PIG_HURT", "ENTITY_ZOMBIE_PIG_HURT", "ENTITY_ZOMBIE_PIGMAN_HURT"),
+        ZOMBIE_PIG_IDLE("ZOMBIE_PIG_IDLE", "ENTITY_ZOMBIE_PIG_AMBIENT", "ENTITY_ZOMBIE_PIGMAN_AMBIENT", "ENTITY_ZOMBIFIED_PIGLIN_AMBIENT"),
+        ZOMBIE_PIG_ANGRY("ZOMBIE_PIG_ANGRY", "ENTITY_ZOMBIE_PIG_ANGRY", "ENTITY_ZOMBIE_PIGMAN_ANGRY", "ENTITY_ZOMBIFIED_PIGLIN_ANGRY"),
+        ZOMBIE_PIG_DEATH("ZOMBIE_PIG_DEATH", "ENTITY_ZOMBIE_PIG_DEATH", "ENTITY_ZOMBIE_PIGMAN_DEATH", "ENTITY_ZOMBIFIED_PIGLIN_DEATH"),
+        ZOMBIE_PIG_HURT("ZOMBIE_PIG_HURT", "ENTITY_ZOMBIE_PIG_HURT", "ENTITY_ZOMBIE_PIGMAN_HURT", "ENTITY_ZOMBIFIED_PIGLIN_HURT"),
         DIG_WOOL("DIG_WOOL", "BLOCK_CLOTH_BREAK", "BLOCK_WOOL_BREAK"),
         DIG_GRASS("DIG_GRASS", "BLOCK_GRASS_BREAK"),
         DIG_GRAVEL("DIG_GRAVEL", "BLOCK_GRAVEL_BREAK"),
@@ -245,10 +244,16 @@ public class Sounds {
             for (String name : versionDependentNames) {
                 try {
                     return cached = org.bukkit.Sound.valueOf(name);
-                } catch (
-                    IllegalArgumentException ignore2) {
-                    // try next
+                } catch (IllegalArgumentException ignore2) {
+                    var xs = com.cryptomorin.xseries.XSound.of(name);
+                    if (xs.isPresent() && xs.get().get() != null) {
+                        return cached = xs.get().get();
+                    }
                 }
+            }
+            var xs = com.cryptomorin.xseries.XSound.of(this.name());
+            if (xs.isPresent() && xs.get().get() != null) {
+                return cached = xs.get().get();
             }
             throw new IllegalArgumentException("Found no valid sound name for " + this.name());
         }

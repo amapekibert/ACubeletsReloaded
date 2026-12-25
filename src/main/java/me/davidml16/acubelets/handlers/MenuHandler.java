@@ -71,23 +71,21 @@ public class MenuHandler {
         if (menu == null) return;
 
         event.setCancelled(true);
+        if(main.getPluginHandler().isReloading())return;
 
         ClickType click = event.getClick();
 
         if (event.getRawSlot() == -999) {
             player.updateInventory();
-            System.out.println("NAH");
             return;
         }
 
         if (click == ClickType.NUMBER_KEY || click == ClickType.DOUBLE_CLICK) {
-            System.out.println("NAH 2");
             scheduleInventoryCleanup(player);
             return;
         }
 
-        System.out.println("SOLLTE");
-        menu.OnMenuClick(event);
+        me.davidml16.acubelets.localization.Text.withViewer(player,()->menu.OnMenuClick(event));
 
         if (click == ClickType.SHIFT_LEFT || click == ClickType.SHIFT_RIGHT)
             scheduleInventoryCleanup(player);
@@ -101,7 +99,7 @@ public class MenuHandler {
 
         menu.OnMenuClosed();
         cleanupAcubeletsFromPlayer(player);
-        openedMenus.remove(player.getUniqueId());
+        openedMenus.remove(player.getUniqueId(),menu);
     }
 
     public void handleMenuDrop(Player player, PlayerDropItemEvent event) {
@@ -110,24 +108,31 @@ public class MenuHandler {
 
     public void reloadAllMenus(Player player, Class<? extends Menu> menuClass) {
         Menu menu = getOpenedMenu(player);
-        if (menu != null && menu.getClass().equals(menuClass)) menu.reloadMyMenu();
+        if (menu != null && menu.getClass().equals(menuClass)) {
+            if (org.bukkit.Bukkit.isOwnedByCurrentRegion(player)) menu.reloadMyMenu();
+            else scheduleReload(menu);
+        }
     }
 
     public void reloadAllMenus(Class<? extends Menu> menuClass) {
         openedMenus.values().stream()
                 .filter(m -> m.getClass().equals(menuClass))
-                .forEach(Menu::reloadMyMenu);
+                .forEach(this::scheduleReload);
     }
 
     public void reloadAllMenus() {
-        openedMenus.values().forEach(Menu::reloadMyMenu);
+        openedMenus.values().forEach(this::scheduleReload);
     }
 
+    private void scheduleReload(Menu menu) {
+        var player=menu.getOwner();
+        player.getScheduler().run(main, task->{if(getOpenedMenu(player)==menu) menu.reloadMyMenu();},null);
+    }
     private void scheduleInventoryCleanup(Player player) {
-        main.getServer().getScheduler().runTaskLater(main, () -> {
+        player.getScheduler().runDelayed(main, task -> {
             cleanupAcubeletsFromPlayer(player);
             player.updateInventory();
-        }, 1L);
+        }, null, 1L);
     }
 
     private void cleanupAcubeletsFromPlayer(Player player) {

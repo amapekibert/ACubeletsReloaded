@@ -1,5 +1,6 @@
 package me.davidml16.acubelets.events;
 
+import me.davidml16.acubelets.utils.RegionTasks;
 import io.github.bananapuncher714.nbteditor.NBTEditor;
 import me.davidml16.acubelets.Main;
 import org.bukkit.Bukkit;
@@ -34,7 +35,7 @@ public class Event_Block implements Listener {
 
 		if (player == null) return;
 
-		Bukkit.getScheduler().runTaskLater(main, () -> player.updateInventory(), 20L);
+		RegionTasks.entityLater(main, player, () -> player.updateInventory(), 20L);
 
 	}
 

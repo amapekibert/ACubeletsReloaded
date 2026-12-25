@@ -59,7 +59,7 @@ public class Cubelet {
 
     public void setExpire(Long expire) { this.expire = expire; }
 
-    public CubeletType getCubeletType() { return cubeletType; }
+    public CubeletType getCubeletType() { CubeletType current=Main.get().getCubeletTypesHandler().getTypeBydId(type);return current==null?cubeletType:current; }
 
     public void setCubeletType(CubeletType cubeletType) { this.cubeletType = cubeletType; }
 

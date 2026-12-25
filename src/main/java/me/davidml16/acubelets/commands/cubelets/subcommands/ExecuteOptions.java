@@ -16,12 +16,12 @@ public class ExecuteOptions {
     public boolean executeCommand(CommandSender sender, String label, String[] args) {
 
         if (!(sender instanceof Player)) {
-            sender.sendMessage(Utils.translate("&cThe commands only can be use by players!"));
+            main.getLanguageHandler().send(sender,"Admin.PlayerOnly");
             return true;
         }
 
         if (!main.playerHasPermission((Player) sender, "acubelets.admin")) {
-            sender.sendMessage(main.getLanguageHandler().getMessage("Commands.NoPerms"));
+            main.getLanguageHandler().send(sender,"Commands.NoPerms");
             return false;
         }
 

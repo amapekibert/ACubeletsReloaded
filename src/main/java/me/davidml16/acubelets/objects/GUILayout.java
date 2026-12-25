@@ -11,6 +11,21 @@ import java.util.List;
 
 public class GUILayout {
 
+    private Player viewer;
+    public GUILayout localized(Main main,String layout,Player player) {
+        var copy=new GUILayout(new HashMap<>(messages),new HashMap<>(messageList));
+        copy.viewer=player;
+        for(String key:messages.keySet()) {
+            if(!(key.endsWith(".Name") || key.endsWith(".Title") || key.endsWith(".NoAfford") || key.endsWith(".NoneExpiration") || key.contains(".Messages.") || key.contains(".Ingredient.") || key.contains(".Status."))) continue;
+            Object v=main.getLanguageHandler().value(player,"GUI."+layout+"."+key);
+            if(v instanceof String text) copy.messages.put(key,text);
+        }
+        for(String key:messageList.keySet()) {
+            Object v=main.getLanguageHandler().value(player,"GUI."+layout+"."+key);
+            if(v instanceof List<?> list) copy.messageList.put(key,list.stream().filter(String.class::isInstance).map(String.class::cast).toList());
+        }
+        return copy;
+    }
     private HashMap<String, String> messages;
     private HashMap<String, List<String>> messageList;
 
@@ -44,7 +59,7 @@ public class GUILayout {
     }
 
     public String getMessage(String path) {
-        return Utils.translate(messages.get("Layout." + path));
+        return me.davidml16.acubelets.localization.Text.markup(viewer,messages.get("Layout." + path));
     }
 
     public boolean getBoolean(String path) { return Boolean.parseBoolean(messages.get("Layout." + path)); }
@@ -53,19 +68,19 @@ public class GUILayout {
 
     public List<String> getMessageList(String message) {
         List<String> lines = new ArrayList<>();
-        for(String line : messageList.get("Layout." + message)) {
-            lines.add(Utils.translate(line));
+        for(String line : messageList.getOrDefault("Layout." + message,List.of())) {
+            lines.add(me.davidml16.acubelets.localization.Text.markup(viewer,line));
         }
         return lines;
     }
 
     public List<String> getMessageListPlaceholders(Player player, String message) {
         List<String> lines = new ArrayList<>();
-        for(String line : messageList.get("Layout." + message)) {
+        for(String line : messageList.getOrDefault("Layout." + message,List.of())) {
             if(!Main.get().isSetting("placeholderapi"))
-                lines.add(Utils.translate(line));
+                lines.add(me.davidml16.acubelets.localization.Text.markup(viewer,line));
             else
-                lines.add(Utils.translate(PlaceholderAPI.setPlaceholders(player, line)));
+                lines.add(me.davidml16.acubelets.localization.Text.markup(player,PlaceholderAPI.setPlaceholders(player, line)));
         }
         return lines;
     }

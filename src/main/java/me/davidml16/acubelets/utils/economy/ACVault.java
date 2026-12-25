@@ -27,6 +27,8 @@ public class ACVault implements ACEconomy {
         this.economy.withdrawPlayer(player, amount);
     }
 
+    public boolean withdraw(Player player,double amount){return economy!=null&&Double.isFinite(amount)&&amount>=0&&economy.withdrawPlayer(player,amount).transactionSuccess();}
+    public boolean deposit(Player player,double amount){return economy!=null&&Double.isFinite(amount)&&amount>=0&&economy.depositPlayer(player,amount).transactionSuccess();}
     @Override
     public ACEconomy setup() {
         if (Bukkit.getServer().getPluginManager().getPlugin("Vault") == null) return null;

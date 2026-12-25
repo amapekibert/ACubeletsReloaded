@@ -1,15 +1,4 @@
-# 
-# 
-# This is the messsages file.
-# You can change any messages that are in this file
-# 
-# If you want to reset a message back to the default,
-# delete the entire line the message is on and restart the server.
-# 	
-#
-
-Prefix: '&6&lACubelets &l&o&f>>&r'
-
+Prefix: <gold><bold>ACubelets <bold><italic><reset><white>>><reset>
 Times:
   Days: days
   Day: day
@@ -19,97 +8,869 @@ Times:
   Minute: minute
   Seconds: seconds
   Second: second
-
 Commands:
-  NoPerms: '%prefix% &cYou dont have permissions to use this command!'
-  Reload: '%prefix% &aPlugin reloaded with no errors!'
+  NoPerms: '%prefix% <reset><red>You dont have permissions to use this command!'
+  Reload: '%prefix% <reset><green>Plugin reloaded with no errors!'
   Balance:
-    Cubelets: '&aYou actually have &6%cubelets_available% &aCubelets to open!'
-    Points: '&aYou actually have &6%points_available% &aLoot Points!'
+    Cubelets: <green>You actually have <reset><gold>%cubelets_available% <reset><green>Cubelets to open!
+    Points: <green>You actually have <reset><gold>%points_available% <reset><green>Loot Points!
   Cubelets:
-    Give: '%prefix% &aGived &e%amount%x %cubelet% &ato &e%player%'
+    Give: '%prefix% <reset><green>Gived <reset><yellow>%amount%x %cubelet% <reset><green>to <reset><yellow>%player%'
     Remove:
-      Removed: '%prefix% &aRemoved &e%amount%x %cubelet% &afrom &e%player%'
-      NoBalance: '%prefix% &6%player% &cdoes not have &6%amount%x %cubelet%&c. Currently balance: &6%balance%'
-    Clear: '%prefix% &aCleared cubelets from &6%player%'
+      Removed: '%prefix% <reset><green>Removed <reset><yellow>%amount%x %cubelet% <reset><green>from <reset><yellow>%player%'
+      NoBalance: '%prefix% <reset><gold>%player% <reset><red>does not have <reset><gold>%amount%x %cubelet%<reset><red>. Currently balance: <reset><gold>%balance%'
+    Clear: '%prefix% <reset><green>Cleared cubelets from <reset><gold>%player%'
     Gift:
-      Yourself: '%prefix% &cYou can not gift yourself cubelets!'
-      Gifted: '%prefix% &aGifted &e%amount%x %cubelet% &ato &e%player%'
-      Received: '%prefix% &aReceived &e%amount%x %cubelet% &afrom &e%player%'
+      Yourself: '%prefix% <reset><red>You can not gift yourself cubelets!'
+      Gifted: '%prefix% <reset><green>Gifted <reset><yellow>%amount%x %cubelet% <reset><green>to <reset><yellow>%player%'
+      Received: '%prefix% <reset><green>Received <reset><yellow>%amount%x %cubelet% <reset><green>from <reset><yellow>%player%'
     GiveKey:
-      Give: '%prefix% &aGived &e%amount%x %cubelet% key(s) &ato &e%player%'
-      Received: '%prefix% &aReceived &e%amount%x %cubelet% key(s)'
+      Give: '%prefix% <reset><green>Gived <reset><yellow>%amount%x %cubelet% key(s) <reset><green>to <reset><yellow>%player%'
+      Received: '%prefix% <reset><green>Received <reset><yellow>%amount%x %cubelet% key(s)'
     Info:
-      NotHave: '%prefix% &6&l%player% &cnot have any cubelets'
+      NotHave: '%prefix% <reset><gold><bold>%player% <reset><red>not have any cubelets'
       Have:
-        Header: '%prefix% &6&l%player% &ahas the following cubelets:'
-        List: ' &7- %cubelet% &7x%amount%'
+        Header: '%prefix% <reset><gold><bold>%player% <reset><green>has the following cubelets:'
+        List: ' <reset><gray>- %cubelet% <reset><gray>x%amount%'
   Points:
-    Give: '%prefix% &aGived &e%amount%x Points &ato &e%player%'
-    Set: '%prefix% &aSetted &e%amount%x Points &ato &e%player%'
+    Give: '%prefix% <reset><green>Gived <reset><yellow>%amount%x Points <reset><green>to <reset><yellow>%player%'
+    Set: '%prefix% <reset><green>Setted <reset><yellow>%amount%x Points <reset><green>to <reset><yellow>%player%'
     Remove:
-      Removed: '%prefix% &aRemoved &e%amount%x Points &afrom &e%player%'
-      NoBalance: '%prefix% &6%player% &cdoes not have &6%amount%x Points&c. Currently balance: &6%balance%'
-    Info: '%prefix% &6&l%player% &ahas &6%amount% &aPoints.'
-
+      Removed: '%prefix% <reset><green>Removed <reset><yellow>%amount%x Points <reset><green>from <reset><yellow>%player%'
+      NoBalance: '%prefix% <reset><gold>%player% <reset><red>does not have <reset><gold>%amount%x Points<reset><red>. Currently balance: <reset><gold>%balance%'
+    Info: '%prefix% <reset><gold><bold>%player% <reset><green>has <reset><gold>%amount% <reset><green>Points.'
 Admin:
+  MachineRemoved: '%prefix% <green>Machine removed at <yellow>%x%, %y%, %z%<green>.'
+  TransactionFailed: '%prefix% <red>The operation failed. Check the server log.'
+  TransactionBusy: '%prefix% <yellow>Another operation is in progress. Try again.'
+  TypeCreated: '%prefix% <green>Case type <yellow>%id%<green> created: %name%'
+  TypeRemoved: '%prefix% <green>Case type <yellow>%id%<green> removed.'
+  MissingCaseType: '%prefix% <red>The case type does not exist.'
+  InvalidCaseTypeId: '%prefix% <red>The case type ID cannot start with a digit.'
+  MachineCreated: <green>Machine created.
+  ProfileLoadFailed: <red>Your profile could not be loaded. Reconnect to try again.
+  ReloadBusy: <yellow>Reload is busy or an operation is still active. Retry after it finishes.
+  ReloadFailed: <red>Reload failed. Check the server log.
   Cubelet:
     Setup:
       TypeIcon:
-        ErrorHoldCorrectItem: '%prefix% &cYou must hold an item in your hand!'
-
+        ErrorHoldCorrectItem: '%prefix% <reset><red>You must hold an item in your hand!'
+  Usage: '%prefix% <red>Usage: /%args%'
+  PlayerMissing: '%prefix% <red>This player does not exist in the database.'
+  PositiveAmount: '%prefix% <red>Amount must be greater than zero.'
+  NonnegativeAmount: '%prefix% <red>Amount must be zero or greater.'
+  InvalidArgument: '%prefix% <red>Invalid argument. Use /%args% help.'
+  PlayerOnly: <red>Only players can use this command.
+  TypeMissing: '%prefix% <red>This case type does not exist.'
+  TypeExists: '%prefix% <red>This case type already exists.'
+  TypeInvalid: '%prefix% <red>Invalid case type ID.'
+  MachineExists: '%prefix% <red>A machine already exists at this location.'
+  MachineMissing: '%prefix% <red>No machine exists at this location.'
+  MachineBlock: '%prefix% <red>A machine must be placed on a block.'
+  PlayerOffline: '%prefix% <red>Player %args% is offline.'
+  RankActionbar: <white>Player <gold>%player%</gold> received <reset>%reward%
+  ProfileLoading: <red>Your profile is still loading. Try again.
+  MenuChangeHologramHeighta: <green>Change hologram height
+  MenuModifyIdleAnimationa: <green>Modify idle animation
+  MenuChangeDirectiona: <green>Change direction
+  MenuRemoveCubeletMachinec: <red>Remove cubelet machine
+  MenuMachineEditor: Machine editor
+  MenuPreviousPagea: <green>Previous page
+  MenuBackToConfiga: <green>Back to config
+  MenuBackToAnimationsa: <green>Back to animations
+  MenuToggleEnabledStatusa: <green>Toggle enabled status
+  MenuToggleRequirePermissiona: <green>Toggle require permission
+  MenuToggleOutlineParticlesa: <green>Toggle outline particles
+  MenuToggleFloorParticlesa: <green>Toggle floor particles
+  MenuToggleAroundParticlesa: <green>Toggle around particles
+  MenuChangeAnimationIcona: <green>Change animation icon
+  MenuChangeAnimationDisplayNamea: <green>Change animation display name
+  MenuBackToOptionsa: <green>Back to options
+  MenuOptionsMenua: <green>Options menu
+  MenuAnimationsa: <green>Animations
+  MenuCraftinga: <green>Crafting
+  MenuComingSoon4l: <dark_red><bold>Coming soon...
+  MenuClosea: <green>Close
+  MenuNextPagea: <green>Next page
+  MenuAnyTypeCreatedc: <red>Any type created
+  MenuCubeletTypes: Cubelet Types
+  MenuCubeletTypeIcona: <green>Cubelet type icon
+  MenuCubeletTypeNamea: <green>Cubelet type name
+  MenuCubeletKeya: <green>Cubelet key
+  MenuRaritiesa: <green>Rarities
+  MenuRewardsa: <green>Rewards
+  MenuSettingsa: <green>Settings
+  MenuReloadConfigurationc: '<red>Reload configuration '
+  MenuBacka: <green>Back
+  GiftFailed: <red>Gift failed. Cases may no longer be available.
+  MachineBusy: '%prefix% <red>This machine is currently in use.'
 Cubelet:
+  RewardRecovered: '%prefix% <green>Your saved reward has been delivered.'
+  RewardPending: '%prefix% <yellow>Your reward is saved and will be delivered automatically when you are online and have enough inventory space.'
+  KeyRefunded: '%prefix% <green>Your physical key has been returned.'
+  KeyReconciliation: '%prefix% <red>The key transaction needs administrator reconciliation.'
   LoginReminder:
-    - ''
-    - '&6%player% &ayou still have &6%amount% &acubelets to open!'
-    - ''
+  - ''
+  - <gold>%player% <reset><green>you still have <reset><gold>%amount% <reset><green>cubelets to open!
+  - ''
   BoxInUse:
-    Me: '&cYou already opening a Cubelet here!'
-    Other: '&6%player% &cis already opening a Cubelet at this machine!'
+    Me: <red>You already opening a Cubelet here!
+    Other: <gold>%player% <reset><red>is already opening a Cubelet at this machine!
   Reward:
-    Broadcast: '%prefix% &6&l%player% &agot &l%reward% &ain &6%cubelet%'
+    Broadcast: '%prefix% <reset><gold><bold>%player% <reset><green>got <bold>%reward% <reset><green>in <reset><gold>%cubelet%'
     New:
-      - ''
-      - '%center%%cubelet_type% Loot'
-      - '%center%&5You found: &a%reward_name%'
-      - '%center%&5Rarity: %reward_rarity%'
-      - ''
+    - ''
+    - '%center%%cubelet_type% Loot'
+    - '%center%<reset><dark_purple>You found: <reset><green>%reward_name%'
+    - '%center%<reset><dark_purple>Rarity: %reward_rarity%'
+    - ''
     Duplicate:
-      - ''
-      - '%center%%cubelet_type% Loot'
-      - '%center%&5You found: &a%reward_name%'
-      - '%center%&5Rarity: %reward_rarity%'
-      - '%center%&5Duplicate item reward: &a%points% Loot Points'
-      - ''
+    - ''
+    - '%center%%cubelet_type% Loot'
+    - '%center%<reset><dark_purple>You found: <reset><green>%reward_name%'
+    - '%center%<reset><dark_purple>Rarity: %reward_rarity%'
+    - '%center%<reset><dark_purple>Duplicate item reward: <reset><green>%points% Loot Points'
+    - ''
   NoCubelets:
-    - ''
-    - '%center%&aYou can buy Cubelets on our store &c&lHERE&a!'
-    - '%center%&6https://example.com'
-    - ''
-
+  - ''
+  - '%center%<reset><green>You can buy Cubelets on our store <reset><red><bold>HERE<reset><green>!'
+  - '%center%<reset><gold>https://example.com'
+  - ''
+  KeyRefundQueued: '%prefix% <yellow>Your key is waiting to be returned when you have inventory space.'
 Holograms:
   CubeletAvailable:
-    - '&e&lCubelet Machine'
-    - '&dClick to open'
-    - '%blink%%cubelets_available% Cubelets'
+  - <yellow><bold>Cubelet Machine
+  - <light_purple>Click to open
+  - '%blink%%cubelets_available% Cubelets'
   NoCubeletAvailable:
-    - '&e&lCubelet Machine'
-    - '&dClick to open'
+  - <yellow><bold>Cubelet Machine
+  - <light_purple>Click to open
   Reward:
     New:
       Me:
-        - '&aYou found'
-        - '&e&l%reward_name%'
-        - '&5Rarity: %reward_rarity%'
-        - '%reward_icon%'
-      Other:
-        - '&a%player% found'
-        - '&e&l%reward_name%'
-        - '&5Rarity: %reward_rarity%'
-        - '%reward_icon%'
-    Duplicate:
-      - '&b&lDUPLICATE'
-      - '&6+%points% Loot Points'
-      - '&e&l%reward_name%'
-      - '&5Rarity: %reward_rarity%'
+      - <green>You found
+      - <yellow><bold>%reward_name%
+      - '<dark_purple>Rarity: %reward_rarity%'
       - '%reward_icon%'
+      Other:
+      - <green>%player% found
+      - <yellow><bold>%reward_name%
+      - '<dark_purple>Rarity: %reward_rarity%'
+      - '%reward_icon%'
+    Duplicate:
+    - <aqua><bold>DUPLICATE
+    - <gold>+%points% Loot Points
+    - <yellow><bold>%reward_name%
+    - '<dark_purple>Rarity: %reward_rarity%'
+    - '%reward_icon%'
+AdminUI:
+  Unset: "not set"
+  BooleanTrue: "True"
+  BooleanFalse: "False"
+  NumberRange: "Enter a number between %min% and %max%!\n "
+  NoChoice: "- No\n "
+  CubeletsCommandDescription: "Manage cubelets"
+  PointsCommandDescription: "Manage loot points"
+  F00190cde2cb8: ' <reset><gray>inventory to add it. '
+  F010d8433539a: ' <reset><gray>animation settings. '
+  F025d91990494: ' <reset><green>from rarities of cubelet type <reset><yellow>'
+  F03cefc068100: '<reset><yellow>Left-Click » <reset><green>Remove item '
+  F03d9e67bede8: <reset><green>Enabled
+  F0510d69780bf: ' <reset><gray>and opening icon setup '
+  F0635a653e0de: ' <reset><gray>click on new rarity '
+  F06820f208a2f: "- Save and exit\n "
+  F084a16c3c124: '<reset><yellow>Click to create a new reward '
+  F0923ae5eeacc: '<reset><yellow>Shift-Left-Click » <reset><green>Edit reward properties '
+  F09b3af78363d: ' <reset><gray>Choose 1 to rename cubelet type '
+  F0a507898ebbc: ' <reset><gray>to begin reward setup. '
+  F0a98cc321c81: ' <reset><gray>Particle: <reset><gold>'
+  F0ac67918e791: "  Enter cubelet type name, \"cancel\" to return.\n\n "
+  F0be8382bc348: ' <reset><gray>Bypass Duplication: <reset><gold>'
+  F0d8f7cac09b8: "\n  CUBELET TYPE ICON MENU\n "
+  F0d9c4c5c6b48: 'Enable animation '
+  F0e9916903421: ' <reset><gray>to begin rarity setup. '
+  F0f9bb50523a4: '<reset><yellow>Middle-Click » <reset><green>Loot Points ingredient '
+  F10c846bee8b3: "  Enter reward name, \"cancel\" to return.\n\n "
+  F125cadd749e2: ' <reset><green>You added a new ingredient for cubelet <reset><yellow>'
+  F1366471c47c3: ' <reset><gray>Ingredients: '
+  F15dd94b57edd: ' <reset><gray>show particles around the box. '
+  F16dfa2f8e486: '<reset><yellow>Left-Click » <reset><green>Edit commands '
+  F171a72ab3353: '- Bypass Duplication: '
+  F17498536f8ac: ' <reset><gray>items added. '
+  F193bb5091e13: "  Enter required amount, \"cancel\" to return.\n\n "
+  F19fba03e5e0c: '- Set craft icon slot ('
+  F1bc1473b1a59: ' <reset><gray>Click the rarity item '
+  F1c89e578557b: "  Edit reward name, \"cancel\" to return.\n\n "
+  F1d6ef0cc4f08: ' <reset><gray>Click an item from your '
+  F1d875b5674aa: ' <reset><green>Template ''<reset><gold>'
+  F1e85d70c07d5: '- Set reward command ('
+  F20ec2675506c: ' <reset><gray>chance cubelet animation. '
+  F213d9d419a78: ' <reset><gray>Cubelet: <reset><gold>'
+  F22608e2ff4ee: "  Enter mineskin direct link, \"cancel\" to return.\n\n "
+  F22e63a7c7d3c: ' <reset><gray>Toggle if the animation is '
+  F2330aca56a43: '<reset><yellow>Right-Click » <reset><green>Edit command '
+  F256b3145e332: "  You need to setup amount to save craft!\n  Write anything to continue\n "
+  F259fc34990e3: '<reset><yellow>Right-Click » <reset><green>Edit items '
+  F25c5d619056f: "  Enter reward command, \"cancel\" to return.\n  Available variables: %player%\n\n "
+  F25ce0fdfde75: "\n  CUBELET COMMAND REWARD EDITOR MENU\n"
+  F25efe277b16a: "  Enter required cubelet, \"cancel\" to return.\n  Available cubelets: "
+  F264d595d63bb: <reset><green>Create new ingredient
+  F266b2bef3511: "  Enter reward permission, \"cancel\" to return.\n\n "
+  F267f88e44eaa: "  Edit rarity chance, \"cancel\" to return.\n  Range: 0 to 100\n\n "
+  F27b3b978aeab: "- Player UUID\n "
+  F288852a17490: '<reset><yellow>Left-Click » <reset><green>Edit ingredient '
+  F28b89229e504: '<reset><yellow>Left-Click » <reset><green>Cubelet ingredient '
+  F2afae1781991: ' <reset><gray>Reload configuration to '
+  F2b191330b40a: ' <reset><gray>You dont have any '
+  F2b221e9f5cba: "  Enter rarity duplicate points range, \"cancel\" to return.\n  Format: min-max. Example: 50-450\n\n "
+  F2c21fba7cea7: '- Set rarity name ('
+  F2d626574a451: ' reload, to load it'
+  F2dd95deddb0f: ' <reset><green>with the name <reset><yellow>'
+  F2e25e9a85ee4: ' <reset><gray>Change the display name '
+  F2ee3b71bf934: ' <reset><green>You removed rarity <reset><yellow>'
+  F2ef60acef806: "  Edit rarity duplicate points range, \"cancel\" to return.\n  Format: min-max. Example: 50-450\n\n "
+  F2f00dc336053: ' <reset><gray>Slot: <reset><gold>'
+  F30498364dea8: ' <reset><gray>Only for some animations. '
+  F30be5960100c: '<reset><yellow>Click to disable! '
+  F314dc0ee1890: ' <reset><gray>Permissions: <reset><gold>'
+  F34615e03a73b: "  Enter rarity chance, \"cancel\" to return.\n  Range: 0 to 100\n\n "
+  F34e5087a7820: "  That's not a valid number!\n "
+  F34fbf96c3d53: ' <reset><gray>show particles in the floor. '
+  F35a9cf95e1b0: "\n  CUBELET INGREDIENT (MONEY) CREATION MENU\n"
+  F36afb186d830: ' <reset><red>Amount to give need to be more than 0!'
+  F37af097d86cf: ' <reset><gray>Chance: <reset><gold>'
+  F38d8fa9d7398: <reset><gray>East
+  F38dadc831c33: '<reset><yellow>Click reload cubelets! '
+  F3975bb1fba2c: '<reset><yellow>Click to setup '
+  F3bc528453daa: '- Set rarity duplicate points range ('
+  F3c1ab35258e0: ' <reset><gray>Rewards: <reset><gold>'
+  F3c3f996eb190: '- Edit reward rarity ('
+  F3d6a746551ac: "  Edit reward command, \"cancel\" to return.\n  Available variables: %player%\n\n "
+  F3dbf8676946f: ' <reset><green>You removed reward <reset><yellow>'
+  F3f05d6d8711c: ' <reset><red>Amount to remove need to be more than 0!'
+  F3fd266351f96: ' <reset><green>You edited rarity <reset><yellow>'
+  F4008b329a915: "  Choose the option: \n"
+  F406c3ce44b0b: <reset><yellow>West
+  F408410f8dd00: ' <reset><green>Available templates: <reset><yellow>'
+  F40d78efdf3e6: "  You need to setup cubeletType and Amount to save craft!\n  Write anything to continue\n "
+  F414cf160ebd0: ' <reset><green>Saved data of cubelet type <reset><yellow>'
+  F41f111d23f74: '  The value must be between '
+  F4269fe44378d: "\n  CUBELET COMMAND REWARD CREATION MENU\n"
+  F4316ab514252: "\n  CUBELET INGREDIENT (CUBELET) CREATION MENU\n"
+  F436a5b7b8ebe: '<reset><yellow>Click to change key item! '
+  F43983be98c15: ' <reset><gray>Open cubelets by '
+  F43c8d7792f3b: ' <reset><gray>Click items of your. '
+  F44923142b0a9: ' <reset><gray>Type: <reset><gold>'
+  F44ce783cc8d6: '- Edit reward permission ('
+  F45e65253f6ab: ' <reset><gray>Animation: <reset><gold>'
+  F45fed746d772: '- Edit crafted cubelet ('
+  F47d5f615db20: '- Bypass duplication system ('
+  F487971bd6e6d: '- Save
+
+    '
+  F487c5333c1e2: "  You need to setup cubeletType and Slot to save craft!\n  Write anything to continue\n "
+  F498071501469: ' <reset><gray>click on new reward '
+  F4a09a561f959: ' <reset><gray>Rarities: <reset><gold>'
+  F4b41f01393e9: ' <reset><gray>- Cubelet type key '
+  F4bdef53049a9: Crafting editor | Crafts
+  F4cbc00cd4832: '<reset><yellow>Right-Click » <reset><green>Money ingredient '
+  F4d35033c6cb5: ' <reset><gray>- Cubelet type name '
+  F4f8e3fd36f76: ' <reset><red>You leave type setup menu!'
+  F4fbe43dfe42f: <reset><yellow>Right Click » <reset><green>Decrease height
+  F508408d2fb43: ' <reset><gray>in the GUI to remove it. '
+  F50a0ba8b4613: '%reward% | Items'
+  F52e3f4795be5: ' <reset><gray>Display Name: <reset><gold>'
+  F5301e6b2c54d: "  Enter player name, \"cancel\" to return.\n\n "
+  F541f9164fb9a: ' <reset><gray>Open animations gui to '
+  F5477214dc015: ' <reset><gray>Click on the chest '
+  F552599ca7efa: ' <reset><green>You edited ingredient for cubelet <reset><yellow>'
+  F57f90207fed7: ' <reset><green>without errors!'
+  F587745425aaa: <reset><red>Any ingredients created
+  F59c4028635be: ' type cannot start with a number, use for example ''normal''.'
+  F5a1ecd44057f: ' <reset><gray>change the icon. '
+  F5a4dd7381375: '%reward% | Commands'
+  F5b395c278984: ' <reset><green>Saved skull texture of cubelet type <reset><yellow>'
+  F5bc54a955f57: '- Exit and discard
+
+    '
+  F5e0fd20e4d8d: '%cubelet_type% | Animations'
+  F5e809894c32e: ' <reset><gray>Amount: <reset><gold>'
+  F5f86377a0a1c: '  Succesfully setup type key.'
+  F60f0a7a1d23a: "  Format: min-max\n "
+  F616096c03598: <reset><yellow>East
+  F61bb0a1e2935: '<reset><yellow>Right-Click » <reset><green>Edit ingredient '
+  F638373b32f5b: ' <reset><gray>Toggle if the animation '
+  F63ec55103a2c: "\n  CUBELET TYPE KEY MENU\n"
+  F64a9ae1cb1ed: '<reset><yellow>Click to open settings menu! '
+  F67b7a529a947: <reset><red>Any craft created
+  F68504e982fbe: "  Edit craft icon slot, \"cancel\" to return.\n  Range: 0 to "
+  F68b694a8e7ed: ' <reset><green>Please use /'
+  F68c269c6db92: ' <reset><green>Saved icon of cubelet type <reset><yellow>'
+  F697a58e256c6: "\n Are you sure you want to exit without saving?\n \n"
+  F6c57771de718: '<reset><yellow>Left-Click » <reset><green>Remove rarity '
+  F6df95b276d27: '<reset><yellow>Shift-Right-Click » <reset><green>Delete reward '
+  F6fcd76ca5d77: ' <reset><gray>Commands: <reset><gold>'
+  F7076f50e6a85: '%reward% | Permissions'
+  F70a86b848393: "\n  ANIMATION RENAME MENU\n"
+  F72f91b2bea8b: ' <reset><green>You added reward <reset><yellow>'
+  F737b1f990d19: "  AIR icon not allowed!\n "
+  F73d3d693d06c: ' <reset><gray>Rarity: <reset><gold>'
+  F73efb1d8d69d: ' <reset><gray>Status: '
+  F7426f7e33657: '- Edit required cubelet ('
+  F749e32077703: ' <reset><gray>to change some settings '
+  F750a981617ee: "  Enter rarity identificator, \"cancel\" to return.\n\n "
+  F751a32e01819: ' <reset><gray>a clicking a machine. '
+  F75b1e24c0556: ' <reset><gray>Open rewards gui and '
+  F75c9b9bd9ecc: "  You need to setup ID, NAME, RARITY, PERMISSION and ICON to save reward!\n  Write anything to continue\n "
+  F75f4f516a05c: ' <reset><gray>Height: <reset><gold>'
+  F768711850ee9: ' <reset><green>You edited craft for the cubelet <reset><yellow>'
+  F770955fedfc2: '<reset><yellow>Left-Click » '
+  F7878468989ba: "  Choose the option: \n "
+  F792f484d1204: "  Enter player uuid, \"cancel\" to return.\n\n "
+  F79cf942f2a1e: ' <reset><gray>update last changes made. '
+  F79f70324aa7e: ' <reset><gray>Permission: <reset><gold>'
+  F7b2775c182ab: <reset><green>Next page
+  F7beb17ea8d0e: ' <reset><red>This cubelet machine location no exists!'
+  F7d65c47b85d6: <reset><green>Create new rarity
+  F7dc2ffe7260b: <reset><gray>North
+  F7e81cddf5d5e: ' <reset><green>from permissions of cubelet type <reset><yellow>'
+  F7eaa2a97a69c: "  There is already a rarity with that ID, please change it and try again\n  Write anything to continue\n "
+  F7ed3647aaf31: "  Invalid number!\n "
+  F7ede8688a0b0: ' <reset><gray>crafting settings. '
+  F7f1583a314e5: '  Succesfully setup skull texture with method '
+  F7fab960db8c6: ' <reset><gray>Click on the anvil '
+  F804414555b03: <reset><yellow>South
+  F80a00991b70f: ' <reset><gray>to start rename menu '
+  F80ec692a0be1: ' <reset><gray>Name: <reset><gold>'
+  F81286cef82b7: "  Invalid Mineskin direct link!\n "
+  F8131d02a6975: ' <reset><gray>Click the rewards item '
+  F82033d13b503: '<reset><yellow>Click change skull texture! '
+  F832b6dfa81fe: ' <reset><gray>showed in some menus. '
+  F83a2b82aaab5: ' <reset><green>to items of reward <reset><yellow>'
+  F84cf23606d7d: ' <reset><green>from permissions of reward <reset><yellow>'
+  F84f9451801b4: <reset><green>Create new command
+  F856062f0043a: ' <reset><gray>Crafts created: '
+  F86182113e4e1: '  Succesfully setup reward icon.'
+  F8635659aeafc: "- Item in hand\n "
+  F86439e9487c2: 'Options | '
+  F87243f0019c9: ' <reset><gray>Command: <reset><gold>'
+  F8879fce90a8f: ' <reset><gray>commands added. '
+  F88f0b251a56d: <reset><yellow>North
+  F89aaa5abf8bb: ' <reset><green>from commands of cubelet type <reset><yellow>'
+  F89f6ec99f8ca: <reset><yellow>Right Click » <reset><green>Change particle
+  F8a28b76e3d05: ' <reset><gray>and crafting. '
+  F8a8a018d47de: ' <reset><green>to permissions of cubelet type <reset><yellow>'
+  F8aaafd8059a3: '- Change animation display name ('
+  F8ac5dd46b047: "  The crafted cubelet type not exists!\n  Write anything to continue\n "
+  F8b4c6958d87b: '- Edit rarity duplicate points range ('
+  F8b9137cf23d7: <reset><yellow>Click to change direction
+  F8bdbf9bf30f1: ' <reset><gray>Open crafting gui to '
+  F8e0217ac55d4: <reset><red>Any rarity created
+  F8f317e705810: '- Set required amount ('
+  F8f376493d41d: ' <reset><gray>Status: <reset><green>Enabled '
+  F8f85cd42b546: ' <reset><gray>- Cubelet type icon '
+  F90a95a8b70d4: '- Yes
+
+    '
+  F925d785bcdd5: <reset><green>' has been downloaded successfully
+  F92939a80e048: ' <reset><gray>icon clicking this item '
+  F92f991b0f80f: ' <reset><gray>craft created. '
+  F930d3951e08e: ' <reset><gray>change animations settings. '
+  F960c05b42b37: "  Edit reward rarity, \"cancel\" to return.\n  Available rarities: "
+  F961cd89f1cdb: '%cubelet_type% | Rewards'
+  F96d96007d1cf: "  Enter animation display name, \"cancel\" to return.\n\n "
+  F97073cd91756: "  That's not a valid option!\n "
+  F97241e1fffa9: "  Enter base64 texture string, \"cancel\" to return.\n\n "
+  F98335e4d8f4e: ' <reset><gray>reward created. '
+  F9bfd8638bc6f: ' <reset><gray>Icon: <reset><gold>'
+  F9ca5c97fe349: "  Toggle bypass duplication system, \"cancel\" to return.\n  Available parameters: true or false"
+  F9cf87bac2a75: ' <reset><green>Succesfully created '
+  F9d35638a2172: <reset><yellow>Left Click » <reset><green>Change animation
+  F9ebe3aefa6e0: ' <reset><gray>Here you can change '
+  F9f363c7802f0: <reset><red>Any items added
+  F9f7fa413524c: '- Set reward name ('
+  Fa091e4f57278: '<reset><yellow>Right-Click » <reset><green>Edit permission '
+  Fa0d6325733d1: ' <reset><gray>show particles outlining the box. '
+  Fa11c1bcae6ef: ' <reset><gray>holding a key in hand, '
+  Fa7099c833fc1: "  Color codes are not allowed!\n "
+  Fa7871bb1b647: ' <reset><green>to commands of cubelet type <reset><yellow>'
+  Fa8761b23532d: '<reset><yellow>Left-Click » <reset><green>Remove ingredient '
+  Fa8c4eecd0f02: '<reset><yellow>Click to config crafting! '
+  Fa9c9f0e32885: ' <reset><green>You added item <reset><yellow>'
+  Faa7e73329fdd: "\n  CUBELET REWARD EDITOR MENU\n"
+  Fabab4c9e4a66: "\n  CUBELET CRAFT EDITOR MENU\n"
+  Fabfb09884279: "  You need to setup NAME, RARITY and ICON to save reward!\n  Write anything to continue\n "
+  Facb74ce9b91d: "  Edit rarity name (You can use color codes), \"cancel\" to return.\n\n "
+  Facd94e666452: "  Enter craft icon slot, \"cancel\" to return.\n  Range: 0 to "
+  Fadd49477479e: '<reset><yellow>Middle-Click » <reset><green>Edit permissions '
+  Faeb34805a635: ' <reset><gray>Items: <reset><gold>'
+  Faf47cc1549d5: 'Animation '
+  Faf7af5529145: ' <reset><gray>type created. '
+  Fb0d38a5ee24f: ' <reset><green>You edited reward <reset><yellow>'
+  Fb137be873fa1: '- Edit rarity chance ('
+  Fb27e1ac8ce04: ' <reset><gray>bottom inventory to '
+  Fb297baf6ea8e: ' type doesn''t exists!'
+  Fb3a01fe158ed: '<reset><yellow>Right-Click » <reset><green>Edit craft '
+  Fb56f912d9280: <reset><yellow>Left Click » <reset><green>Increase height
+  Fb58fbf150591: "  You need to setup COMMAND to save command reward!\n  Write anything to continue\n "
+  Fb5aec86f37a1: ' <reset><green>Succesfully removed cubelet machine of'
+  Fb64474a2f6aa: '- Edit craft icon slot ('
+  Fb7c74f1d5df1: '  That''s not a valid option!
+
+    '
+  Fb7d80f641bc3: ' <reset><red>This template not exists'
+  Fb85e504c1001: '- Edit rarity name ('
+  Fb8e9c50a9956: "\n  CUBELET INGREDIENT (CUBELET) EDITOR MENU\n"
+  Fb938c2b1cd34: ' <reset><green>to rewards of cubelet type <reset><yellow>'
+  Fb963e7ee666f: Options | Animations
+  Fb977ea990c1d: Crafting editor | Ingredients
+  Fb98c2da45bd7: "  This reward rarity not exist, please change it and try again\n  Write anything to continue\n "
+  Fba6b24e1bf78: <reset><yellow>Click to remove this machine
+  Fbd54d3041f48: ' <reset><gray>rarity created. '
+  Fbe70f162def7: ' <reset><green>You removed <reset><yellow>'
+  Fbeb678a7dfe2: ' <reset><gray>enable, and visible in menus. '
+  Fbf788a9ca584: ' <reset><gray>Parent: <reset><gold>'
+  Fbfa465b2a0b0: "  Enter crafted cubelet, \"cancel\" to return.\n  Available cubelets: "
+  Fc154de5fbdae: <reset><red>Any rewards created
+  Fc1d1cdc34726: '- Set reward icon ''Item in Hand'' ('
+  Fc1f36688553c: ' <reset><gray>permissions added. '
+  Fc266fbb75842: ' <reset><green>You added craft for the cubelet <reset><yellow>'
+  Fc2a99c94b610: '- Set reward rarity ('
+  Fc4e7a3550d18: Options | Main
+  Fc5184f2587ce: '<reset><yellow>Click to config animations! '
+  Fc5e9020d2763: '<reset><yellow>Click to config rarities! '
+  Fc6646708381e: ' <reset><green>to rarities of cubelet type <reset><yellow>'
+  Fc797215eb75e: '- Edit required amount ('
+  Fc87efd4a9f25: "- Base64 String\n "
+  Fc898c4aa5d0b: ' <reset><green>You removed item <reset><yellow>'
+  Fc917d6b0cbb3: '%cubelet_type% | Rarities'
+  Fca61687a4bc3: "\n  CUBELET REWARD CREATION MENU\n"
+  Fca668c9a4755: <reset><red>Any commands added
+  Fca9e7b594724: "- Mineskin Direct Link\n "
+  Fcb7c863f2d01: '- Save and exit
+
+    '
+  Fcf7b69e874a2: "\n  CUBELET TYPE RENAME MENU\n"
+  Fd03abe5a7460: '<reset><yellow>Click to rename cubelet! '
+  Fd1133edd8d09: '<reset><yellow>Middle-Click » <reset><green>Remove craft '
+  Fd1363e977b4b: '- Edit type key ''Item in Hand'' ('
+  Fd259e0729a16: ' <reset><green>Saved key of cubelet type <reset><yellow>'
+  Fd267c797ed3d: "  Edit crafted cubelet, \"cancel\" to return.\n  Available cubelets: "
+  Fd26d0ae5b172: "\n  CUBELET INGREDIENT (LOOT POINTS) EDITOR MENU\n"
+  Fd2f8f6449928: "  You need to setup ID, NAME and CHANCE to save rarity!\n  Write anything to continue\n "
+  Fd3b84445ab45: "  You need to setup PERMISSION to save command reward!\n  Write anything to continue\n "
+  Fd4577eeebf96: ' <reset><gray>Expiration: <reset><gold>'
+  Fd67bd4980430: <reset><yellow>Middle Click » <reset><green>Reset height
+  Fd6911dde4466: <reset><red>Disabled
+  Fd6b0337e1a18: ' <reset><gray>Default: '
+  Fd6cb6a18fb0d: "- Exit and discard\n "
+  Fd72332c31de4: "\n  CUBELET PERMISSION REWARD EDITOR MENU\n"
+  Fd9d0618b29f1: "\n  CUBELET CRAFT CREATION MENU\n"
+  Fd9d40d2306a4: '<reset><yellow>Click to edit settings '
+  Fdbd9e74c570b: '- Set reward permission ('
+  Fdbf72ab10396: "\n  CUBELET RARITY CREATION MENU\n"
+  Fdc3bb535f0ab: "\n  CUBELET INGREDIENT (MONEY) EDITOR MENU\n"
+  Fdc8fe1816913: <reset><green>Create new permission
+  Fdd30fa54447f: '- Set crafted cubelet ('
+  Fde696e705987: '<reset><yellow>Left-Click » <reset><green>Remove command '
+  Fe1a8a6819f29: ' <reset><green>You added <reset><yellow>'
+  Fe24ac05caa0e: ' <reset><gray>Duplicate Points: <reset><gold>'
+  Fe3477fa7edb8: You are holding nothing!
+  Fe38fddd1ccc4: ' <reset><gray>Open rarities gui and '
+  Fe3bb7b6873cf: '- Rename cubelet type ('
+  Fe4996b9834cd: "  Enter reward rarity, \"cancel\" to return.\n  Available rarities: "
+  Fe4aea0933aa5: "- Player Name\n "
+  Fe50341135bbc: '- Set rarity ID ('
+  Fe6044b6b41b7: '<reset><yellow>Left-Click » <reset><green>Remove permission '
+  Fe608a558a902: <reset><yellow>Shift Click » <reset><green>Set default height to actual
+  Fe608b9b5f720: '- Set required cubelet ('
+  Fe6773ff3a25e: '%cubelet_type% | Settings'
+  Fe6f1566e1b87: "\n  CUBELET INGREDIENT (LOOT POINTS) CREATION MENU\n"
+  Fe7e5d9191ea1: '- Edit reward command ('
+  Fe80e95c9a3f6: <reset><green>Reward creator
+  Fe8e7bb56d130: ' <reset><gray>ingredients created. '
+  Fe957471442da: ' <reset><green>You added rarity <reset><yellow>'
+  Fe9f4268cce00: <reset><green>Create new craft
+  Fec8dab268ba8: '<reset><yellow>Click to config rewards! '
+  Fecf722e73325: '- Set rarity chance ('
+  Fed62ca1f9baf: ' <reset><gray>Status: <reset><red>Disabled '
+  Fefbc1a4d0d0e: ' <reset><green>Succesfully removed '
+  Ff0548cd54317: '- Edit reward name ('
+  Ff2d7309535dd: ' <reset><gray>Choose 2 to save and exit menu. '
+  Ff304ffb1eb47: ' <reset><gray>require permission to use it. '
+  Ff42c779d6c13: "  Enter rarity name (You can use color codes), \"cancel\" to return.\n\n "
+  Ff474d081e8a3: '%cubelet_type% | Configuration'
+  Ff484cc6c820f: ' <reset><green>You edited <reset><yellow>'
+  Ff56d68cb0d4e: '- Edit reward icon ''Item in Hand'' ('
+  Ff5da1e0bf167: <reset><red>Any permissions added
+  Ff67bcbe52dab: ' <reset><gray>You can change the '
+  Ff71a30fdacde: ' <reset><green>from commands of reward <reset><yellow>'
+  Ff7683e5b8203: "  Spaces are not allowed!\n "
+  Ff9668111eda6: ' <reset><green>from rewards of cubelet type <reset><yellow>'
+  Ff9d541882786: <reset><gray>South
+  Ffb3ec6e837b7: Item selected! Select 'Save and exit' to apply.
+  Ffb661c6cc3bc: '<reset><yellow>Left-Click » <reset><green>Edit ingredients '
+  Ffbd1409f1822: '<reset><yellow>Click to edit! '
+  Ffcf7a65977a9: '<reset><yellow>Right-Click » <reset><green>Remove ingredient '
+  Ffde9b7e7951f: "\n  CUBELET RARITY EDITOR MENU\n"
+  Ffe4bf5151497: '<reset><yellow>Click to enable! '
+  Ffe57e3462e09: "\n  CUBELET PERMISSION REWARD CREATION MENU\n"
+  Ffe6412e86af1: "  Edit reward permission, \"cancel\" to return.\n\n "
+  Fff61e746e5fb: <reset><gray>West
+  Fff70bea9ab49: '<reset><yellow>Right-Click » <reset><green>Edit rarity '
+  Fffcb5e3c26c8: ' <reset><green>from items of reward <reset><yellow>'
+TypeDefaults:
+  Description:
+  - <gray>A standard case containing basic rewards.
+  Available:
+  - '<dark_purple>Received: <green>%received% ago'
+  - '<dark_purple>Expires: <green>In %expires%'
+  - ''
+  - '%description%'
+  - ''
+  - <gold>Click to open.
+  Expired:
+  - '<dark_purple>Received: <green>%received% ago'
+  - '<dark_purple>Expires: <red>Expired'
+  - ''
+  - '%description%'
+  - ''
+  KeyName: '%type%<reset><gold> Key'
+  KeyLore:
+  - <dark_gray><italic>Visit a case machine to open this key.
+  - ''
+  - '<green><bold>Left-click: <reset><gold>Preview rewards'
+  - '<green><bold>Right-click: <reset><gold>Open key'
+  UnknownReward: <gray>Unknown reward
+
+Journal:
+  NoEffects: "<yellow>No individual reward effects are recorded (legacy or internal-only operation)."
+  EffectRow: "<gray>Step %step% | %kind% | %state% | %payload% | %detail%"
+  Verified: "<green>Verified result recorded or safe recovery completed. Check journal list for remaining effects."
+  RefundScan: "<yellow>Scanning for confirmed refunds. Use journal list to inspect results."
+  ItemPayload: "Serialized item (details unavailable)"
+  RecoveryUsage: "<yellow>Use journal effects [id], journal effect [id] [step] [observed-state] [APPLIED/NO_EFFECT] confirm, journal resume [id] confirm, journal reconcile [id] confirm, journal craft [id] [observed-state] [DEBITED/NOT_DEBITED/REFUNDED/NOT_REFUNDED] confirm, journal provider [id] confirm or journal retryrefunds confirm."
+  ConsoleOnly: "<red>This operation is available only in the server console."
+  Empty: "<green>No unresolved transactions."
+  Failed: "<red>Operation failed, is active, or its state changed. Check the journal."
+  Row: "<gray>%kind% <white>%id% <gray>player=%player% state=%state% detail=%detail%"
+  Resolved: "<green>Manual reconciliation recorded. No external effects were replayed."
+  Restored: "<green>Case restored or original key queued for return."
+  Usage: "<yellow>/%command% journal list | /%command% journal resolve [open/craft] [id] [state] confirm | /%command% journal restore [id] [state] confirm. Restore only after verifying the key was consumed or the reward/refund was not delivered."
+
+CommandUsage:
+  Usage1: "<gray> - <green>/%command% give [player] [amount]"
+  Usage2: "<gray> - <green>/%command% remove [player] [amount]"
+  Usage3: "<gray> - <green>/%command% set [player] [amount]"
+  Usage4: "<gray> - <green>/%command% info [player]"
+  Usage5: "<gray> - <green>/%command% gift [player]"
+  Usage6: "<gray> - <green>/%command% preview [typeID]"
+  Usage7: "<gray> - <green>/%command% history"
+  Usage8: "<gray> - <green>/%command% [give/remove] [player] [typeID] [amount]"
+  Usage9: "<gray> - <green>/%command% [info/clear] [player]"
+  Usage10: "<gray> - <green>/%command% givekey [player] [typeID] [amount]"
+  Usage11: "<gray> - <green>/%command% machine [create/remove/edit]"
+  Usage12: "<gray> - <green>/%command% type"
+  Usage13: "<gray> - <green>/%command% setup [typeID]"
+  Usage14: "<gray> - <green>/%command% options"
+  Usage15: "<gray> - <green>/%command% reload"
+
+GUI:
+  crafting:
+    Layout:
+      Title: Cubelet Crafting
+      NoAfford: <red>You cannot afford to craft this Cubelet yet!
+      Ingredients:
+        Ingredient:
+          Cubelet: <gray>- <reset><aqua>%name% <reset><gray>x%amount% %status%
+          Money: <gray>- <reset><aqua>%amount% Coins %status%
+          Points: <gray>- <reset><aqua>%amount% Loot Points %status%
+        Status:
+          Available: <green>✓
+          NotAvailable: <red>✗
+        Lore:
+        - '<dark_purple>Ingredients:'
+        - '%ingredients%'
+        - ''
+        - '%description%'
+        - ''
+        - <dark_gray><italic>Crafted Cubelets expire after
+        - <dark_gray><italic>2 weeks.
+        - ''
+        - <gold>Click to craft.
+      Items:
+        Points:
+          Name: <yellow><bold>Loot Points
+          Lore:
+          - '<dark_purple>You have: <reset><green>%points_available%'
+          - <gray>Loot points are given from finding
+          - <gray>duplicates inside of Cubelets, and
+          - <gray>can be crafted into Cubelets inside
+          - <gray>Cubelet Machines.
+        PlayerInfo:
+          Name: <yellow><bold>%player%
+          Lore:
+          - '<dark_purple>Cubelets: <reset><green>%acubelets_available%'
+          - '<dark_purple>Loot Points: <reset><green>%acubelets_points%'
+        Back:
+          Name: <blue>Back
+          Lore:
+          - <gray>Go back to the previous
+          - <gray>menu.
+  gift:
+    Layout:
+      Title: Gift Cubelets
+      Items:
+        Cubelet:
+          Name: <green>%cubelet_name%
+          Lore:
+          - '<dark_purple>Available: <reset><green>%cubelets_available%'
+          - ''
+          - <gold>Click to send this cubelets!
+        NextPage:
+          Name: <gold>Next page
+        PreviousPage:
+          Name: <gold>Previous page
+        Close:
+          Name: <blue>Close
+          Lore:
+          - <gray>Click to close
+          - <gray>this menu
+        Back:
+          Name: <blue>Back
+          Lore:
+          - <gray>Go back to the previous
+          - <gray>menu.
+  opencubelet:
+    Layout:
+      Title: Cubelets %current_page%/%total_pages%
+      NoneExpiration: Never
+      Items:
+        Close:
+          Name: <blue>Close
+          Lore:
+          - <gray>Click to close
+          - <gray>this menu
+        NoCubelets:
+          Name: <dark_red>You have no Cubelets
+          Lore:
+          - <gray>You can get Cubelets by playing games.
+          - <gray>You are also able to purchase them
+          - <gray>on our store.
+          - <gold>Click for store link.
+        Ordered:
+          Type:
+            Name: <green>Orderer by - <reset><green><bold>Type
+            Lore:
+            - <gray>Change how items are ordered
+            - <gray>in this menu.
+            - <gold>Click to order by Date received!
+          Date:
+            Name: <green>Orderer by - <reset><green><bold>Date received
+            Lore:
+            - <gray>Change how items are ordered
+            - <gray>in this menu.
+            - <gold>Click to order by Type!
+        Crafting:
+          Name: <yellow><bold>Cubelet Crafting
+          Lore:
+          - <gray>Take your current Cubelets and
+          - <gray>craft them together to create
+          - <gray>more awesome Cubelets containg
+          - <gray>rarer items.
+          - <gold>Click to open.
+        Animations:
+          Name: <green><bold>Animations
+          Lore:
+          - <gray>Select your Cubelet
+          - <gray>opening animation.
+          - <gold>Click to open.
+        Gift:
+          Name: <aqua><bold>Gift Cubelet
+          Lore:
+          - <gray>Gift cubelet to
+          - <gray>searched player.
+          - <gold>Click to search player.
+        LootHistory:
+          Name: <light_purple><bold>Loot History
+          Lore:
+          - <gray>View your past
+          - <gray>loot history.
+          - <gold>Click to open.
+        NextPage:
+          Name: <gold>Next page
+        PreviousPage:
+          Name: <gold>Previous page
+  giftamount:
+    Layout:
+      Title: Gift (%cubelet_type%) x%amount%
+      Items:
+        Cubelet:
+          Name: <green>%cubelet_name%
+          Lore:
+          - '<dark_purple>Receiver: <reset><green>%receiver%'
+          - '<dark_purple>Amount to gift: <reset><green>%gift_amount%'
+          - ''
+          - <gold>Click to send this cubelets!
+        Add:
+          Name: <gold>Add 1
+        Substract:
+          Name: <gold>Substract 1
+        Back:
+          Name: <blue>Back
+          Lore:
+          - <gray>Go back to the previous
+          - <gray>menu.
+  loothistory:
+    Layout:
+      Title: Loot History
+      Items:
+        LootItem:
+          Name: <yellow><bold>%reward_name%
+          Lore:
+          - '<dark_purple>Found in: <reset><green>%cubelet_name%'
+          - '<dark_purple>Received: <reset><green>%received% ago'
+        NoHistory:
+          Name: <dark_red>You have no loot history
+          Lore:
+          - <gray>You can get loot by opening cubelets.
+        Back:
+          Name: <blue>Back
+          Lore:
+          - <gray>Go back to the previous
+          - <gray>menu.
+        Close:
+          Name: <blue>Close
+          Lore:
+          - <gray>Click to close
+          - <gray>this menu
+        NextPage:
+          Name: <gold>Next page
+        PreviousPage:
+          Name: <gold>Previous page
+  animations:
+    Layout:
+      Title: Cubelet animations
+      Items:
+        Animation:
+          Unlocked:
+            Name: <green>%animation%
+            Lore:
+            - <gray>Select your own special
+            - <gray>opening animation
+            - ''
+            - <yellow>Click to select
+          Locked:
+            Name: <green>%animation%
+            Lore:
+            - <gray>Select your own special
+            - <gray>opening animation
+            - ''
+            - <red>Not unlocked yet
+          Selected:
+            Name: <green>%animation%
+            Lore:
+            - <gray>Select your own special
+            - <gray>opening animation
+            - ''
+            - <red>Already selected
+        RandomAnimation:
+          Selected:
+            Name: <green>Random animation
+            Lore:
+            - <gray>A random animation will
+            - <gray>be chosen each time you
+            - <gray>open a cubelet.
+            - ''
+            - <red>Already enabled
+          NoSelected:
+            Name: <green>Random animation
+            Lore:
+            - <gray>A random animation will
+            - <gray>be chosen each time you
+            - <gray>open a cubelet.
+            - ''
+            - <yellow>Click to enable it
+        NextPage:
+          Name: <gold>Next page
+        PreviousPage:
+          Name: <gold>Previous page
+        Back:
+          Name: <blue>Back
+          Lore:
+          - <gray>Go back to the previous
+          - <gray>menu.
+  craftingconfirmation:
+    Layout:
+      Title: Crafting a Cubelet
+      Ingredients:
+        Ingredient:
+          Cubelet: <gray>- <reset><aqua>%name% <reset><gray>x%amount%
+          Money: <gray>- <reset><aqua>%amount% Coins
+          Points: <gray>- <reset><aqua>%amount% Loot Points
+      Items:
+        Craft:
+          Name: <green><bold>CRAFT
+          Lore:
+          - <gray>You are buying a Cubelet and it will
+          - '<gray>cost:'
+          - '%ingredients%'
+          - ''
+          - <dark_gray><italic>This process cannot be undone.
+          - ''
+          - <gold>Click to craft!
+        Cancel:
+          Name: <red><bold>CANCEL
+          Lore:
+          - ''
+          - <gold>Click to cancel!
+  giftplayer:
+    Layout:
+      Title: Select player to Gift
+      Items:
+        NoPlayer:
+          Name: <dark_red>No player online
+          Lore:
+          - <gray>There are no online players
+          - <gray>to give away a cubelet.
+        Player:
+          Name: <green>%player%
+          Lore:
+          - <gold>Click to send gifts!
+        NextPage:
+          Name: <gold>Next page
+        PreviousPage:
+          Name: <gold>Previous page
+        Back:
+          Name: <blue>Back
+          Lore:
+          - <gray>Go back to the previous
+          - <gray>menu.
+  preview:
+    Layout:
+      Title: Preview of %cubelet_type%
+      Items:
+        Reward:
+          Name: <yellow><bold>%reward_name%
+          Lore:
+          - '<dark_purple>Rarity: %reward_rarity%'
+        Back:
+          Name: <blue>Back
+          Lore:
+          - <gray>Go back to the previous
+          - <gray>menu.
+        Close:
+          Name: <blue>Close
+          Lore:
+          - <gray>Click to close
+          - <gray>this menu
+        NextPage:
+          Name: <gold>Next page
+        PreviousPage:
+          Name: <gold>Previous page
+
+AdminExtra:
+  None: "none"
+  Yes: "yes"
+  No: "no"
+  EditType: "<yellow>Click to edit type %id%"

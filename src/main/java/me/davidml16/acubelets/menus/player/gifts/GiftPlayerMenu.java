@@ -34,13 +34,14 @@ public class GiftPlayerMenu extends Menu {
         Player player = getOwner();
 
         List<Player> players = new ArrayList<>(getMain().getServer().getOnlinePlayers());
+        players.removeIf(candidate->candidate.getUniqueId().equals(player.getUniqueId()));
 
         if (page > 0 && players.size() < (page * getPageSize()) + 1) {
             openPage(getPage() - 1);
             return;
         }
 
-        GUILayout guiLayout = getMain().getLayoutHandler().getLayout("giftplayer");
+        GUILayout guiLayout = getMain().getLayoutHandler().getLayout("giftplayer",getOwner());
 
         Inventory gui = createInventory(getSize(), translateTitleVariables(guiLayout.getMessage("Title"), players.size()));
 
@@ -77,76 +78,14 @@ public class GiftPlayerMenu extends Menu {
         if (players.size() > getPageSize())
             players = players.subList(page * getPageSize(), Math.min((page * getPageSize()) + getPageSize(), players.size()));
 
-        if (players.size() > 1) {
+        if (!players.isEmpty()) {
 
             for (Player loop : players) {
                 if (!loop.getUniqueId().equals(player.getUniqueId())) {
-                    ItemStack skull;
-
-                    try {
-                        org.bukkit.craftbukkit.entity.CraftPlayer craftPlayer = (org.bukkit.craftbukkit.entity.CraftPlayer) loop;
-                        com.mojang.authlib.GameProfile gameProfile = craftPlayer.getProfile();
-
-                        skull = new ItemStack(Material.PLAYER_HEAD);
-                        SkullMeta meta = (SkullMeta) skull.getItemMeta();
-
-                        java.util.UUID uuid;
-                        String name;
-                        Object propertyMap;
-
-                        try {
-                            uuid = (java.util.UUID) gameProfile.getClass().getMethod("id").invoke(gameProfile);
-                            name = (String) gameProfile.getClass().getMethod("name").invoke(gameProfile);
-                            propertyMap = gameProfile.getClass().getMethod("properties").invoke(gameProfile);
-                        } catch (Exception e) {
-                            try {
-                                uuid = (java.util.UUID) gameProfile.getClass().getMethod("getId").invoke(gameProfile);
-                                name = (String) gameProfile.getClass().getMethod("getName").invoke(gameProfile);
-                                propertyMap = gameProfile.getClass().getMethod("getProperties").invoke(gameProfile);
-                            } catch (Exception ex) {
-                                ex.printStackTrace();
-                                return;
-                            }
-                        }
-
-                        com.destroystokyo.paper.profile.PlayerProfile paperProfile = org.bukkit.Bukkit.createProfile(uuid, name);
-
-                        try {
-                            java.util.function.BiConsumer<String, Object> action = (key, property) -> {
-                                try {
-                                    String pName = (String) property.getClass().getMethod("name").invoke(property);
-                                    String pValue = (String) property.getClass().getMethod("value").invoke(property);
-                                    String pSignature = (String) property.getClass().getMethod("signature").invoke(property);
-
-                                    paperProfile.setProperty(new com.destroystokyo.paper.profile.ProfileProperty(pName, pValue, pSignature));
-                                } catch (Exception propEx) {
-                                    try {
-                                        String pName = (String) property.getClass().getMethod("getName").invoke(property);
-                                        String pValue = (String) property.getClass().getMethod("getValue").invoke(property);
-                                        String pSignature = (String) property.getClass().getMethod("getSignature").invoke(property);
-                                        paperProfile.setProperty(new com.destroystokyo.paper.profile.ProfileProperty(pName, pValue, pSignature));
-                                    } catch (Exception ignored) {
-                                    }
-                                }
-                            };
-
-                            propertyMap.getClass().getMethod("forEach", java.util.function.BiConsumer.class).invoke(propertyMap, action);
-
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }
-
-                        meta.setPlayerProfile(paperProfile);
-                        skull.setItemMeta(meta);
-                    } catch (Exception ex) {
-                        skull = new ItemStack(Material.PLAYER_HEAD);
-                        SkullMeta meta = (SkullMeta) skull.getItemMeta();
-
-                        if (meta != null) {
-                            meta.setOwningPlayer(loop);
-                            skull.setItemMeta(meta);
-                        }
-                    }
+                    ItemStack skull = new ItemStack(Material.PLAYER_HEAD);
+                    SkullMeta meta=(SkullMeta)skull.getItemMeta();
+                    var skin=getMain().getPlayerDataHandler().skin(loop.getUniqueId());
+                    if(skin!=null){meta.setPlayerProfile(skin);skull.setItemMeta(meta);}
 
                     ItemStack item = new ItemBuilder(skull.clone())
                             .setName(Utils.translate(guiLayout.getMessage("Items.Player.Name")

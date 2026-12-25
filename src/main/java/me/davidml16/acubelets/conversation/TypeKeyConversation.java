@@ -1,6 +1,6 @@
 package me.davidml16.acubelets.conversation;
 
-import com.cryptomorin.xseries.XItemStack;
+import me.davidml16.acubelets.utils.ComponentItems;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.menus.admin.type.TypeSettingsMenu;
 import me.davidml16.acubelets.objects.CubeletType;
@@ -22,18 +22,18 @@ public class TypeKeyConversation implements ConversationAbandonedListener, Commo
         this.main = main;
     }
 
-    public Conversation getConversation(Player paramPlayer, CubeletType type) {
-        Conversation conversation = (new ConversationFactory(main)).withModality(true).withLocalEcho(false).withFirstPrompt(new RenameMenuOptions()).withTimeout(3600).thatExcludesNonPlayersWithMessage("").addConversationAbandonedListener(this).buildConversation(paramPlayer);
+    public me.davidml16.acubelets.conversation.RegionConversation getConversation(Player paramPlayer, CubeletType type) {
+        me.davidml16.acubelets.conversation.RegionConversation conversation = new me.davidml16.acubelets.conversation.RegionConversation(main,paramPlayer,new RenameMenuOptions());
         conversation.getContext().setSessionData("player", paramPlayer);
         conversation.getContext().setSessionData("type", type);
         conversation.getContext().setSessionData("typeKey", type.getKey());
 
-        main.getConversationHandler().addConversation(paramPlayer);
+
 
         return conversation;
     }
 
-    public Conversation getConversation(Player paramPlayer) { return getConversation(paramPlayer, null); }
+    public me.davidml16.acubelets.conversation.RegionConversation getConversation(Player paramPlayer) { return getConversation(paramPlayer, null); }
 
     public void conversationAbandoned(ConversationAbandonedEvent paramConversationAbandonedEvent) {}
 
@@ -49,15 +49,15 @@ public class TypeKeyConversation implements ConversationAbandonedListener, Commo
                     ItemStack itemHand = p.getInventory().getItemInHand();
 
                     if(itemHand == null || itemHand.getType() == Material.AIR) {
-                        param1ConversationContext.getForWhom().sendRawMessage(ChatColor.RED + "  AIR icon not allowed!\n ");
+                        me.davidml16.acubelets.localization.Text.send((Player)param1ConversationContext.getSessionData("player"),ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("F737b1f990d19"));
                         Sounds.playSound((Player) param1ConversationContext.getSessionData("player"),
                                 ((Player) param1ConversationContext.getSessionData("player")).getLocation(), Sounds.MySound.NOTE_PLING, 10, 0);
                         return this;
                     }
 
                     param1ConversationContext.setSessionData("typeKey", itemHand);
-                    param1ConversationContext.getForWhom().sendRawMessage(
-                            ChatColor.GREEN + "  Succesfully setup type key.");
+                    me.davidml16.acubelets.localization.Text.send((Player)param1ConversationContext.getSessionData("player"),
+                            ChatColor.GREEN + me.davidml16.acubelets.localization.Text.ui("F5f86377a0a1c"));
                     Sounds.playSound((Player) param1ConversationContext.getSessionData("player"),
                             ((Player) param1ConversationContext.getSessionData("player")).getLocation(), Sounds.MySound.CLICK, 10, 2);
 
@@ -72,14 +72,14 @@ public class TypeKeyConversation implements ConversationAbandonedListener, Commo
                     config.set("type.key", null);
 
                     if(!main.isSetting("SerializeBase64"))
-                        XItemStack.serialize(key, Utils.getConfigurationSection(config, "type.key"));
+                        ComponentItems.serialize(key, Utils.getConfigurationSection(config, "type.key"));
                     else
                         config.set("type.key", ItemStack64.itemStackToBase64(key));
 
                     main.getCubeletTypesHandler().saveConfig(type.getId());
 
-                    param1ConversationContext.getForWhom().sendRawMessage("\n" + Utils.translate(main.getLanguageHandler().getPrefix()
-                            + " &aSaved key of cubelet type &e" + type.getId() + " &awithout errors!"));
+                    me.davidml16.acubelets.localization.Text.send((Player)param1ConversationContext.getSessionData("player"),"\n" + Utils.translate(main.getLanguageHandler().getPrefix()
+                            + me.davidml16.acubelets.localization.Text.ui("Fd259e0729a16") + type.getId() + me.davidml16.acubelets.localization.Text.ui("F57f90207fed7")));
                     Sounds.playSound(player, player.getLocation(), Sounds.MySound.ANVIL_USE, 10, 3);
 
                     main.getMenuHandler().reloadAllMenus(TypeSettingsMenu.class);
@@ -99,19 +99,19 @@ public class TypeKeyConversation implements ConversationAbandonedListener, Commo
 
         public String getPromptText(ConversationContext param1ConversationContext) {
             String cadena = "";
-            cadena += ChatColor.GOLD + "" + ChatColor.BOLD + "\n  CUBELET TYPE KEY MENU\n";
+            cadena += ChatColor.GOLD + "" + ChatColor.BOLD + me.davidml16.acubelets.localization.Text.ui("F63ec55103a2c");
             cadena += ChatColor.GREEN + " \n";
 
             if (param1ConversationContext.getSessionData("typeKey") == null) {
-                cadena += ChatColor.RED + "    1 " + ChatColor.GRAY + "- Edit reward icon 'Item in Hand' (" + ChatColor.RED + "none" + ChatColor.GRAY + ")\n";
+                cadena += ChatColor.RED + "    1 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("Ff56d68cb0d4e") + ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("Unset") + ChatColor.GRAY + ")\n";
             } else {
                 ItemStack key = (ItemStack) param1ConversationContext.getSessionData("typeKey");
-                cadena += ChatColor.GREEN + "    1 " + ChatColor.GRAY + "- Edit type key 'Item in Hand' (" + ChatColor.YELLOW + key.getType().name() + ChatColor.GRAY + ")\n";
+                cadena += ChatColor.GREEN + "    1 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("Fd1363e977b4b") + ChatColor.YELLOW + key.getType().name() + ChatColor.GRAY + ")\n";
             }
 
-            cadena += ChatColor.GREEN + "    2 " + ChatColor.GRAY + "- Save and exit\n";
+            cadena += ChatColor.GREEN + "    2 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("Fcb7c863f2d01");
             cadena += ChatColor.GREEN + " \n";
-            cadena += ChatColor.GOLD + "" + ChatColor.YELLOW + "  Choose the option: \n";
+            cadena += ChatColor.GOLD + "" + ChatColor.YELLOW + me.davidml16.acubelets.localization.Text.ui("F4008b329a915");
             cadena += ChatColor.GREEN + " \n";
             return cadena;
         }

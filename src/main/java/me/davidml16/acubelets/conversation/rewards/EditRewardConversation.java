@@ -21,8 +21,8 @@ public class EditRewardConversation implements ConversationAbandonedListener, Co
         this.main = main;
     }
 
-    public Conversation getConversation(Player paramPlayer, CubeletType cubeletType, Reward reward) {
-        Conversation conversation = (new ConversationFactory(main)).withModality(true).withLocalEcho(false).withFirstPrompt(new RewardMenuOptions()).withTimeout(3600).thatExcludesNonPlayersWithMessage("").addConversationAbandonedListener(this).buildConversation(paramPlayer);
+    public me.davidml16.acubelets.conversation.RegionConversation getConversation(Player paramPlayer, CubeletType cubeletType, Reward reward) {
+        me.davidml16.acubelets.conversation.RegionConversation conversation = new me.davidml16.acubelets.conversation.RegionConversation(main,paramPlayer,new RewardMenuOptions());
         conversation.getContext().setSessionData("player", paramPlayer);
         conversation.getContext().setSessionData("cubeletType", cubeletType);
 
@@ -32,12 +32,12 @@ public class EditRewardConversation implements ConversationAbandonedListener, Co
         conversation.getContext().setSessionData("rewardIcon", reward.getIcon());
         conversation.getContext().setSessionData("bypassDuplication", reward.isBypassDuplicationSystem());
 
-        main.getConversationHandler().addConversation(paramPlayer);
+
 
         return conversation;
     }
 
-    public Conversation getConversation(Player paramPlayer) { return getConversation(paramPlayer, null, null); }
+    public me.davidml16.acubelets.conversation.RegionConversation getConversation(Player paramPlayer) { return getConversation(paramPlayer, null, null); }
 
     public void conversationAbandoned(ConversationAbandonedEvent paramConversationAbandonedEvent) {}
 
@@ -48,29 +48,29 @@ public class EditRewardConversation implements ConversationAbandonedListener, Co
             CubeletType cubeletType = (CubeletType) param1ConversationContext.getSessionData("cubeletType");
             switch (param1String) {
                 case "1":
-                    return new UncoloredStringPrompt(main, this, true, ChatColor.YELLOW + "  Edit reward name, \"cancel\" to return.\n\n ", "rewardName");
+                    return new UncoloredStringPrompt(main, this, true, () -> ChatColor.YELLOW + me.davidml16.acubelets.localization.Text.ui("F1c89e578557b"), "rewardName");
                 case "2":
-                    return new CommonStringPrompt(main,this, false, ChatColor.YELLOW + "  Edit reward rarity, \"cancel\" to return.\n  Available rarities: " + cubeletType.getRaritiesIDs() + "\n\n ", "rewardRarity");
+                    return new CommonStringPrompt(main,this, false, () -> ChatColor.YELLOW + me.davidml16.acubelets.localization.Text.ui("F960c05b42b37") + cubeletType.getRaritiesIDs() + "\n\n ", "rewardRarity");
                 case "3":
                      Player p = (Player) param1ConversationContext.getSessionData("player");
                      ItemStack itemHand = p.getInventory().getItemInHand();
 
                     if(itemHand == null || itemHand.getType() == Material.AIR) {
-                        param1ConversationContext.getForWhom().sendRawMessage(ChatColor.RED + "  AIR icon not allowed!\n ");
+                        me.davidml16.acubelets.localization.Text.send((Player)param1ConversationContext.getSessionData("player"),ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("F737b1f990d19"));
                         Sounds.playSound((Player) param1ConversationContext.getSessionData("player"),
                                 ((Player) param1ConversationContext.getSessionData("player")).getLocation(), Sounds.MySound.NOTE_PLING, 10, 0);
                         return this;
                     }
 
                     param1ConversationContext.setSessionData("rewardIcon", itemHand);
-                    param1ConversationContext.getForWhom().sendRawMessage(
-                            ChatColor.GREEN + "  Succesfully setup reward icon.");
+                    me.davidml16.acubelets.localization.Text.send((Player)param1ConversationContext.getSessionData("player"),
+                            ChatColor.GREEN + me.davidml16.acubelets.localization.Text.ui("F86182113e4e1"));
                     Sounds.playSound((Player) param1ConversationContext.getSessionData("player"),
                             ((Player) param1ConversationContext.getSessionData("player")).getLocation(), Sounds.MySound.CLICK, 10, 2);
 
                     return this;
                 case "4":
-                    return new BooleanPrompt(main,this, ChatColor.YELLOW + "  Toggle bypass duplication system, \"cancel\" to return.\n  Available parameters: true or false" + "\n\n ", "bypassDuplication");
+                    return new BooleanPrompt(main,this, () -> ChatColor.YELLOW + me.davidml16.acubelets.localization.Text.ui("F9ca5c97fe349") + "\n\n ", "bypassDuplication");
                 case "5":
                     if(param1ConversationContext.getSessionData("rewardName") != null
                             && param1ConversationContext.getSessionData("rewardRarity") != null
@@ -93,8 +93,8 @@ public class EditRewardConversation implements ConversationAbandonedListener, Co
 
                                 main.getCubeletRewardHandler().loadReward(cubeletType);
 
-                                param1ConversationContext.getForWhom().sendRawMessage("\n" + Utils.translate(main.getLanguageHandler().getPrefix()
-                                        + " &aYou edited reward &e" + permissionReward.getId() + " &afrom rewards of cubelet type &e" + cubeletType.getId()));
+                                me.davidml16.acubelets.localization.Text.send((Player)param1ConversationContext.getSessionData("player"),"\n" + Utils.translate(main.getLanguageHandler().getPrefix()
+                                        + me.davidml16.acubelets.localization.Text.ui("Fb0d38a5ee24f") + permissionReward.getId() + me.davidml16.acubelets.localization.Text.ui("Ff9668111eda6") + cubeletType.getId()));
 
                                 Sounds.playSound((Player) param1ConversationContext.getSessionData("player"),
                                         ((Player) param1ConversationContext.getSessionData("player")).getLocation(), Sounds.MySound.ANVIL_USE, 10, 3);
@@ -116,10 +116,10 @@ public class EditRewardConversation implements ConversationAbandonedListener, Co
                                 return Prompt.END_OF_CONVERSATION;
                             }
                         } else {
-                            return new ErrorPrompt(main, this, "\n" + ChatColor.RED + "  This reward rarity not exist, please change it and try again\n  Write anything to continue\n ");
+                            return new ErrorPrompt(main, this, () -> "\n" + ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("Fb98c2da45bd7"));
                         }
                     } else {
-                        return new ErrorPrompt(main, this, "\n" + ChatColor.RED + "  You need to setup ID, NAME, RARITY, PERMISSION and ICON to save reward!\n  Write anything to continue\n ");
+                        return new ErrorPrompt(main, this, () -> "\n" + ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("F75c9b9bd9ecc"));
                     }
                 case "6":
                     return new ConfirmExitPrompt(main, this);
@@ -130,33 +130,33 @@ public class EditRewardConversation implements ConversationAbandonedListener, Co
 
         public String getPromptText(ConversationContext param1ConversationContext) {
             String cadena = "";
-            cadena += ChatColor.GOLD + "" + ChatColor.BOLD + "\n  CUBELET REWARD EDITOR MENU\n";
+            cadena += ChatColor.GOLD + "" + ChatColor.BOLD + me.davidml16.acubelets.localization.Text.ui("Faa7e73329fdd");
             cadena += ChatColor.GREEN + " \n";
             if (param1ConversationContext.getSessionData("rewardName") == null) {
-                cadena += ChatColor.RED + "    1 " + ChatColor.GRAY + "- Edit reward name (" + ChatColor.RED + "none" + ChatColor.GRAY + ")\n";
+                cadena += ChatColor.RED + "    1 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("Ff0548cd54317") + ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("Unset") + ChatColor.GRAY + ")\n";
             } else {
-                cadena += ChatColor.GREEN + "    1 " + ChatColor.GRAY + "- Edit reward name (" + ChatColor.YELLOW + param1ConversationContext.getSessionData("rewardName") + ChatColor.GRAY + ")\n";
+                cadena += ChatColor.GREEN + "    1 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("Ff0548cd54317") + ChatColor.YELLOW + param1ConversationContext.getSessionData("rewardName") + ChatColor.GRAY + ")\n";
             }
 
             if (param1ConversationContext.getSessionData("rewardRarity") == null) {
-                cadena += ChatColor.RED + "    2 " + ChatColor.GRAY + "- Edit reward rarity (" + ChatColor.RED + "none" + ChatColor.GRAY + ")\n";
+                cadena += ChatColor.RED + "    2 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F3c3f996eb190") + ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("Unset") + ChatColor.GRAY + ")\n";
             } else {
-                cadena += ChatColor.GREEN + "    2 " + ChatColor.GRAY + "- Edit reward rarity (" + ChatColor.YELLOW + ChatColor.translateAlternateColorCodes('&', (String)param1ConversationContext.getSessionData("rewardRarity")) + ChatColor.GRAY + ")\n";
+                cadena += ChatColor.GREEN + "    2 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F3c3f996eb190") + ChatColor.YELLOW + ChatColor.translateAlternateColorCodes('&', (String)param1ConversationContext.getSessionData("rewardRarity")) + ChatColor.GRAY + ")\n";
             }
 
             if (param1ConversationContext.getSessionData("rewardIcon") == null) {
-                cadena += ChatColor.RED + "    3 " + ChatColor.GRAY + "- Edit reward icon 'Item in Hand' (" + ChatColor.RED + "none" + ChatColor.GRAY + ")\n";
+                cadena += ChatColor.RED + "    3 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("Ff56d68cb0d4e") + ChatColor.RED + me.davidml16.acubelets.localization.Text.ui("Unset") + ChatColor.GRAY + ")\n";
             } else {
                 ItemStack icon = (ItemStack) param1ConversationContext.getSessionData("rewardIcon");
-                cadena += ChatColor.GREEN + "    3 " + ChatColor.GRAY + "- Edit reward icon 'Item in Hand' (" + ChatColor.YELLOW + icon.getType().name() + ChatColor.GRAY + ")\n";
+                cadena += ChatColor.GREEN + "    3 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("Ff56d68cb0d4e") + ChatColor.YELLOW + icon.getType().name() + ChatColor.GRAY + ")\n";
             }
 
-            cadena += ChatColor.GREEN + "    4 " + ChatColor.GRAY + "- Bypass duplication system (" + ChatColor.YELLOW + (boolean) param1ConversationContext.getSessionData("bypassDuplication") + ChatColor.GRAY + ")\n";
+            cadena += ChatColor.GREEN + "    4 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F47d5f615db20") + ChatColor.YELLOW + (boolean) param1ConversationContext.getSessionData("bypassDuplication") + ChatColor.GRAY + ")\n";
 
-            cadena += ChatColor.GREEN + "    5 " + ChatColor.GRAY + "- Save\n";
-            cadena += ChatColor.GREEN + "    6 " + ChatColor.GRAY + "- Exit and discard\n";
+            cadena += ChatColor.GREEN + "    5 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F487971bd6e6d");
+            cadena += ChatColor.GREEN + "    6 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F5bc54a955f57");
             cadena += ChatColor.GREEN + " \n";
-            cadena += ChatColor.GOLD + "" + ChatColor.YELLOW + "  Choose the option: \n";
+            cadena += ChatColor.GOLD + "" + ChatColor.YELLOW + me.davidml16.acubelets.localization.Text.ui("F4008b329a915");
             cadena += ChatColor.GREEN + " \n";
             return cadena;
         }

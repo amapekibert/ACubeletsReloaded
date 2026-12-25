@@ -36,9 +36,11 @@ public class CubeletsMenu extends Menu {
         Player player = getOwner();
 
         Profile profile = getMain().getPlayerDataHandler().getData(player.getUniqueId());
-        List<Cubelet> cubelets = profile.getCubelets();
+        if(profile==null)return;
+        List<Cubelet> cubelets = new java.util.ArrayList<>(profile.getCubelets());
+        final int totalCases=cubelets.size();
 
-        GUILayout guiLayout = getMain().getLayoutHandler().getLayout("opencubelet");
+        GUILayout guiLayout = getMain().getLayoutHandler().getLayout("opencubelet",getOwner());
 
         if (profile.getOrderBy().equalsIgnoreCase("date")) cubelets.sort(new CubeletDateComparator());
         else if (profile.getOrderBy().equalsIgnoreCase("type")) cubelets.sort(new CubeletTypeComparator());
@@ -72,10 +74,7 @@ public class CubeletsMenu extends Menu {
 
         }
 
-        if (getMain().getPlayerDataHandler()
-                .getData(player.getUniqueId())
-                .getCubelets()
-                .size() > (page + 1) * getPageSize()) {
+        if (totalCases > (page + 1) * getPageSize()) {
 
             int amount = guiLayout.getBoolean("Items.NextPage.ShowPageNumber") ? (page + 2) : 1;
 
@@ -206,24 +205,26 @@ public class CubeletsMenu extends Menu {
 
                 if (cubelet.getExpire() < 0 || cubelet.getExpire() > System.currentTimeMillis()) {
 
-                    for (String line : type.getLoreAvailable()) {
+                    for (String line : type.getLoreAvailable(getOwner())) {
+                        if(line.equals("%description%")){lore.addAll(type.getDescription(getOwner()));continue;}
 
-                        lore.add(Utils.translate(line.replaceAll("%received%", TimeUtils.millisToLongDHMS(System.currentTimeMillis() - cubelet.getReceived())))
-                                .replaceAll("%expires%", (cubelet.getExpire() >= 0 ? TimeUtils.millisToLongDHMS(cubelet.getExpire() - System.currentTimeMillis()) : guiLayout.getMessage("NoneExpiration"))));
+                        lore.add(Utils.translate(line.replaceAll("%received%", TimeUtils.millisToLongDHMS(getOwner(),System.currentTimeMillis() - cubelet.getReceived())))
+                                .replaceAll("%expires%", (cubelet.getExpire() >= 0 ? TimeUtils.millisToLongDHMS(getOwner(),cubelet.getExpire() - System.currentTimeMillis()) : guiLayout.getMessage("NoneExpiration"))));
 
                     }
 
                 } else {
 
-                    for (String line : type.getLoreExpired()) {
+                    for (String line : type.getLoreExpired(getOwner())) {
+                        if(line.equals("%description%")){lore.addAll(type.getDescription(getOwner()));continue;}
 
-                        lore.add(Utils.translate(line.replaceAll("%received%", TimeUtils.millisToLongDHMS(System.currentTimeMillis() - cubelet.getReceived()))));
+                        lore.add(Utils.translate(line.replaceAll("%received%", TimeUtils.millisToLongDHMS(getOwner(),System.currentTimeMillis() - cubelet.getReceived()))));
 
                     }
 
                 }
 
-                ItemStack item = new ItemBuilder(type.getIcon()).setName(Utils.translate(type.getName()))
+                ItemStack item = new ItemBuilder(type.getIcon()).setName(Utils.translate(type.getName(getOwner())))
                         .setLore(lore)
                         .toItemStack();
                 item = NBTEditor.set(item, cubelet.getUuid().toString(), NBTEditor.CUSTOM_DATA, "cubeletUUID");
@@ -263,7 +264,7 @@ public class CubeletsMenu extends Menu {
 
         int slot = event.getRawSlot();
         int size = player.getOpenInventory().getTopInventory().getSize();
-        GUILayout guiLayout = getMain().getLayoutHandler().getLayout("opencubelet");
+        GUILayout guiLayout = getMain().getLayoutHandler().getLayout("opencubelet",getOwner());
 
         if (slot >= (size - 9) && slot <= size) {
 
@@ -325,6 +326,7 @@ public class CubeletsMenu extends Menu {
 
                     Profile profile = getMain().getPlayerDataHandler().getData(player);
 
+                    if (profile.getBoxOpened() == null) return;
                     if (profile.getBoxOpened().isWaiting()) {
 
                         Optional<Cubelet> cubelet = profile.getCubelets()
@@ -339,14 +341,7 @@ public class CubeletsMenu extends Menu {
 
                                 if (type.getAllRewards().size() > 0) {
 
-                                    getMain().getCubeletOpenHandler()
-                                            .openAnimation(player, profile.getBoxOpened(), type, false);
-
-                                    profile.getCubelets()
-                                            .removeIf(cblt -> cblt.getUuid().toString().equals(cubeletUUID));
-
-                                    getMain().getDatabaseHandler()
-                                            .removeCubelet(player.getUniqueId(), UUID.fromString(Objects.requireNonNull(cubeletUUID)));
+                                    getMain().getCubeletOpenHandler().openCase(player,profile,cubelet.get(),type);
 
                                     getMain().getHologramImplementation().reloadHolograms(player);
 
@@ -360,14 +355,14 @@ public class CubeletsMenu extends Menu {
 
                     } else {
 
-                        if (profile.getBoxOpened().getPlayerOpening().getUuid() == player.getUniqueId()) {
+                        if (profile.getBoxOpened().getPlayerOpening() != null && profile.getBoxOpened().getPlayerOpening().getUuid().equals(player.getUniqueId())) {
                             if (!getMain().getLanguageHandler().isEmptyMessage("Cubelet.BoxInUse.Me"))
-                                player.sendMessage(getMain().getLanguageHandler().getMessage("Cubelet.BoxInUse.Me"));
+                                getMain().getLanguageHandler().send(player,"Cubelet.BoxInUse.Me");
                         } else {
                             if (!getMain().getLanguageHandler().isEmptyMessage("Cubelet.BoxInUse.Other"))
-                                player.sendMessage(getMain().getLanguageHandler()
-                                        .getMessage("Cubelet.BoxInUse.Other")
-                                        .replaceAll("%player%", profile.getBoxOpened().getPlayerOpening().getName()));
+                                me.davidml16.acubelets.localization.Text.send(player,getMain().getLanguageHandler()
+                                        .getMessage(player,"Cubelet.BoxInUse.Other")
+                                        .replaceAll("%player%", profile.getBoxOpened().getPlayerOpening() == null ? "" : profile.getBoxOpened().getPlayerOpening().getName()));
                         }
 
                     }

@@ -10,18 +10,18 @@ import java.util.UUID;
 
 public class Reward {
 
-    private String id;
-    private String name;
-    private Rarity rarity;
-    private ItemStack icon;
-    private CubeletType parentCubelet;
-    private boolean bypassDuplicationSystem;
+    private volatile String id;
+    private volatile String name;
+    private volatile Rarity rarity;
+    private volatile ItemStack icon;
+    private volatile CubeletType parentCubelet;
+    private volatile boolean bypassDuplicationSystem;
 
-    private List<CommandObject> commands;
-    private List<PermissionObject> permissions;
-    private List<ItemObject> items;
+    private volatile List<CommandObject> commands=new java.util.concurrent.CopyOnWriteArrayList<>();
+    private volatile List<PermissionObject> permissions=new java.util.concurrent.CopyOnWriteArrayList<>();
+    private volatile List<ItemObject> items=new java.util.concurrent.CopyOnWriteArrayList<>();
 
-    private UUID rewardUUID;
+    private volatile UUID rewardUUID;
 
     public Reward(String id, String name, Rarity rarity, ItemStack icon, CubeletType parentCubelet) {
         this.id = id;
@@ -42,6 +42,16 @@ public class Reward {
     }
 
     public String getName() { return name; }
+
+    public String getName(org.bukkit.entity.Player viewer) {
+        Object value = parentCubelet.localized(viewer, "rewards." + rewardUUID + ".name");
+        return me.davidml16.acubelets.localization.Text.markup(viewer, value instanceof String text ? text : name);
+    }
+
+    public String getRarityName(org.bukkit.entity.Player viewer) {
+        Object value = parentCubelet.localized(viewer, "rarities." + rarity.getId() + ".name");
+        return me.davidml16.acubelets.localization.Text.markup(viewer, value instanceof String text ? text : rarity.getName());
+    }
 
     public void setName(String name) { this.name = name; }
 
@@ -78,13 +88,11 @@ public class Reward {
     }
 
     public List<CommandObject> getCommands() {
-        if(commands == null)
-            commands = new ArrayList<>();
         return commands;
     }
 
     public void setCommands(List<CommandObject> commands) {
-        this.commands = commands;
+        this.commands = new java.util.concurrent.CopyOnWriteArrayList<>(commands);
     }
 
     public CommandObject getCommand(String id) {
@@ -101,13 +109,11 @@ public class Reward {
 
 
     public List<PermissionObject> getPermissions() {
-        if(permissions == null)
-            permissions = new ArrayList<>();
         return permissions;
     }
 
     public void setPermissions(List<PermissionObject> permissions) {
-        this.permissions = permissions;
+        this.permissions = new java.util.concurrent.CopyOnWriteArrayList<>(permissions);
     }
 
     public PermissionObject getPermission(String id) {
@@ -124,12 +130,10 @@ public class Reward {
 
 
     public List<ItemObject> getItems() {
-        if(items == null)
-            items = new ArrayList<>();
         return items;
     }
 
-    public void setItems(List<ItemObject> items) { this.items = items; }
+    public void setItems(List<ItemObject> items) { this.items = new java.util.concurrent.CopyOnWriteArrayList<>(items); }
 
     public ItemObject getItem(String id) {
         return items.stream().filter(itemObject -> itemObject.getId().equalsIgnoreCase(id)).findFirst().orElse(null);

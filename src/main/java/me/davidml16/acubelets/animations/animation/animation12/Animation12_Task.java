@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation12;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import com.cryptomorin.xseries.XMaterial;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
@@ -11,9 +13,7 @@ import me.davidml16.acubelets.utils.Sounds;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.EntityType;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.util.Vector;
@@ -25,10 +25,10 @@ public class Animation12_Task extends Animation {
 
 	private final List<ItemStack> wools = new ArrayList<>();
 	private final Set<Animation12_Orbit> orbits = new HashSet<>();
-	private ArmorStand glassStand, liquidStand;
+	private VisualActor glassStand, liquidStand;
 	private Location glassLocation, liquidLocation;
 	private int actualWool = 0;
-	private LivingEntity witch;
+	private VisualActor witch;
 	private Location witchLocation;
 	private double rotSpeed = 0.001;
 
@@ -44,40 +44,32 @@ public class Animation12_Task extends Animation {
 			glassStand = ASSpawner.spawn(getMain(), getCubeletBox().getLocation()
 					.clone()
 					.add(0.5, -1.1, 0.5), XMaterial.GLASS.parseItem(), false, false, false);
-			glassLocation = glassStand.getLocation();
+			glassLocation = AnimationMotion.location(glassStand);
 			getMain().getAnimationHandler().getEntities().add(glassStand);
 
 			liquidStand = ASSpawner.spawn(getMain(), getCubeletBox().getLocation()
 					.clone()
 					.add(0.5, -0.3, 0.5), XMaterial.RED_WOOL.parseItem(), false, false, true);
-			liquidLocation = liquidStand.getLocation();
+			liquidLocation = AnimationMotion.location(liquidStand);
 			getMain().getAnimationHandler().getEntities().add(liquidStand);
 
-			witch = (LivingEntity) getCubeletBox().getLocation()
-					.getWorld()
-					.spawnEntity(getLocationRotation(0), EntityType.WITCH);
+			witch = VisualActor.spawn(getLocationRotation(0), EntityType.WITCH);
 
-			witch.setCollidable(false);
-			witch.setRemoveWhenFarAway(false);
-			witch.setMetadata("ACUBELETS", new FixedMetadataValue(getMain(), Boolean.TRUE));
-
-			witch.setAI(false);
-			witch.setInvulnerable(true);
 			witch.setSilent(true);
 
-			witchLocation = witch.getLocation();
+			witchLocation = AnimationMotion.location(witch);
 			witchLocation.setYaw(getCubeletBox().getRotation().value);
 			witchLocation.setPitch(0);
-			witch.teleport(witchLocation);
+			AnimationMotion.move(witch, witchLocation);
 
 			Animation12_Orbit orbit1 = new Animation12_Orbit(getMain(), glassLocation.clone()
 					.add(0, 3.5, 0), 3, 90, true, 0);
-			orbit1.runTaskTimer(getMain(), 0L, 1L);
+			orbit1.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			orbits.add(orbit1);
 
 			Animation12_Orbit orbit2 = new Animation12_Orbit(getMain(), glassLocation.clone()
 					.add(0, 3.5, 0), 3, 90, true, 45);
-			orbit2.runTaskTimer(getMain(), 0L, 1L);
+			orbit2.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			orbits.add(orbit2);
 
 		}
@@ -90,7 +82,7 @@ public class Animation12_Task extends Animation {
 
 				if (time > 85) glassStand.setHeadPose(glassStand.getHeadPose().add(0, rotSpeed, 0));
 
-				glassStand.teleport(glassLocation);
+				AnimationMotion.move(glassStand, glassLocation);
 
 			}
 
@@ -100,11 +92,11 @@ public class Animation12_Task extends Animation {
 
 				if (time > 85) liquidStand.setHeadPose(liquidStand.getHeadPose().add(0, rotSpeed, 0));
 
-				liquidStand.teleport(liquidLocation);
+				AnimationMotion.move(liquidStand, liquidLocation);
 
 				if (time % 2 == 0) {
 					if (time < 94)
-						Sounds.playSound(liquidStand.getLocation(), Sounds.MySound.ORB_PICKUP, 0.5F, (float) ThreadLocalRandom.current()
+						Sounds.playSound(AnimationMotion.location(liquidStand), Sounds.MySound.ORB_PICKUP, 0.5F, (float) ThreadLocalRandom.current()
 								.nextDouble(1, 3));
 					liquidStand.setHelmet(wools.get(actualWool));
 					actualWool++;
@@ -173,12 +165,12 @@ public class Animation12_Task extends Animation {
 		stopAnimationBlocks();
 
 		if (getMain().getAnimationHandler().getEntities().contains(glassStand)) {
-			if (glassStand != null) glassStand.remove();
+			if (glassStand != null) AnimationMotion.remove(glassStand);
 			getMain().getAnimationHandler().getEntities().remove(glassStand);
 		}
 
 		if (getMain().getAnimationHandler().getEntities().contains(liquidStand)) {
-			if (liquidStand != null) liquidStand.remove();
+			if (liquidStand != null) AnimationMotion.remove(liquidStand);
 			getMain().getAnimationHandler().getEntities().remove(liquidStand);
 		}
 
@@ -186,8 +178,8 @@ public class Animation12_Task extends Animation {
 			for (Animation12_Orbit orbit : orbits) {
 				orbit.cancel();
 				if (getMain().getAnimationHandler().getEntities().contains(orbit.getArmorStand())) {
-					ArmorStand armorStandOrbit = orbit.getArmorStand();
-					if (armorStandOrbit != null) armorStandOrbit.remove();
+					VisualActor armorStandOrbit = orbit.getArmorStand();
+					if (armorStandOrbit != null) AnimationMotion.remove(armorStandOrbit);
 					getMain().getAnimationHandler().getEntities().remove(armorStandOrbit);
 				}
 			}
@@ -199,7 +191,7 @@ public class Animation12_Task extends Animation {
 	@Override
 	public void onPreRewardReveal() {
 
-		Sounds.playSound(liquidStand.getLocation(), Sounds.MySound.EXPLODE, 0.5F, 1F);
+		Sounds.playSound(AnimationMotion.location(liquidStand), Sounds.MySound.EXPLODE, 0.5F, 1F);
 
 		getMain().getFireworkUtil()
 				.spawn(getCubeletBox().getLocation()
@@ -211,12 +203,12 @@ public class Animation12_Task extends Animation {
 	@Override
 	public void onRewardReveal() {
 
-		witch.remove();
+		AnimationMotion.remove(witch);
 
-		glassStand.remove();
+		AnimationMotion.remove(glassStand);
 		glassStand = null;
 
-		liquidStand.remove();
+		AnimationMotion.remove(liquidStand);
 		liquidStand = null;
 
 	}
@@ -227,7 +219,7 @@ public class Animation12_Task extends Animation {
 
 	private void chargeParticles() {
 		Random random = new Random();
-		Location loc = liquidStand.getLocation().clone().add(0, 1, 0);
+		Location loc = AnimationMotion.location(liquidStand).clone().add(0, 1, 0);
 		for (int i = 0; i < 500; i++) {
 			Location randomLoc = loc.clone();
 			randomLoc.add((random.nextDouble() - 0.5D) / 2.0D, (new Random().nextDouble() - 0.5D) / 2.0D, (random.nextDouble() - 0.5D) / 2.0D);

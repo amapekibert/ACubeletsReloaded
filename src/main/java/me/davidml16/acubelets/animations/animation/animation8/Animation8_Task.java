@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation8;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
 import me.davidml16.acubelets.animations.Animation;
@@ -9,8 +11,7 @@ import me.davidml16.acubelets.utils.ParticlesAPI.UtilParticles;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 
 import java.util.Arrays;
 import java.util.concurrent.ThreadLocalRandom;
@@ -21,7 +22,7 @@ public class Animation8_Task extends Animation {
 		super(main, animationSettings);
 	}
 
-	private ArmorStand present;
+	private VisualActor present;
 
 	private Location pc1, pc2;
 
@@ -37,7 +38,7 @@ public class Animation8_Task extends Animation {
 
 		if(time == 120) {
 
-			BukkitRunnable tree = getRunnable("tree");
+			RegionRunnable tree = getRunnable("tree");
 			if (tree != null)
 				((Animation8_Tree) tree).restore();
 
@@ -52,7 +53,7 @@ public class Animation8_Task extends Animation {
 		if(time == 130) {
 
 			present.setGravity(false);
-			present.teleport(getCubeletBox().getLocation().clone().add(0.5, -0.625, 0.5));
+			AnimationMotion.move(present, getCubeletBox().getLocation().clone().add(0.5, -0.625, 0.5));
 
 		}
 
@@ -95,12 +96,12 @@ public class Animation8_Task extends Animation {
 
 		stopAnimationBlocks();
 
-		BukkitRunnable tree = getRunnable("tree");
+		RegionRunnable tree = getRunnable("tree");
 		if (tree != null)
 			((Animation8_Tree) tree).restore();
 
 		if(getMain().getAnimationHandler().getEntities().contains(present)) {
-			if(present != null) present.remove();
+			if(present != null) AnimationMotion.remove(present);
 			getMain().getAnimationHandler().getEntities().remove(present);
 		}
 
@@ -121,7 +122,7 @@ public class Animation8_Task extends Animation {
 	@Override
 	public void onRewardReveal() {
 
-		present.remove();
+		AnimationMotion.remove(present);
 		present = null;
 
 	}

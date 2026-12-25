@@ -1,23 +1,23 @@
 package me.davidml16.acubelets.animations.animation.animation16;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
 import me.davidml16.acubelets.utils.LocationUtils;
 import me.davidml16.acubelets.utils.ParticlesAPI.UtilParticles;
 import org.bukkit.DyeColor;
 import org.bukkit.Location;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Sheep;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class Animation16_Sheep extends BukkitRunnable {
+public class Animation16_Sheep extends RegionRunnable {
 
-	private final Entity sheep;
+	private final VisualActor sheep;
 
 	private final List<Location> locations;
 
@@ -40,25 +40,24 @@ public class Animation16_Sheep extends BukkitRunnable {
 		this.step = step;
 		this.yDif = 0.0;
 
-		Sheep sheep = center.getWorld().spawn(locations.get(step), Sheep.class);
+		VisualActor sheep = VisualActor.spawn(locations.get(step), org.bukkit.entity.EntityType.SHEEP);
 
 		sheep.setSilent(true);
-		sheep.setInvulnerable(true);
-		sheep.setAI(false);
+
+
 		sheep.setSilent(true);
 		sheep.setBaby();
-		sheep.setCollidable(false);
-		sheep.setMetadata("ACUBELETS", new FixedMetadataValue(main, Boolean.TRUE));
-		sheep.teleport(locations.get(step));
 
-		ASSpawner.setEntityNoclip(sheep);
+		AnimationMotion.move(sheep, locations.get(step));
+
+		
 
 		main.getAnimationHandler().getEntities().add(sheep);
 
 		this.sheep = sheep;
 	}
 
-	public Entity getEntity() {
+	public VisualActor getEntity() {
 		return sheep;
 	}
 
@@ -79,18 +78,18 @@ public class Animation16_Sheep extends BukkitRunnable {
 
 		Location l = loc.clone().add(0, yDif, 0);
 		l.setPitch(0);
-		sheep.teleport(l);
+		AnimationMotion.move(sheep, l);
 
 		float y = 0.5f;
 		for (RGBColor rgbColor : colors) {
 			for (int i = 0; i < 10; i++)
-				UtilParticles.display(rgbColor.getRed(), rgbColor.getGreen(), rgbColor.getBlue(), sheep.getLocation()
-						.add(sheep.getLocation().getDirection().normalize().multiply(-1.5).multiply(1))
+				UtilParticles.display(rgbColor.getRed(), rgbColor.getGreen(), rgbColor.getBlue(), AnimationMotion.location(sheep)
+						.add(AnimationMotion.location(sheep).getDirection().normalize().multiply(-1.5).multiply(1))
 						.add(0, y, 0));
 			y -= 0.075;
 		}
 
-		if (step % 2 == 0) ((Sheep) sheep).setColor(DyeColor.values()[random.nextInt(15)]);
+		if (step % 2 == 0) (sheep).setColor(DyeColor.values()[random.nextInt(15)]);
 
 		this.step++;
 		if (step >= locations.size()) step = 0;

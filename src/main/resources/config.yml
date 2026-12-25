@@ -8,27 +8,32 @@
 
 # Language of plugin
 # Availables by default: EN, ES
-Language: EN
+Language: en # Fallback when a client locale is unavailable
+ClientLocale: true
+# Change this identifier before switching the economy backend/default currency. Restart required.
+# Refunds are automatically recovered only against the same recorded provider and namespace.
+EconomyRecoveryNamespace: default
+
 
 
 # Command name, default: /cubelets and /points
 # For the changes to take effect, a full server restart is required
 Commands:
-    Cubelets: cubelets
-    Points: points
+  Cubelets: cubelets
+  Points: points
 
 
 # Database details
 MySQL:
-    Enabled: false
-    Host: localhost
-    Port: 3306
-    User: root
-    Password: example
-    Database: acubelets
-    Pools:
-        MinimumSize: 4
-        MaximumSize: 75
+  Enabled: false
+  Host: localhost
+  Port: 3306
+  User: root
+  Password: example
+  Database: acubelets
+  Pools:
+    MinimumSize: 4
+    MaximumSize: 75
 
 
 # Enable/disable if execute a command when click on barrier
@@ -36,9 +41,9 @@ MySQL:
 # Variables when executor is player: %player%
 # When dont have any cubelets to open
 NoCubelets:
-    ExecuteCommand: false
-    Executor: player
-    Command: 'help'
+  ExecuteCommand: false
+  Executor: player
+  Command: 'help'
 
 
 # Enable/disable cubelet crafting
@@ -82,7 +87,7 @@ LoginReminder: false
 # Change click type to open cubelets machine menu
 # Available click types: LEFT, RIGHT, BOTH
 CubeletMachine:
-    ClickType: BOTH
+  ClickType: BOTH
 
 
 # -- Rewards system --
@@ -94,33 +99,33 @@ CubeletMachine:
 # Preview.ClickType: Available click types: LEFT, RIGHT, MIDDLE, SHIFT_LEFT or SHIFT_RIGHT
 #
 # Duplication.Enabled: Enable/disable if you want the reward duplication system
-# Duplication.PointsCommand: Command to give the player duplication points
+# Duplication.PointsCommand: Default template credits internal points atomically; other commands are external.
 #
 # PermissionCommand: Command to give the player cubelet permission rewards
 #
 # -- Rewards system --
 Rewards:
-    AutoSorting: true
-    Broadcast: false
-    Preview:
-        Enabled: false
-        ClickType: SHIFT_LEFT
-    Duplication:
-        Enabled: false
-        PointsCommand: 'points give %player% %points%'
-    PermissionCommand: 'lp user %player% permission set %permission% true'
+  AutoSorting: true
+  Broadcast: false
+  Preview:
+    Enabled: false
+    ClickType: SHIFT_LEFT
+  Duplication:
+    Enabled: false
+    PointsCommand: 'points give %player% %points%'
+  PermissionCommand: 'lp user %player% permission set %permission% true'
 
 
 # Change hologram settings
 # Visibility and update distance in blocks unit
 # Update interval default: 30 (1.5s)
-# Color animation default colors: &f and &c
+# Color animation default colors: <white> and <red>
 # Duplication hologram visible to all players (Default: false)
 Holograms:
-    VisibilityDistance: 75
-    UpdateInterval: 30
-    ColorAnimation:
-        - '&f'
-        - '&c'
-    Duplication:
-        VisibleToAllPlayers: false
+  VisibilityDistance: 75
+  UpdateInterval: 30
+  ColorAnimation:
+    - '<white>'
+    - '<red>'
+  Duplication:
+    VisibleToAllPlayers: false

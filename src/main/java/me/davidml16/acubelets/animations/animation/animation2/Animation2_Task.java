@@ -1,12 +1,13 @@
 package me.davidml16.acubelets.animations.animation.animation2;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
 import me.davidml16.acubelets.animations.Animation;
 import me.davidml16.acubelets.animations.AnimationSettings;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 
 public class Animation2_Task extends Animation {
 
@@ -14,7 +15,7 @@ public class Animation2_Task extends Animation {
 		super(main, animationSettings);
 	}
 
-	private ArmorStand armorStand;
+	private VisualActor armorStand;
 	private Location armorStandLocation;
 
 	@Override
@@ -25,7 +26,7 @@ public class Animation2_Task extends Animation {
 			if (time <= 50)
 				armorStandLocation.add(0, 0.02, 0);
 
-			armorStand.teleport(armorStandLocation);
+			AnimationMotion.move(armorStand, armorStandLocation);
 			armorStand.setHeadPose(armorStand.getHeadPose().add(0, 0.159, 0));
 
 		}
@@ -42,7 +43,7 @@ public class Animation2_Task extends Animation {
 	public void onStart() {
 
 		armorStand = ASSpawner.spawn(getMain(), getCubeletBox(), getCubeletType(), true);
-		armorStandLocation = armorStand.getLocation();
+		armorStandLocation = AnimationMotion.location(armorStand);
 		getMain().getAnimationHandler().getEntities().add(armorStand);
 
 		addRunnable("music", new Animation2_Music(getCubeletBox().getLocation()));
@@ -56,7 +57,7 @@ public class Animation2_Task extends Animation {
 		cancelRunnable("music");
 
 		if(getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			if(armorStand != null) armorStand.remove();
+			if(armorStand != null) AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 		}
 
@@ -79,7 +80,7 @@ public class Animation2_Task extends Animation {
 
 		cancelRunnable("music");
 
-		armorStand.remove();
+		AnimationMotion.remove(armorStand);
 		armorStand = null;
 
 	}

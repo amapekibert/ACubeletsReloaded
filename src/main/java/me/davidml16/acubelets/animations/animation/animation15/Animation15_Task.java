@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation15;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import com.cryptomorin.xseries.particles.ParticleDisplay;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
@@ -14,8 +16,8 @@ import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
 import org.bukkit.Particle;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.scheduler.BukkitTask;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import me.davidml16.acubelets.utils.RegionRunnable;
 import org.bukkit.util.Vector;
 
 import java.util.Arrays;
@@ -26,9 +28,8 @@ import java.util.Set;
 public class Animation15_Task extends Animation {
 
 	private final Set<Animation15_RotatingFlame> orbits = new HashSet<>();
-	private ArmorStand armorStand;
+	private VisualActor armorStand;
 	private Location armorStandLocation;
-	private BukkitTask blackHole;
 
 	public Animation15_Task(Main main, AnimationSettings animationSettings) {
 		super(main, animationSettings);
@@ -45,7 +46,7 @@ public class Animation15_Task extends Animation {
 
 		if (armorStand != null && time < 152) {
 
-			armorStand.teleport(armorStandLocation);
+			AnimationMotion.move(armorStand, armorStandLocation);
 			Objects.requireNonNull(armorStand).setHeadPose(armorStand.getHeadPose().add(0, 0.26, 0));
 
 		}
@@ -59,11 +60,11 @@ public class Animation15_Task extends Animation {
 			startRunnable("serpent", 0, 1);
 
 			Location eye = armorStand.getEyeLocation().add(0.0D, 0.4D, 0.0D);
-			for (Location location2 : LocationUtils.getCircle(armorStand.getLocation()
+			for (Location location2 : LocationUtils.getCircle(AnimationMotion.location(armorStand)
 					.clone()
 					.add(0, 0.75, 0), 0.25D, 50)) {
 				Vector direction = location2.toVector()
-						.subtract(armorStand.getLocation().clone().add(0, 0.75, 0).toVector())
+						.subtract(AnimationMotion.location(armorStand).clone().add(0, 0.75, 0).toVector())
 						.normalize();
 				UtilParticles.display(Particles.FLAME, direction, eye, 0.3F);
 			}
@@ -71,28 +72,35 @@ public class Animation15_Task extends Animation {
 			Sounds.playSound(getCubeletBox().getLocation(), Sounds.MySound.FIREWORK_BLAST, 0.5f, 0);
 
 			try {
-				blackHole = com.cryptomorin.xseries.particles.Particles.blackhole(getMain(), 8, 4, 200, 2, 999999, ParticleDisplay.display(getCubeletBox().getLocation()
+				final java.util.function.BooleanSupplier blackholeStep = com.cryptomorin.xseries.particles.Particles.blackhole(8, 4, 200, 2, 999999, ParticleDisplay.display(getCubeletBox().getLocation()
 						.clone()
 						.add(0.5, 7, 0.5), Particle.LARGE_SMOKE).withCount(1));
+				addRunnable("blackhole", new RegionRunnable() {
+					@Override
+					public void run() {
+						if (!blackholeStep.getAsBoolean()) cancel();
+					}
+				});
+				startRunnable("blackhole", 0L, 1L);
 			} catch (NoClassDefFoundError ignore) {
 			}
 
 			Animation15_RotatingFlame orbit1 = new Animation15_RotatingFlame(getMain(), getCubeletBox().getLocation()
 					.clone()
 					.add(0.5, 6, 0.5), 5f, 120, true, 0);
-			orbit1.runTaskTimer(getMain(), 0L, 1L);
+			orbit1.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			orbits.add(orbit1);
 
 			Animation15_RotatingFlame orbit2 = new Animation15_RotatingFlame(getMain(), getCubeletBox().getLocation()
 					.clone()
 					.add(0.5, 6, 0.5), 5f, 120, true, 40);
-			orbit2.runTaskTimer(getMain(), 0L, 1L);
+			orbit2.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			orbits.add(orbit2);
 
 			Animation15_RotatingFlame orbit3 = new Animation15_RotatingFlame(getMain(), getCubeletBox().getLocation()
 					.clone()
 					.add(0.5, 6, 0.5), 5f, 120, true, 80);
-			orbit3.runTaskTimer(getMain(), 0L, 1L);
+			orbit3.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			orbits.add(orbit3);
 
 			cancelRunnable("spiral");
@@ -101,14 +109,14 @@ public class Animation15_Task extends Animation {
 
 		if (time == 150) {
 
-			if (blackHole != null) blackHole.cancel();
+			cancelRunnable("blackhole");
 
 			try {
 				for (Animation15_RotatingFlame orbit : orbits) {
 					orbit.cancel();
 					if (getMain().getAnimationHandler().getEntities().contains(orbit.getArmorStand())) {
-						ArmorStand armorStandOrbit = orbit.getArmorStand();
-						if (armorStandOrbit != null) armorStandOrbit.remove();
+						VisualActor armorStandOrbit = orbit.getArmorStand();
+						if (armorStandOrbit != null) AnimationMotion.remove(armorStandOrbit);
 						getMain().getAnimationHandler().getEntities().remove(armorStandOrbit);
 					}
 				}
@@ -116,14 +124,14 @@ public class Animation15_Task extends Animation {
 			}
 
 			Sounds.playSound(getCubeletBox().getLocation(), Sounds.MySound.IRONGOLEM_DEATH, 0.5f, 0);
-			UtilParticles.display(Particles.EXPLOSION_LARGE, armorStand.getLocation().clone().add(0, 1.25, 0), 2);
+			UtilParticles.display(Particles.EXPLOSION_LARGE, AnimationMotion.location(armorStand).clone().add(0, 1.25, 0), 2);
 
 			armorStand.setGravity(true);
-			ASSpawner.setEntityNoclip(armorStand);
+			
 
 		} else if (time > 150 && time < 165) {
 
-			UtilParticles.display(Particles.FLAME, 0.10F, 0.25F, 0.15F, armorStand.getLocation()
+			UtilParticles.display(Particles.FLAME, 0.10F, 0.25F, 0.15F, AnimationMotion.location(armorStand)
 					.clone()
 					.add(0, 1.5, 0), 5);
 
@@ -152,7 +160,7 @@ public class Animation15_Task extends Animation {
 				.add(0.5, -0.3, 0.5), SkullUtils.itemFromBase64("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZTBlZTc4MWI3OWIxZmRjMTRhYzA4YjUwNDQ4Y2Q5MTc0ZjcxZTE1NTUxNmUzYmY1NDJhMmQ2YzQ2NmVhY2Y4MiJ9fX0="), false, false, true);
 		getMain().getAnimationHandler().getEntities().add(armorStand);
 
-		armorStandLocation = armorStand.getLocation();
+		armorStandLocation = AnimationMotion.location(armorStand);
 		Sounds.playSound(getCubeletBox().getLocation(), Sounds.MySound.FIREWORK_LAUNCH, 0.5f, 0);
 
 		addRunnable("spiral", new Animation15_Spiral(armorStand));
@@ -165,14 +173,12 @@ public class Animation15_Task extends Animation {
 
 		cancelRunnables();
 
-		if (blackHole != null) blackHole.cancel();
-
 		try {
 			for (Animation15_RotatingFlame orbit : orbits) {
 				orbit.cancel();
 				if (getMain().getAnimationHandler().getEntities().contains(orbit.getArmorStand())) {
-					ArmorStand armorStandOrbit = orbit.getArmorStand();
-					if (armorStandOrbit != null) armorStandOrbit.remove();
+					VisualActor armorStandOrbit = orbit.getArmorStand();
+					if (armorStandOrbit != null) AnimationMotion.remove(armorStandOrbit);
 					getMain().getAnimationHandler().getEntities().remove(armorStandOrbit);
 				}
 			}
@@ -182,7 +188,7 @@ public class Animation15_Task extends Animation {
 		stopAnimationBlocks();
 
 		if (getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			if (armorStand != null) armorStand.remove();
+			if (armorStand != null) AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 		}
 
@@ -191,7 +197,7 @@ public class Animation15_Task extends Animation {
 	@Override
 	public void onPreRewardReveal() {
 
-		Sounds.playSound(armorStand.getLocation(), Sounds.MySound.EXPLODE, 0.5F, 1F);
+		Sounds.playSound(AnimationMotion.location(armorStand), Sounds.MySound.EXPLODE, 0.5F, 1F);
 
 		getMain().getFireworkUtil()
 				.spawn(getCubeletBox().getLocation()
@@ -203,7 +209,7 @@ public class Animation15_Task extends Animation {
 	@Override
 	public void onRewardReveal() {
 
-		armorStand.remove();
+		AnimationMotion.remove(armorStand);
 		armorStand = null;
 
 	}

@@ -27,38 +27,38 @@ public class OptionsAnimationMenu extends Menu {
 
         AnimationSettings animation = (AnimationSettings) getAttribute(AttrType.ANIMATION_SETTINGS_ATTR);
 
-        Inventory gui = createInventory(45, "Options | " + animation.getId());
+        Inventory gui = createInventory(45, me.davidml16.acubelets.localization.Text.ui("F86439e9487c2") + animation.getId());
         ItemStack edge = new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack();
 
-        gui.setItem(40, new ItemBuilder(XMaterial.BOOK.parseItem()).setName(Utils.translate("&aBack to animations")).toItemStack());
+        gui.setItem(40, new ItemBuilder(XMaterial.BOOK.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuBackToAnimationsa")).toItemStack());
 
         fillPage(edge);
 
         if(animation.isEnabled()) {
 
-            gui.setItem(10, new ItemBuilder(XMaterial.LIME_DYE.parseItem()).setName(Utils.translate("&aToggle enabled status"))
+            gui.setItem(10, new ItemBuilder(XMaterial.LIME_DYE.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuToggleEnabledStatusa"))
                     .setLore(
                             "",
-                            Utils.translate(" &7Toggle if the animation is "),
-                            Utils.translate(" &7enable, and visible in menus. "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F22e63a7c7d3c")),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fbeb678a7dfe2")),
                             "",
-                            Utils.translate(" &7Status: &aEnabled "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F8f376493d41d")),
                             "",
-                            Utils.translate("&eClick to disable! ")
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F30be5960100c"))
                     )
                     .toItemStack());
 
         } else {
 
-            gui.setItem(10, new ItemBuilder(XMaterial.RED_DYE.parseItem()).setName(Utils.translate("&aToggle enabled status"))
+            gui.setItem(10, new ItemBuilder(XMaterial.RED_DYE.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuToggleEnabledStatusa"))
                     .setLore(
                             "",
-                            Utils.translate(" &7Toggle if the animation is "),
-                            Utils.translate(" &7enable, and visible in menus. "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F22e63a7c7d3c")),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fbeb678a7dfe2")),
                             "",
-                            Utils.translate(" &7Status: &cDisabled "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fed62ca1f9baf")),
                             "",
-                            Utils.translate("&eClick to enable! ")
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Ffe4bf5151497"))
                     )
                     .toItemStack());
 
@@ -66,29 +66,29 @@ public class OptionsAnimationMenu extends Menu {
 
         if(animation.isNeedPermission()) {
 
-            gui.setItem(19, new ItemBuilder(XMaterial.LIME_DYE.parseItem()).setName(Utils.translate("&aToggle require permission"))
+            gui.setItem(19, new ItemBuilder(XMaterial.LIME_DYE.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuToggleRequirePermissiona"))
                     .setLore(
                             "",
-                            Utils.translate(" &7Toggle if the animation "),
-                            Utils.translate(" &7require permission to use it. "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F638373b32f5b")),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Ff304ffb1eb47")),
                             "",
-                            Utils.translate(" &7Status: &aEnabled "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F8f376493d41d")),
                             "",
-                            Utils.translate("&eClick to disable! ")
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F30be5960100c"))
                     )
                     .toItemStack());
 
         } else {
 
-            gui.setItem(19, new ItemBuilder(XMaterial.RED_DYE.parseItem()).setName(Utils.translate("&aToggle require permission"))
+            gui.setItem(19, new ItemBuilder(XMaterial.RED_DYE.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuToggleRequirePermissiona"))
                     .setLore(
                             "",
-                            Utils.translate(" &7Toggle if the animation "),
-                            Utils.translate(" &7require permission to use it. "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F638373b32f5b")),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Ff304ffb1eb47")),
                             "",
-                            Utils.translate(" &7Status: &cDisabled "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fed62ca1f9baf")),
                             "",
-                            Utils.translate("&eClick to enable! ")
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Ffe4bf5151497"))
                     )
                     .toItemStack());
 
@@ -96,29 +96,29 @@ public class OptionsAnimationMenu extends Menu {
 
         if(animation.isOutlineParticles()) {
 
-            gui.setItem(12, new ItemBuilder(XMaterial.LIME_DYE.parseItem()).setName(Utils.translate("&aToggle outline particles"))
+            gui.setItem(12, new ItemBuilder(XMaterial.LIME_DYE.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuToggleOutlineParticlesa"))
                     .setLore(
                             "",
-                            Utils.translate(" &7Toggle if the animation "),
-                            Utils.translate(" &7show particles outlining the box. "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F638373b32f5b")),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fa0d6325733d1")),
                             "",
-                            Utils.translate(" &7Status: &aEnabled "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F8f376493d41d")),
                             "",
-                            Utils.translate("&eClick to disable! ")
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F30be5960100c"))
                     )
                     .toItemStack());
 
         } else {
 
-            gui.setItem(12, new ItemBuilder(XMaterial.RED_DYE.parseItem()).setName(Utils.translate("&aToggle outline particles"))
+            gui.setItem(12, new ItemBuilder(XMaterial.RED_DYE.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuToggleOutlineParticlesa"))
                     .setLore(
                             "",
-                            Utils.translate(" &7Toggle if the animation "),
-                            Utils.translate(" &7show particles outlining the box. "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F638373b32f5b")),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fa0d6325733d1")),
                             "",
-                            Utils.translate(" &7Status: &cDisabled "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fed62ca1f9baf")),
                             "",
-                            Utils.translate("&eClick to enable! ")
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Ffe4bf5151497"))
                     )
                     .toItemStack());
 
@@ -126,29 +126,29 @@ public class OptionsAnimationMenu extends Menu {
 
         if(animation.isFloorParticles()) {
 
-            gui.setItem(22, new ItemBuilder(XMaterial.LIME_DYE.parseItem()).setName(Utils.translate("&aToggle floor particles"))
+            gui.setItem(22, new ItemBuilder(XMaterial.LIME_DYE.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuToggleFloorParticlesa"))
                     .setLore(
                             "",
-                            Utils.translate(" &7Toggle if the animation "),
-                            Utils.translate(" &7show particles in the floor. "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F638373b32f5b")),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F34fbf96c3d53")),
                             "",
-                            Utils.translate(" &7Status: &aEnabled "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F8f376493d41d")),
                             "",
-                            Utils.translate("&eClick to disable! ")
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F30be5960100c"))
                     )
                     .toItemStack());
 
         } else {
 
-            gui.setItem(22, new ItemBuilder(XMaterial.RED_DYE.parseItem()).setName(Utils.translate("&aToggle floor particles"))
+            gui.setItem(22, new ItemBuilder(XMaterial.RED_DYE.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuToggleFloorParticlesa"))
                     .setLore(
                             "",
-                            Utils.translate(" &7Toggle if the animation "),
-                            Utils.translate(" &7show particles in the floor. "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F638373b32f5b")),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F34fbf96c3d53")),
                             "",
-                            Utils.translate(" &7Status: &cDisabled "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fed62ca1f9baf")),
                             "",
-                            Utils.translate("&eClick to enable! ")
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Ffe4bf5151497"))
                     )
                     .toItemStack());
 
@@ -156,53 +156,53 @@ public class OptionsAnimationMenu extends Menu {
 
         if(animation.isAroundParticles()) {
 
-            gui.setItem(14, new ItemBuilder(XMaterial.LIME_DYE.parseItem()).setName(Utils.translate("&aToggle around particles"))
+            gui.setItem(14, new ItemBuilder(XMaterial.LIME_DYE.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuToggleAroundParticlesa"))
                     .setLore(
                             "",
-                            Utils.translate(" &7Toggle if the animation "),
-                            Utils.translate(" &7show particles around the box. "),
-                            Utils.translate(" &7Only for some animations. "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F638373b32f5b")),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F15dd94b57edd")),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F30498364dea8")),
                             "",
-                            Utils.translate(" &7Status: &aEnabled "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F8f376493d41d")),
                             "",
-                            Utils.translate("&eClick to disable! ")
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F30be5960100c"))
                     )
                     .toItemStack());
 
         } else {
 
-            gui.setItem(14, new ItemBuilder(XMaterial.RED_DYE.parseItem()).setName(Utils.translate("&aToggle around particles"))
+            gui.setItem(14, new ItemBuilder(XMaterial.RED_DYE.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuToggleAroundParticlesa"))
                     .setLore(
                             "",
-                            Utils.translate(" &7Toggle if the animation "),
-                            Utils.translate(" &7show particles around the box. "),
-                            Utils.translate(" &7Only for some animations. "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F638373b32f5b")),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F15dd94b57edd")),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("F30498364dea8")),
                             "",
-                            Utils.translate(" &7Status: &cDisabled "),
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fed62ca1f9baf")),
                             "",
-                            Utils.translate("&eClick to enable! ")
+                            Utils.translate(me.davidml16.acubelets.localization.Text.ui("Ffe4bf5151497"))
                     )
                     .toItemStack());
 
         }
 
-        gui.setItem(16, new ItemBuilder(animation.getDisplayItem().clone()).hideAttributes().setName(Utils.translate("&aChange animation icon"))
+        gui.setItem(16, new ItemBuilder(animation.getDisplayItem().clone()).hideAttributes().setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuChangeAnimationIcona"))
                 .setLore(
                         "",
-                        Utils.translate(" &7Click an item from your "),
-                        Utils.translate(" &7bottom inventory to "),
-                        Utils.translate(" &7change the icon. "),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F1d6ef0cc4f08")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fb27e1ac8ce04")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F5a1ecd44057f")),
                         ""
                 )
                 .toItemStack());
 
-        gui.setItem(25, new ItemBuilder(XMaterial.NAME_TAG.parseItem()).setName(Utils.translate("&aChange animation display name"))
+        gui.setItem(25, new ItemBuilder(XMaterial.NAME_TAG.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuChangeAnimationDisplayNamea"))
                 .setLore(
                         "",
-                        Utils.translate(" &7Change the display name "),
-                        Utils.translate(" &7showed in some menus. "),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F2e25e9a85ee4")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F832b6dfa81fe")),
                         "",
-                        Utils.translate("&eClick to edit! ")
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("Ffbd1409f1822"))
                 )
                 .toItemStack());
 

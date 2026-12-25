@@ -2,10 +2,10 @@ package me.davidml16.acubelets.objects;
 
 public class Rarity {
 
-    private String id;
-    private String name;
-    private double chance;
-    private String duplicatePointsRange;
+    private volatile String id;
+    private volatile String name;
+    private volatile double chance;
+    private volatile String duplicatePointsRange;
 
     public Rarity(String id, String name, double chance, String duplicatePointsRange) {
         this.id = id;

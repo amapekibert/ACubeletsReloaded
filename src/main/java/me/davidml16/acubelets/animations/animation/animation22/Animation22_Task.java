@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation22;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
 import me.davidml16.acubelets.animations.Animation;
@@ -9,9 +11,6 @@ import me.davidml16.acubelets.utils.Sounds;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.FallingBlock;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -20,7 +19,7 @@ import java.util.Set;
 public class Animation22_Task extends Animation {
 
 	private final Set<Animation22_FloatingBlock> floatingBlocks = new HashSet<>();
-	private ArmorStand armorStand;
+	private VisualActor armorStand;
 	private Location armorStandLocation;
 	private double rotSpeed = 0.001;
 
@@ -35,22 +34,22 @@ public class Animation22_Task extends Animation {
 
 			Animation22_FloatingBlock floatingBlock1 = new Animation22_FloatingBlock(getMain(), getCubeletBox().getLocation()
 					.clone(), getCubeletBox().getLocation().clone().add(2, 1, 2), getCorner3());
-			floatingBlock1.runTaskTimer(getMain(), 0L, 1L);
+			floatingBlock1.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			floatingBlocks.add(floatingBlock1);
 
 			Animation22_FloatingBlock floatingBlock2 = new Animation22_FloatingBlock(getMain(), getCubeletBox().getLocation()
 					.clone(), getCubeletBox().getLocation().clone().add(2, 1, -2), getCorner2());
-			floatingBlock2.runTaskTimer(getMain(), 0L, 1L);
+			floatingBlock2.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			floatingBlocks.add(floatingBlock2);
 
 			Animation22_FloatingBlock floatingBlock3 = new Animation22_FloatingBlock(getMain(), getCubeletBox().getLocation()
 					.clone(), getCubeletBox().getLocation().clone().add(-2, 1, 2), getCorner4());
-			floatingBlock3.runTaskTimer(getMain(), 0L, 1L);
+			floatingBlock3.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			floatingBlocks.add(floatingBlock3);
 
 			Animation22_FloatingBlock floatingBlock4 = new Animation22_FloatingBlock(getMain(), getCubeletBox().getLocation()
 					.clone(), getCubeletBox().getLocation().clone().add(-2, 1, -2), getCorner1());
-			floatingBlock4.runTaskTimer(getMain(), 0L, 1L);
+			floatingBlock4.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			floatingBlocks.add(floatingBlock4);
 
 		}
@@ -63,7 +62,7 @@ public class Animation22_Task extends Animation {
 
 			startRunnable("music", 0L, 1L);
 
-			armorStandLocation = armorStand.getLocation();
+			armorStandLocation = AnimationMotion.location(armorStand);
 
 			getMain().getAnimationHandler().getEntities().add(armorStand);
 
@@ -79,7 +78,7 @@ public class Animation22_Task extends Animation {
 					armorStand.setHeadPose(armorStand.getHeadPose().add(0, rotSpeed, 0));
 				}
 
-				armorStand.teleport(armorStandLocation);
+				AnimationMotion.move(armorStand, armorStandLocation);
 
 			}
 
@@ -123,8 +122,8 @@ public class Animation22_Task extends Animation {
 			for (Animation22_FloatingBlock floatingBlock : floatingBlocks) {
 				floatingBlock.cancel();
 				if (getMain().getAnimationHandler().getEntities().contains(floatingBlock.getFallingBlock())) {
-					FallingBlock fallingBlock = floatingBlock.getFallingBlock();
-					if (fallingBlock != null) fallingBlock.remove();
+					VisualActor fallingBlock = floatingBlock.getFallingBlock();
+					if (fallingBlock != null) AnimationMotion.remove(fallingBlock);
 					getMain().getAnimationHandler().getEntities().remove(fallingBlock);
 				}
 			}
@@ -132,7 +131,7 @@ public class Animation22_Task extends Animation {
 		}
 
 		if (getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			if (armorStand != null) armorStand.remove();
+			if (armorStand != null) AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 		}
 
@@ -146,7 +145,7 @@ public class Animation22_Task extends Animation {
 		Sounds.playSound(getCubeletBox().getLocation(), Sounds.MySound.ENDERDRAGON_GROWL, 0.5F, 1F);
 
 		if (getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			if (armorStand != null) armorStand.remove();
+			if (armorStand != null) AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 			armorStand = null;
 		}
@@ -171,12 +170,10 @@ public class Animation22_Task extends Animation {
 		for (Animation22_FloatingBlock floatingBlock : floatingBlocks) {
 			floatingBlock.cancel();
 			if (getMain().getAnimationHandler().getEntities().contains(floatingBlock.getFallingBlock())) {
-				Entity entity = floatingBlock.getFallingBlock();
+				VisualActor entity = floatingBlock.getFallingBlock();
 				if (entity != null) {
-					getCubeletBox().getLocation()
-							.getWorld()
-							.strikeLightningEffect(entity.getLocation().clone().add(0.5, 1, 0.5));
-					entity.remove();
+					me.davidml16.acubelets.utils.RegionEffects.lightning(entity.getLocation().clone().add(0.5, 1, 0.5));
+					AnimationMotion.remove(entity);
 				}
 				getMain().getAnimationHandler().getEntities().remove(entity);
 			}

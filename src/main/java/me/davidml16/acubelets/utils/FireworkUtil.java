@@ -7,7 +7,6 @@ import org.bukkit.Location;
 import org.bukkit.entity.Firework;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,17 +20,17 @@ public class FireworkUtil {
     }
 
     public void spawn(Location loc, FireworkEffect.Type effect, Color... colors) {
-        final Firework fw = (Firework)loc.getWorld().spawn(loc, Firework.class);
+        Location copy=loc.clone();
+        RegionTasks.region(main,copy,()->{
+        final Firework fw = copy.getWorld().spawn(copy, Firework.class);
+        fw.setPersistent(false);
         fw.setMetadata("nodamage", new FixedMetadataValue(main, true));
         FireworkMeta data = fw.getFireworkMeta();
         data.addEffects(FireworkEffect.builder().withColor(colors).with(effect).build());
         data.setPower(1);
         fw.setFireworkMeta(data);
-        (new BukkitRunnable() {
-            public void run() {
-                fw.detonate();
-            }
-        }).runTaskLater(main, 1L);
+        RegionTasks.entityLater(main, fw, fw::detonate, 1L);
+        });
     }
 
     public List<Color> getRandomColors() {

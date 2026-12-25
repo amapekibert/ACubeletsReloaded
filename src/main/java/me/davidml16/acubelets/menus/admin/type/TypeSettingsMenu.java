@@ -30,9 +30,9 @@ public class TypeSettingsMenu extends Menu {
 
         String id = (String) getAttribute(AttrType.CUSTOM_ID_ATTR);
 
-        Inventory gui = createInventory(45, "%cubelet_type% | Settings".replaceAll("%cubelet_type%", id));
+        Inventory gui = createInventory(45, me.davidml16.acubelets.localization.Text.ui("Fe6773ff3a25e").replaceAll("%cubelet_type%", id));
         ItemStack edge = new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack();
-        ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(Utils.translate("&aBack to config")).toItemStack();
+        ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuBackToConfiga")).toItemStack();
 
         CubeletType type = getMain().getCubeletTypesHandler().getTypeBydId(id);
         List<String> lore = new ArrayList<>();
@@ -40,40 +40,40 @@ public class TypeSettingsMenu extends Menu {
             lore.add(Utils.translate(line));
         }
         gui.setItem(13, new ItemBuilder(XMaterial.NAME_TAG.parseItem()).setName(Utils.translate(type.getName())).setLore(lore).toItemStack());
-        gui.setItem(22, new ItemBuilder(type.getIcon()).setName(Utils.translate("&aCubelet type icon"))
+        gui.setItem(22, new ItemBuilder(type.getIcon()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuCubeletTypeIcona"))
                 .setLore(
                         "",
-                        Utils.translate(" &7You can change the "),
-                        Utils.translate(" &7icon clicking this item "),
-                        Utils.translate(" &7and opening icon setup "),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("Ff67bcbe52dab")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F92939a80e048")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F0510d69780bf")),
                         "",
-                        Utils.translate("&eClick change skull texture! ")
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F82033d13b503"))
                 )
                 .toItemStack());
 
-        gui.setItem(20, new ItemBuilder(XMaterial.ANVIL.parseItem()).setName(Utils.translate("&aCubelet type name"))
+        gui.setItem(20, new ItemBuilder(XMaterial.ANVIL.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuCubeletTypeNamea"))
                 .setLore(
                         "",
-                        Utils.translate(" &7Click on the anvil "),
-                        Utils.translate(" &7to start rename menu "),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F7fab960db8c6")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F80a00991b70f")),
                         "",
-                        Utils.translate(" &7Choose 1 to rename cubelet type "),
-                        Utils.translate(" &7Choose 2 to save and exit menu. "),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F09b3af78363d")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("Ff2d7309535dd")),
                         "",
-                        Utils.translate("&eClick to rename cubelet! ")
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fd03abe5a7460"))
                 )
                 .toItemStack());
 
         gui.setItem(24, new ItemBuilder(XMaterial.TRIPWIRE_HOOK.parseItem())
                 .addGlow()
-                .setName(Utils.translate("&aCubelet key"))
+                .setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuCubeletKeya"))
                 .setLore(
                         "",
-                        Utils.translate(" &7Open cubelets by "),
-                        Utils.translate(" &7holding a key in hand, "),
-                        Utils.translate(" &7a clicking a machine. "),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F43983be98c15")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fa11c1bcae6ef")),
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F751a32e01819")),
                         "",
-                        Utils.translate("&eClick to change key item! ")
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F436a5b7b8ebe"))
                 ).toItemStack());
 
         gui.setItem(40, back);

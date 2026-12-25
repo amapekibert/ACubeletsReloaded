@@ -14,20 +14,26 @@ import java.util.*;
 
 public class LayoutHandler {
 
-	private HashMap<String, GUILayout> layouts;
+	private java.util.concurrent.ConcurrentHashMap<String, GUILayout> layouts;
 
 	private Main main;
 
 	public LayoutHandler(Main main) {
 		this.main = main;
-		this.layouts = new HashMap<String, GUILayout>();
+		this.layouts = new java.util.concurrent.ConcurrentHashMap<String, GUILayout>();
 
 		new File(main.getDataFolder().toString() + "/gui_layouts").mkdirs();
 
 		loadLayouts();
 	}
 
-	public GUILayout getLayout(String layout) {
+	public GUILayout getLayout(String layout, org.bukkit.entity.Player viewer) {
+        GUILayout base=layouts.get(layout);
+        if(base==null) return null;
+        return base.localized(main,layout,viewer);
+    }
+
+    public GUILayout getLayout(String layout) {
 		return layouts.get(layout);
 	}
 

@@ -23,15 +23,15 @@ public class ExecuteRemove {
         if(sender instanceof Player) {
             if (!main.playerHasPermission((Player) sender, "acubelets.admin")) {
                 if(!main.getLanguageHandler().isEmptyMessage("Commands.NoPerms"))
-                    sender.sendMessage(main.getLanguageHandler().getMessage("Commands.NoPerms"));
+                    main.getLanguageHandler().send(sender,"Commands.NoPerms");
                 return false;
             }
         }
 
         if (args.length == 1) {
-            sender.sendMessage("");
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " remove [player] [amount]"));
-            sender.sendMessage("");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " remove [player] [amount]");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
             return false;
         }
 
@@ -43,7 +43,7 @@ public class ExecuteRemove {
 
                 if(name == null) {
 
-                    sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis player not exists in the database!"));
+                    main.getLanguageHandler().send(sender,"Admin.PlayerMissing");
 
                 } else {
 
@@ -53,7 +53,7 @@ public class ExecuteRemove {
 
                         if(args.length == 2) {
 
-                            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " remove [player] [amount]"));
+                            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " remove [player] [amount]");
 
                         } else if(args.length == 3) {
 
@@ -65,24 +65,24 @@ public class ExecuteRemove {
 
                                     PointsAPI.remove(player, amount);
 
-                                    String msg = main.getLanguageHandler().getMessage("Commands.Points.Remove.Removed");
+                                    String msg = main.getLanguageHandler().getMessage(sender,"Commands.Points.Remove.Removed");
                                     msg = msg.replaceAll("%amount%", Integer.toString(amount));
                                     msg = msg.replaceAll("%player%", name);
-                                    sender.sendMessage(Utils.translate(msg));
+                                    me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                                 } else {
 
-                                    String msg = main.getLanguageHandler().getMessage("Commands.Points.Remove.NoBalance");
+                                    String msg = main.getLanguageHandler().getMessage(sender,"Commands.Points.Remove.NoBalance");
                                     msg = msg.replaceAll("%amount%", Integer.toString(amount));
                                     msg = msg.replaceAll("%balance%", Long.toString(actualBalance));
                                     msg = msg.replaceAll("%player%", name);
-                                    sender.sendMessage(Utils.translate(msg));
+                                    me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                                 }
 
                             } else {
 
-                                sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cAmount to give need to be more than 0!"));
+                                main.getLanguageHandler().send(sender,"Admin.PositiveAmount");
 
                             }
                         }
@@ -98,7 +98,7 @@ public class ExecuteRemove {
 
                                     if(args.length == 2) {
 
-                                        sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " remove [player] [amount]"));
+                                        main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " remove [player] [amount]");
 
                                     } else if(args.length == 3) {
 
@@ -110,24 +110,24 @@ public class ExecuteRemove {
 
                                                 PointsAPI.remove(player, amount);
 
-                                                String msg = main.getLanguageHandler().getMessage("Commands.Points.Remove.Removed");
+                                                String msg = main.getLanguageHandler().getMessage(sender,"Commands.Points.Remove.Removed");
                                                 msg = msg.replaceAll("%amount%", Integer.toString(amount));
                                                 msg = msg.replaceAll("%player%", name);
-                                                sender.sendMessage(Utils.translate(msg));
+                                                me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                                             } else {
 
-                                                String msg = main.getLanguageHandler().getMessage("Commands.Points.Remove.NoBalance");
+                                                String msg = main.getLanguageHandler().getMessage(sender,"Commands.Points.Remove.NoBalance");
                                                 msg = msg.replaceAll("%amount%", Integer.toString(amount));
                                                 msg = msg.replaceAll("%balance%", Long.toString(actualBalance));
                                                 msg = msg.replaceAll("%player%", name);
-                                                sender.sendMessage(Utils.translate(msg));
+                                                me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                                             }
                                         } else {
 
-                                            sender.sendMessage(Utils.translate(
-                                                    main.getLanguageHandler().getPrefix() + " &cAmount to give need to be more than 0!"));
+                                            me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(
+                                                    main.getLanguageHandler().getPrefix(sender) + me.davidml16.acubelets.localization.Text.ui("F36afb186d830")));
 
                                         }
                                     }

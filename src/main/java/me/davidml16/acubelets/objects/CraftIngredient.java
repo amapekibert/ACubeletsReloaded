@@ -6,11 +6,11 @@ import java.util.UUID;
 
 public class CraftIngredient {
 
-    private UUID uuid;
-    private String parentType;
-    private CraftType craftType;
-    private String name;
-    private int amount;
+    private volatile UUID uuid;
+    private volatile String parentType;
+    private volatile CraftType craftType;
+    private volatile String name;
+    private volatile int amount;
 
     public CraftIngredient(String parentType, CraftType craftType, int amount) {
         this(parentType, craftType, "", amount);
@@ -30,13 +30,15 @@ public class CraftIngredient {
             this.name = "POINTS";
     }
 
+    public synchronized CraftIngredient snapshot(){var copy=new CraftIngredient(parentType,craftType,name,amount);copy.uuid=uuid;return copy;}
+
     public UUID getUuid() { return uuid; }
 
-    public void setUuid(UUID uuid) { this.uuid = uuid; }
+    public synchronized void setUuid(UUID uuid) { this.uuid = uuid; }
 
     public String getParentType() { return parentType; }
 
-    public void setParentType(String parentType) {
+    public synchronized void setParentType(String parentType) {
         this.parentType = parentType;
     }
 
@@ -44,7 +46,7 @@ public class CraftIngredient {
         return craftType;
     }
 
-    public void setCraftType(CraftType craftType) {
+    public synchronized void setCraftType(CraftType craftType) {
         this.craftType = craftType;
     }
 
@@ -52,7 +54,7 @@ public class CraftIngredient {
         return name;
     }
 
-    public void setName(String name) {
+    public synchronized void setName(String name) {
         this.name = name;
     }
 
@@ -60,7 +62,7 @@ public class CraftIngredient {
         return amount;
     }
 
-    public void setAmount(int amount) {
+    public synchronized void setAmount(int amount) {
         this.amount = amount;
     }
 

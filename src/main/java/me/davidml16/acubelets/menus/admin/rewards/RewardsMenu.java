@@ -34,22 +34,22 @@ public class RewardsMenu extends Menu {
 
         String id = (String) getAttribute(AttrType.CUSTOM_ID_ATTR);
 
-        List<Reward> rewards = getMain().getCubeletTypesHandler().getTypeBydId(id).getAllRewards();
+        List<Reward> rewards = new java.util.ArrayList<>(getMain().getCubeletTypesHandler().getTypeBydId(id).getAllRewards());
 
         if(page > 0 && rewards.size() < (page * 21) + 1) {
             openPage(getPage() -1);
             return;
         }
 
-        Inventory gui = createInventory(45, "%cubelet_type% | Rewards".replaceAll("%cubelet_type%", id));
+        Inventory gui = createInventory(45, me.davidml16.acubelets.localization.Text.ui("F961cd89f1cdb").replaceAll("%cubelet_type%", id));
 
         ItemStack edge = new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack();
-        ItemStack newReward = new ItemBuilder(XMaterial.SUNFLOWER.parseItem()).setName(Utils.translate("&aReward creator"))
+        ItemStack newReward = new ItemBuilder(XMaterial.SUNFLOWER.parseItem()).setName(Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fe80e95c9a3f6")))
                 .setLore(
                         "",
-                        Utils.translate("&eClick to create a new reward "))
+                        Utils.translate(me.davidml16.acubelets.localization.Text.ui("F084a16c3c124")))
                 .toItemStack();
-        ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(Utils.translate("&aBack to config")).toItemStack();
+        ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuBackToConfiga")).toItemStack();
 
         fillBorders(edge);
 
@@ -61,13 +61,13 @@ public class RewardsMenu extends Menu {
             gui.setItem(i, null);
 
         if (page > 0) {
-            gui.setItem(18, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(Utils.translate("&aPrevious page")).toItemStack());
+            gui.setItem(18, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuPreviousPagea")).toItemStack());
         } else {
             gui.setItem(18, new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack());
         }
 
         if (rewards.size() > (page + 1) * 21) {
-            gui.setItem(26, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(Utils.translate("&aNext page")).toItemStack());
+            gui.setItem(26, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuNextPagea")).toItemStack());
         } else {
             gui.setItem(26, new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack());
         }
@@ -83,31 +83,31 @@ public class RewardsMenu extends Menu {
                         .hideAttributes()
                         .setLore(
                                 "",
-                                Utils.translate(" &7Name: &6" + reward.getName() + " "),
-                                Utils.translate(" &7Rarity: &6" + reward.getRarity().getId() + " "),
-                                Utils.translate(" &7Icon: &6" + reward.getIcon().getType().name() + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F80ec692a0be1") + reward.getName(getOwner()) + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F73d3d693d06c") + reward.getRarity().getId() + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F9bfd8638bc6f") + reward.getIcon().getType().name() + " "),
                                 "",
-                                Utils.translate(" &7Commands: &6" + reward.getCommands().size() + " "),
-                                Utils.translate(" &7Permissions: &6" + reward.getPermissions().size() + " "),
-                                Utils.translate(" &7Items: &6" + reward.getItems().size() + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F6fcd76ca5d77") + reward.getCommands().size() + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F314dc0ee1890") + reward.getPermissions().size() + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("Faeb34805a635") + reward.getItems().size() + " "),
                                 "",
-                                Utils.translate(" &7Bypass Duplication: &6" + reward.isBypassDuplicationSystem() + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F0be8382bc348") + getMain().getLanguageHandler().getMessage(getOwner(),reward.isBypassDuplicationSystem()?"AdminExtra.Yes":"AdminExtra.No") + " "),
                                 "",
-                                Utils.translate("&eLeft-Click » &aEdit commands "),
-                                Utils.translate("&eMiddle-Click » &aEdit permissions "),
-                                Utils.translate("&eRight-Click » &aEdit items "),
-                                Utils.translate("&eShift-Left-Click » &aEdit reward properties "),
-                                Utils.translate("&eShift-Right-Click » &aDelete reward ")
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F16dfa2f8e486")),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fadd49477479e")),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F259fc34990e3")),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F0923ae5eeacc")),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F6df95b276d27"))
                         ).toItemStack());
 
             }
 
         } else {
 
-            gui.setItem(22, new ItemBuilder(XMaterial.RED_STAINED_GLASS_PANE.parseItem()).setName(Utils.translate("&cAny rewards created")).setLore(
+            gui.setItem(22, new ItemBuilder(XMaterial.RED_STAINED_GLASS_PANE.parseItem()).setName(Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fc154de5fbdae"))).setLore(
                     "",
-                    Utils.translate(" &7You dont have any "),
-                    Utils.translate(" &7reward created. "),
+                    Utils.translate(me.davidml16.acubelets.localization.Text.ui("F2b191330b40a")),
+                    Utils.translate(me.davidml16.acubelets.localization.Text.ui("F98335e4d8f4e")),
                     ""
             ).toItemStack());
 
@@ -201,8 +201,8 @@ public class RewardsMenu extends Menu {
                 rewardsAll.put(reward.getRarity().getId(), commandRewards);
                 cubeletType.setRewards(rewardsAll);
 
-                player.sendMessage(Utils.translate(getMain().getLanguageHandler().getPrefix()
-                        + " &aYou removed reward &e" + rewardID + " &afrom rewards of cubelet type &e" + cubeletType.getId()));
+                me.davidml16.acubelets.localization.Text.send(player,Utils.translate(getMain().getLanguageHandler().getPrefix()
+                        + me.davidml16.acubelets.localization.Text.ui("F3dbf8676946f") + rewardID + me.davidml16.acubelets.localization.Text.ui("Ff9668111eda6") + cubeletType.getId()));
 
                 reloadMenu();
 

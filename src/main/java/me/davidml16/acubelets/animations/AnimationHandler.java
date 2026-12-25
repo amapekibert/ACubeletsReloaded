@@ -1,6 +1,6 @@
 package me.davidml16.acubelets.animations;
 
-import com.cryptomorin.xseries.XItemStack;
+import me.davidml16.acubelets.utils.ComponentItems;
 import com.cryptomorin.xseries.XMaterial;
 import lombok.Getter;
 import lombok.Setter;
@@ -10,7 +10,7 @@ import me.davidml16.acubelets.utils.ConfigUpdater;
 import me.davidml16.acubelets.utils.Utils;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Entity;
+
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -42,7 +42,7 @@ public class AnimationHandler {
 	private List<Animation> tasks;
 	@Setter
 	@Getter
-	private List<Entity> entities;
+	private List<VisualActor> entities;
 	@Setter
 	@Getter
 	private File file;
@@ -53,9 +53,9 @@ public class AnimationHandler {
 	public AnimationHandler(Main main) {
 
 		this.main = main;
-		this.animations = new HashMap<>();
-		this.tasks = new ArrayList<>();
-		this.entities = new ArrayList<>();
+		this.animations = new java.util.concurrent.ConcurrentHashMap<>();
+		this.tasks = new java.util.concurrent.CopyOnWriteArrayList<>();
+		this.entities = new java.util.concurrent.CopyOnWriteArrayList<>();
 
 	}
 
@@ -99,15 +99,15 @@ public class AnimationHandler {
 
 			animation.setFloorParticles(config.getBoolean("animations." + animationId + ".FloorParticles", true));
 
-			animation.setAroundParticles(config.getBoolean("animations." + animation + ".AroundParticles", true));
+			animation.setAroundParticles(config.getBoolean("animations." + animationId + ".AroundParticles", true));
 
-			animation.setNeedPermission(config.getBoolean("animations." + animation + ".NeedPermission", true));
+			animation.setNeedPermission(config.getBoolean("animations." + animationId + ".NeedPermission", true));
 
 			animation.setChangeBlocks(config.getBoolean("animations." + animationId + ".ChangeBlocks", true));
 
 			if (config.contains("animations." + animationId + ".Icon") && config.getConfigurationSection("animations." + animationId + ".Icon") != null) {
 
-				ItemStack item = XItemStack.deserialize(Utils.getConfigurationSection(config, "animations." + animationId + ".Icon"));
+				ItemStack item = ComponentItems.deserialize(Utils.getConfigurationSection(config, "animations." + animationId + ".Icon"));
 
 				animation.setDisplayItem(item);
 
@@ -152,9 +152,9 @@ public class AnimationHandler {
 			config.set("animations." + animationId + ".ChangeBlocks", animationSettings.isChangeBlocks());
 
 			ItemStack bukkit = new ItemStack(Material.BUCKET);
-			XItemStack.serialize(bukkit);
+			
 
-			XItemStack.serialize(animationSettings.getDisplayItem(), Utils.getConfigurationSection(config, "animations." + animationId + ".Icon"));
+			ComponentItems.serialize(animationSettings.getDisplayItem(), Utils.getConfigurationSection(config, "animations." + animationId + ".Icon"));
 		}
 
 		try {
@@ -226,6 +226,7 @@ public class AnimationHandler {
 
 	public AnimationSettings getRandomAnimation(Player player) {
 		List<AnimationSettings> animations = getAnimationsAvailable(player);
+        if(animations.isEmpty())return getAnimationSetting(DEFAULT_ANIMATION);
 		return animations.get(ThreadLocalRandom.current()
 			.nextInt(animations.size()) % animations.size());
 	}

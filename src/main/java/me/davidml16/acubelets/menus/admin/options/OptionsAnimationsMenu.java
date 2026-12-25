@@ -53,9 +53,9 @@ public class OptionsAnimationsMenu extends Menu {
 
 		GUILayout guiLayout = getMain().getLayoutHandler().getLayout("animations");
 
-		Inventory gui = createInventory(45, "Options | Animations");
+		Inventory gui = createInventory(45, me.davidml16.acubelets.localization.Text.ui("Fb963e7ee666f"));
 
-		ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(Utils.translate("&aBack to options"))
+		ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuBackToOptionsa"))
 				.toItemStack();
 		back = NBTEditor.set(back, "back", NBTEditor.CUSTOM_DATA, "action");
 
@@ -64,7 +64,7 @@ public class OptionsAnimationsMenu extends Menu {
 
 		if (page > 0) {
 
-			ItemStack item = new ItemBuilder(XMaterial.ENDER_PEARL.parseMaterial(), 1).setName(Utils.translate("&aPrevious page"))
+			ItemStack item = new ItemBuilder(XMaterial.ENDER_PEARL.parseMaterial(), 1).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuPreviousPagea"))
 					.toItemStack();
 
 			item = NBTEditor.set(item, "previous", NBTEditor.CUSTOM_DATA, "action");
@@ -75,7 +75,7 @@ public class OptionsAnimationsMenu extends Menu {
 
 		if (getMain().getAnimationHandler().getAnimations().size() > (page + 1) * 21) {
 
-			ItemStack item = new ItemBuilder(XMaterial.ENDER_PEARL.parseMaterial(), 1).setName(Utils.translate("&aaNext page"))
+			ItemStack item = new ItemBuilder(XMaterial.ENDER_PEARL.parseMaterial(), 1).setName(Utils.translate(me.davidml16.acubelets.localization.Text.ui("F7b2775c182ab")))
 					.toItemStack();
 
 			item = NBTEditor.set(item, "next", NBTEditor.CUSTOM_DATA, "action");
@@ -89,8 +89,8 @@ public class OptionsAnimationsMenu extends Menu {
 		for (AnimationSettings animation : animations) {
 
 			ItemStack item = new ItemBuilder(animation.getDisplayItem()).hideAttributes()
-					.setName(Utils.translate((animation.isEnabled() ? "&a" : "&c") + "Animation " + animation.getAnimationNumber()))
-					.setLore("", Utils.translate(" &7ID: &6" + animation.getId() + " "), Utils.translate(" &7Display Name: &6" + animation.getFormatedDisplayName() + " "), Utils.translate(" &7Status: " + (animation.isEnabled() ? "&aEnabled" : "&cDisabled") + " "), Utils.translate(" &7Default: " + (AnimationHandler.DEFAULT_ANIMATION.equalsIgnoreCase(animation.getId()) ? "&atrue" : "&cfalse") + " "), "", Utils.translate("&eClick to edit settings "))
+					.setName(Utils.translate((animation.isEnabled() ? "&a" : "&c") + me.davidml16.acubelets.localization.Text.ui("Faf47cc1549d5") + animation.getAnimationNumber()))
+					.setLore("", Utils.translate(" &7ID: &6" + animation.getId() + " "), Utils.translate(me.davidml16.acubelets.localization.Text.ui("F52e3f4795be5") + animation.getDisplayName(getOwner()) + " "), Utils.translate(me.davidml16.acubelets.localization.Text.ui("F73efb1d8d69d") + (animation.isEnabled() ? me.davidml16.acubelets.localization.Text.ui("F03d9e67bede8") : me.davidml16.acubelets.localization.Text.ui("Fd6911dde4466")) + " "), Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fd6b0337e1a18") + (AnimationHandler.DEFAULT_ANIMATION.equalsIgnoreCase(animation.getId()) ? me.davidml16.acubelets.localization.Text.ui("F03d9e67bede8") : me.davidml16.acubelets.localization.Text.ui("Fd6911dde4466")) + " "), "", Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fd9d40d2306a4")))
 					.toItemStack();
 
 			item = NBTEditor.set(item, animation.getId(), NBTEditor.CUSTOM_DATA, "animation");

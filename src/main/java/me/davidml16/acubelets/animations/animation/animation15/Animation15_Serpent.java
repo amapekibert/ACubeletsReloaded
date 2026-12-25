@@ -5,10 +5,10 @@ import me.davidml16.acubelets.utils.ParticlesAPI.Particles;
 import me.davidml16.acubelets.utils.ParticlesAPI.UtilParticles;
 import me.davidml16.acubelets.utils.Sounds;
 import org.bukkit.Location;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 import org.bukkit.util.Vector;
 
-public class Animation15_Serpent extends BukkitRunnable {
+public class Animation15_Serpent extends RegionRunnable {
 
     private double t;
 

@@ -1,18 +1,18 @@
 package me.davidml16.acubelets.animations.animation.animation15;
 
+import me.davidml16.acubelets.animations.VisualActor;
 import me.davidml16.acubelets.utils.ParticlesAPI.Particles;
 import me.davidml16.acubelets.utils.ParticlesAPI.UtilParticles;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 
-public class Animation15_Spiral extends BukkitRunnable {
+public class Animation15_Spiral extends RegionRunnable {
 
-    private final ArmorStand armorStand;
+    private final VisualActor armorStand;
     private int step = 16;
 
     private static final double yIncrement = 1;
 
-    public Animation15_Spiral(ArmorStand armorStand) {
+    public Animation15_Spiral(VisualActor armorStand) {
         this.armorStand = armorStand;
     }
 

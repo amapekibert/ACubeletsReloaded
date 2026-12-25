@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.animations.animation.animation14;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.ASSpawner;
 import me.davidml16.acubelets.animations.Animation;
@@ -9,7 +11,6 @@ import me.davidml16.acubelets.utils.Sounds;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Arrays;
@@ -20,7 +21,7 @@ public class Animation14_Task extends Animation {
 
 	private static final ItemStack BEE = SkullUtils.itemFromBase64("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOTlkYzNmMDBlY2FiMjI0OWJiNmExNmM4YzUxMTVjZWI5ZjIzMjA1YTBkNTVjYzBlOWJhYmQyNTYyZjc5NTljNCJ9fX0=");
 	private final Set<Animation14_Bee> bees = new HashSet<>();
-	private ArmorStand armorStand;
+	private VisualActor armorStand;
 	private Location armorStandLocation;
 	private double rotSpeed = 0.001;
 
@@ -37,7 +38,7 @@ public class Animation14_Task extends Animation {
 					.clone()
 					.add(0.5, -0.3, 0.5), SkullUtils.itemFromBase64("eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYmI5OTYwZWFkZTJkY2I2ZTc0NGM3ZDA4NGRlZjAwNTk5ZmU3MzI3ZTM5NzNjZDJjYTBhZjRhMmExZTZlYWMwOCJ9fX0="), false, false, true);
 
-			armorStandLocation = armorStand.getLocation();
+			armorStandLocation = AnimationMotion.location(armorStand);
 			getMain().getAnimationHandler().getEntities().add(armorStand);
 
 		}
@@ -48,7 +49,7 @@ public class Animation14_Task extends Animation {
 					.clone()
 					.add(0.5, 3, 0.5), 3f, 120, true, 0);
 
-			bee.runTaskTimer(getMain(), 0L, 1L);
+			bee.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			bees.add(bee);
 
 		} else if (time == 12) {
@@ -57,7 +58,7 @@ public class Animation14_Task extends Animation {
 					.clone()
 					.add(0.5, 3, 0.5), 3f, 120, true, 30);
 
-			bee.runTaskTimer(getMain(), 0L, 1L);
+			bee.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			bees.add(bee);
 
 		} else if (time == 18) {
@@ -66,7 +67,7 @@ public class Animation14_Task extends Animation {
 					.clone()
 					.add(0.5, 3, 0.5), 3f, 120, true, 60);
 
-			bee.runTaskTimer(getMain(), 0L, 1L);
+			bee.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			bees.add(bee);
 
 		} else if (time == 24) {
@@ -75,7 +76,7 @@ public class Animation14_Task extends Animation {
 					.clone()
 					.add(0.5, 3, 0.5), 3f, 120, true, 90);
 
-			bee.runTaskTimer(getMain(), 0L, 1L);
+			bee.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			bees.add(bee);
 
 		} else if (time == 30) {
@@ -84,7 +85,7 @@ public class Animation14_Task extends Animation {
 					.clone()
 					.add(0.5, 3, 0.5), 3f, 120, true, 119);
 
-			bee.runTaskTimer(getMain(), 0L, 1L);
+			bee.runTaskTimer(getMain(), getCubeletBox().getOriginalLocation(), 0L, 1L);
 			bees.add(bee);
 
 		}
@@ -97,7 +98,7 @@ public class Animation14_Task extends Animation {
 
 				if (time > 85) armorStand.setHeadPose(armorStand.getHeadPose().add(0, rotSpeed, 0));
 
-				armorStand.teleport(armorStandLocation);
+				AnimationMotion.move(armorStand, armorStandLocation);
 
 			}
 
@@ -139,8 +140,8 @@ public class Animation14_Task extends Animation {
 			for (Animation14_Bee bee : bees) {
 				bee.cancel();
 				if (getMain().getAnimationHandler().getEntities().contains(bee.getArmorStand())) {
-					ArmorStand beeArmorStand = bee.getArmorStand();
-					if (beeArmorStand != null) beeArmorStand.remove();
+					VisualActor beeArmorStand = bee.getArmorStand();
+					if (beeArmorStand != null) AnimationMotion.remove(beeArmorStand);
 					getMain().getAnimationHandler().getEntities().remove(beeArmorStand);
 				}
 			}
@@ -148,7 +149,7 @@ public class Animation14_Task extends Animation {
 		}
 
 		if (getMain().getAnimationHandler().getEntities().contains(armorStand)) {
-			if (armorStand != null) armorStand.remove();
+			if (armorStand != null) AnimationMotion.remove(armorStand);
 			getMain().getAnimationHandler().getEntities().remove(armorStand);
 		}
 
@@ -159,7 +160,7 @@ public class Animation14_Task extends Animation {
 
 		cancelRunnable("music");
 
-		Sounds.playSound(armorStand.getLocation(), Sounds.MySound.EXPLODE, 0.5F, 1F);
+		Sounds.playSound(AnimationMotion.location(armorStand), Sounds.MySound.EXPLODE, 0.5F, 1F);
 
 		getMain().getFireworkUtil()
 				.spawn(getCubeletBox().getLocation()
@@ -171,7 +172,7 @@ public class Animation14_Task extends Animation {
 	@Override
 	public void onRewardReveal() {
 
-		armorStand.remove();
+		AnimationMotion.remove(armorStand);
 		armorStand = null;
 
 	}

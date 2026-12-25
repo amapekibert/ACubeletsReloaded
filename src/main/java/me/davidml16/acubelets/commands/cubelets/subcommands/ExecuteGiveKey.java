@@ -19,7 +19,7 @@ public class ExecuteGiveKey {
 
         if(sender instanceof Player) {
             if (!main.playerHasPermission((Player) sender, "acubelets.admin")) {
-                sender.sendMessage(main.getLanguageHandler().getMessage("Commands.NoPerms"));
+                main.getLanguageHandler().send(sender,"Commands.NoPerms");
                 return false;
             }
         }
@@ -27,9 +27,9 @@ public class ExecuteGiveKey {
         if(!main.isSetting("UseKeys")) return true;
 
         if (args.length == 1 || args.length == 2) {
-            sender.sendMessage("");
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " givekey [player] [typeID] [amount]"));
-            sender.sendMessage("");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " givekey [player] [typeID] [amount]");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
             return false;
         }
 
@@ -37,8 +37,7 @@ public class ExecuteGiveKey {
 
         String id = args[2];
         if (!main.getCubeletTypesHandler().getTypes().containsKey(id)) {
-            sender.sendMessage(Utils.translate(
-                    main.getLanguageHandler().getPrefix() + " &cThis " + label + " type doesn't exists!"));
+            main.getLanguageHandler().send(sender,"Admin.MissingCaseType");
             return false;
         }
 
@@ -59,8 +58,8 @@ public class ExecuteGiveKey {
                     }
                     return true;
                 } else {
-                    sender.sendMessage(Utils.translate(
-                            main.getLanguageHandler().getPrefix() + " &cAmount to give need to be more than 0!"));
+                    me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(
+                            main.getLanguageHandler().getPrefix(sender) + me.davidml16.acubelets.localization.Text.ui("F36afb186d830")));
                     return false;
                 }
             }
@@ -68,7 +67,7 @@ public class ExecuteGiveKey {
 
             Player target = Bukkit.getPlayer(player);
             if(target == null) {
-                sender.sendMessage(main.getLanguageHandler().getPrefix() + " &cPlayer " + player + " is not online!");
+                main.getLanguageHandler().sendArgs(sender,"Admin.PlayerOffline",player);
                 return false;
             }
 
@@ -81,8 +80,8 @@ public class ExecuteGiveKey {
                     giveKey(sender, target, cubeletType, amount);
                     return true;
                 } else {
-                    sender.sendMessage(Utils.translate(
-                            main.getLanguageHandler().getPrefix() + " &cAmount to give need to be more than 0!"));
+                    me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(
+                            main.getLanguageHandler().getPrefix(sender) + me.davidml16.acubelets.localization.Text.ui("F36afb186d830")));
                     return false;
                 }
             }
@@ -94,24 +93,24 @@ public class ExecuteGiveKey {
 
     private void giveKey(CommandSender sender, Player target, CubeletType cubeletType, int amount) {
 
-        ItemStack key = cubeletType.getKeyNBT();
-        for(int i = 0; i < amount; i++) {
-            if(target.getInventory().firstEmpty() >= 0)
-                target.getInventory().addItem(key);
-            else
-                target.getLocation().getWorld().dropItemNaturally(target.getLocation(), key);
+        me.davidml16.acubelets.utils.RegionTasks.entity(main,target,()->{
+        ItemStack key = cubeletType.getKeyNBT(target);
+        for(int remaining=amount;remaining>0;){
+            ItemStack stack=key.clone();int count=Math.min(remaining,stack.getMaxStackSize());stack.setAmount(count);remaining-=count;
+            for(ItemStack overflow:target.getInventory().addItem(stack).values())target.getWorld().dropItemNaturally(target.getLocation(),overflow);
         }
 
-        String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.GiveKey.Give");
+        String msg = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.GiveKey.Give");
         msg = msg.replaceAll("%amount%", Integer.toString(amount));
-        msg = msg.replaceAll("%cubelet%",  cubeletType.getName());
+        msg = msg.replace("%cubelet%", cubeletType.getName(sender instanceof Player p ? p : null));
         msg = msg.replaceAll("%player%", target.getName());
-        sender.sendMessage(Utils.translate(msg));
+        me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
-        String msgReceived = main.getLanguageHandler().getMessage("Commands.Cubelets.GiveKey.Received");
+        String msgReceived = main.getLanguageHandler().getMessage(target,"Commands.Cubelets.GiveKey.Received");
         msgReceived = msgReceived.replaceAll("%amount%", Integer.toString(amount));
-        msgReceived = msgReceived.replaceAll("%cubelet%",  cubeletType.getName());
-        target.sendMessage(Utils.translate(msgReceived));
+        msgReceived = msgReceived.replace("%cubelet%", cubeletType.getName(target));
+        me.davidml16.acubelets.localization.Text.send(target,Utils.translate(msgReceived));
+        });
 
     }
 

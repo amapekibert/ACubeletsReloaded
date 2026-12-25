@@ -1,18 +1,11 @@
 package me.davidml16.acubelets.utils;
-
-import org.bukkit.Bukkit;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
+import org.bukkit.Location;
 import org.bukkit.plugin.java.JavaPlugin;
-
 public abstract class RepeatingTask implements Runnable {
-
-    private int taskId;
-
-    public RepeatingTask(JavaPlugin plugin, int arg1, int arg2) {
-        taskId = Bukkit.getScheduler().scheduleSyncRepeatingTask(plugin, this, arg1, arg2);
+    private final ScheduledTask task;
+    public RepeatingTask(JavaPlugin plugin, Location location, int delay, int period) {
+        task = RegionTasks.regionTimer(plugin, location, this, delay, period);
     }
-
-    public void cancel() {
-        Bukkit.getScheduler().cancelTask(taskId);
-    }
-
+    public void cancel() { task.cancel(); }
 }

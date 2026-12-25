@@ -1,21 +1,22 @@
 package me.davidml16.acubelets.animations.animation.animation8;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import com.cryptomorin.xseries.XMaterial;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.utils.SkullUtils;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 
 import java.util.HashSet;
 import java.util.Set;
 
-public class Animation8_Tree extends BukkitRunnable {
+public class Animation8_Tree extends RegionRunnable {
 
 	private final Location location;
-	private final Set<ArmorStand> treeParts;
+	private final Set<VisualActor> treeParts;
 	private final Main main;
 	private final Animation8_PlaceSound placeSound;
 	private int step;
@@ -85,11 +86,11 @@ public class Animation8_Tree extends BukkitRunnable {
 	}
 
 	public void restore() {
-		for (ArmorStand armorStand : treeParts) if (armorStand != null) armorStand.remove();
+		for (VisualActor armorStand : treeParts) if (armorStand != null) AnimationMotion.remove(armorStand);
 	}
 
 	private void spawn(Location spawnLoc, ItemStack itemStack) {
-		ArmorStand armorStand = location.getWorld().spawn(spawnLoc, ArmorStand.class);
+		VisualActor armorStand = VisualActor.spawn(spawnLoc, org.bukkit.entity.EntityType.ARMOR_STAND);
 
 		armorStand.setSilent(true);
 
@@ -98,11 +99,10 @@ public class Animation8_Tree extends BukkitRunnable {
 		armorStand.setHelmet(itemStack);
 		armorStand.setSmall(false);
 		armorStand.setMarker(false);
-		armorStand.setRemoveWhenFarAway(false);
-		armorStand.setCustomNameVisible(false);
-		armorStand.setMetadata("ACUBELETS", new FixedMetadataValue(main, Boolean.TRUE));
 
-		armorStand.teleport(spawnLoc);
+		armorStand.setCustomNameVisible(false);
+
+		AnimationMotion.move(armorStand, spawnLoc);
 
 		treeParts.add(armorStand);
 	}

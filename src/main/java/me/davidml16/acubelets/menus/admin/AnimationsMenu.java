@@ -57,11 +57,11 @@ public class AnimationsMenu extends Menu {
 
 		CubeletType cubeletType = (CubeletType) getAttribute(AttrType.CUBELET_TYPE_ATTR);
 
-		Inventory inventory = createInventory(45, "%cubelet_type% | Animations".replaceAll("%cubelet_type%", cubeletType.getId()));
+		Inventory inventory = createInventory(45, me.davidml16.acubelets.localization.Text.ui("F5e0fd20e4d8d").replaceAll("%cubelet_type%", cubeletType.getId()));
 
 		setInventory(inventory);
 
-		ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(Utils.translate("&aBack to config"))
+		ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuBackToConfiga"))
 				.toItemStack();
 		back = NBTEditor.set(back, "back", NBTEditor.CUSTOM_DATA, "action");
 
@@ -70,7 +70,7 @@ public class AnimationsMenu extends Menu {
 
 		if (page > 0) {
 
-			ItemStack item = new ItemBuilder(XMaterial.ENDER_PEARL.parseMaterial(), 1).setName(Utils.translate("&aPrevious page"))
+			ItemStack item = new ItemBuilder(XMaterial.ENDER_PEARL.parseMaterial(), 1).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuPreviousPagea"))
 					.toItemStack();
 
 			item = NBTEditor.set(item, "previous", NBTEditor.CUSTOM_DATA, "action");
@@ -81,7 +81,7 @@ public class AnimationsMenu extends Menu {
 
 		if (getMain().getAnimationHandler().getAnimations().size() > (page + 1) * 21) {
 
-			ItemStack item = new ItemBuilder(XMaterial.ENDER_PEARL.parseMaterial(), 1).setName(Utils.translate("&aaNext page"))
+			ItemStack item = new ItemBuilder(XMaterial.ENDER_PEARL.parseMaterial(), 1).setName(Utils.translate(me.davidml16.acubelets.localization.Text.ui("F7b2775c182ab")))
 					.toItemStack();
 
 			item = NBTEditor.set(item, "next", NBTEditor.CUSTOM_DATA, "action");
@@ -184,10 +184,10 @@ public class AnimationsMenu extends Menu {
 
 	private ItemStack getItem(AnimationSettings animationSettings, String status, ItemStack itemStack) {
 
-		String name = Utils.translate((status.equalsIgnoreCase("Selected") ? "&a" : "&c") + animationSettings.getDisplayName());
+		String name = Utils.translate((status.equalsIgnoreCase("Selected") ? "&a" : "&c") + animationSettings.getDisplayName(getOwner()));
 		List<String> lore = new ArrayList<>();
 		lore.add("");
-		lore.add(Utils.translate("&eLeft-Click » " + (status.equalsIgnoreCase("Unlocked") ? "&a" : "&c") + "Enable animation "));
+		lore.add(Utils.translate(me.davidml16.acubelets.localization.Text.ui("F770955fedfc2") + (status.equalsIgnoreCase("Unlocked") ? "&a" : "&c") + me.davidml16.acubelets.localization.Text.ui("F0d9c4c5c6b48")));
 
 		ItemStack item;
 		if (status.equalsIgnoreCase("Selected"))

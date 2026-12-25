@@ -30,19 +30,19 @@ public class EditCraftingCraftsMenu extends Menu {
     @Override
     public void OnPageOpened(int page) {
 
-        List<CraftParent> craftParents = getMain().getCubeletCraftingHandler().getCrafts();
+        List<CraftParent> craftParents = new java.util.ArrayList<>(getMain().getCubeletCraftingHandler().getCrafts());
 
         if(page > 0 && craftParents.size() < (page * 21) + 1) {
             openPage(getPage() - 1);
             return;
         }
 
-        Inventory gui = createInventory(45, "Crafting editor | Crafts");
+        Inventory gui = createInventory(45, me.davidml16.acubelets.localization.Text.ui("F4bdef53049a9"));
 
         ItemStack edge = new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack();
-        ItemStack newReward = new ItemBuilder(XMaterial.SUNFLOWER.parseItem()).setName(Utils.translate("&aCreate new craft")).toItemStack();
+        ItemStack newReward = new ItemBuilder(XMaterial.SUNFLOWER.parseItem()).setName(Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fe9f4268cce00"))).toItemStack();
 
-        ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(Utils.translate("&aBack")).toItemStack();
+        ItemStack back = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuBacka")).toItemStack();
 
         fillBorders(edge);
 
@@ -57,13 +57,13 @@ public class EditCraftingCraftsMenu extends Menu {
             gui.setItem(i, null);
 
         if (page > 0) {
-            gui.setItem(36, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(Utils.translate("&aPrevious page")).toItemStack());
+            gui.setItem(36, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuPreviousPagea")).toItemStack());
         } else {
             gui.setItem(36, new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack());
         }
 
-        if (craftParents.size() > (page + 1) * 14) {
-            gui.setItem(44, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(Utils.translate("&aNext page")).toItemStack());
+        if (craftParents.size() > (page + 1) * 21) {
+            gui.setItem(44, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuNextPagea")).toItemStack());
         } else {
             gui.setItem(44, new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack());
         }
@@ -78,23 +78,23 @@ public class EditCraftingCraftsMenu extends Menu {
                         .setName(Utils.translate("&a" + craftParent.getCubeletType()))
                         .setLore(
                                 "",
-                                Utils.translate(" &7Cubelet: &6" + craftParent.getCubeletType() + " "),
-                                Utils.translate(" &7Slot: &6" + craftParent.getSlot() + " "),
-                                Utils.translate(" &7Ingredients: " + (craftParent.getIngrediens().size() > 0 ? "&6" : "&c") + craftParent.getIngrediens().size()),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F213d9d419a78") + craftParent.getCubeletType() + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F2f00dc336053") + craftParent.getSlot() + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F1366471c47c3") + (craftParent.getIngrediens().size() > 0 ? "&6" : "&c") + craftParent.getIngrediens().size()),
                                 "",
-                                Utils.translate("&eLeft-Click » &aEdit ingredients "),
-                                Utils.translate("&eMiddle-Click » &aRemove craft "),
-                                Utils.translate("&eRight-Click » &aEdit craft ")
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("Ffb661c6cc3bc")),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fd1133edd8d09")),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fb3a01fe158ed"))
                         ).toItemStack());
 
             }
 
         } else {
 
-            ItemStack noCreated = new ItemBuilder(XMaterial.RED_STAINED_GLASS_PANE.parseItem()).setName(Utils.translate("&cAny craft created")).setLore(
+            ItemStack noCreated = new ItemBuilder(XMaterial.RED_STAINED_GLASS_PANE.parseItem()).setName(Utils.translate(me.davidml16.acubelets.localization.Text.ui("F67b7a529a947"))).setLore(
                     "",
-                    Utils.translate(" &7You dont have any "),
-                    Utils.translate(" &7craft created. "),
+                    Utils.translate(me.davidml16.acubelets.localization.Text.ui("F2b191330b40a")),
+                    Utils.translate(me.davidml16.acubelets.localization.Text.ui("F92f991b0f80f")),
                     ""
             ).toItemStack();
 

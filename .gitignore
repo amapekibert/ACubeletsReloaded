@@ -7,5 +7,3 @@ server
 build/
 
 .gradle/
-
-testserver/

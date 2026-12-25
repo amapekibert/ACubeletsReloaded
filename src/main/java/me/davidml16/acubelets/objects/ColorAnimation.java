@@ -20,8 +20,9 @@ public class ColorAnimation {
         return colors;
     }
 
-    public void setColors(List<String> colors) {
-        this.colors = colors;
+    public synchronized void setColors(List<String> colors) {
+        this.colors = List.copyOf(colors);
+        index=0;
     }
 
     public int getIndex() {
@@ -32,7 +33,8 @@ public class ColorAnimation {
         this.index = index;
     }
 
-    public String nextColor() {
+    public synchronized String nextColor() {
+        if(colors==null||colors.isEmpty())return "<red>";
         index++;
         if(index >= colors.size()) index = 0;
         return colors.get(index);

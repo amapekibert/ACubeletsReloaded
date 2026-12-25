@@ -35,10 +35,10 @@ public class TypeListMenu extends Menu {
             return;
         }
 
-        Inventory gui = createInventory(45, "Cubelet Types");
+        Inventory gui = createInventory(45, getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuCubeletTypes"));
 
         ItemStack edge = new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack();
-        ItemStack close = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(Utils.translate("&aClose")).toItemStack();
+        ItemStack close = new ItemBuilder(XMaterial.ARROW.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuClosea")).toItemStack();
 
         gui.setItem(40, close);
 
@@ -52,13 +52,13 @@ public class TypeListMenu extends Menu {
             gui.setItem(i, null);
 
         if (page > 0) {
-            gui.setItem(18, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(Utils.translate("&aPrevious page")).toItemStack());
+            gui.setItem(18, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuPreviousPagea")).toItemStack());
         } else {
             gui.setItem(18, new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack());
         }
 
         if (types.size() > (page + 1) * 21) {
-            gui.setItem(26, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(Utils.translate("&aNext page")).toItemStack());
+            gui.setItem(26, new ItemBuilder(XMaterial.ENDER_PEARL.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuNextPagea")).toItemStack());
         } else {
             gui.setItem(26, new ItemBuilder(XMaterial.GRAY_STAINED_GLASS_PANE.parseItem()).setName("").toItemStack());
         }
@@ -71,21 +71,21 @@ public class TypeListMenu extends Menu {
                         .setName(Utils.translate("&a" + cubeletType.getId()))
                         .setLore(
                                 "",
-                                Utils.translate(" &7Name: &6" + cubeletType.getName() + " "),
-                                Utils.translate(" &7Rarities: &6" + cubeletType.getRarities().size() + " "),
-                                Utils.translate(" &7Rewards: &6" + cubeletType.getAllRewards().size() + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F80ec692a0be1") + cubeletType.getName(getOwner()) + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F4a09a561f959") + cubeletType.getRarities().size() + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F3c1ab35258e0") + cubeletType.getAllRewards().size() + " "),
                                 "",
-                                Utils.translate(" &7Animation: &6" + cubeletType.getAnimation() + " "),
-                                Utils.translate(" &7Expiration: &6" + (cubeletType.getExpireTime() >= 0 ? TimeUtils.millisToLongDHMS(cubeletType.getExpireTime()) : "none") + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("F45e65253f6ab") + cubeletType.getAnimation() + " "),
+                                Utils.translate(me.davidml16.acubelets.localization.Text.ui("Fd4577eeebf96") + (cubeletType.getExpireTime() >= 0 ? TimeUtils.millisToLongDHMS(getOwner(),cubeletType.getExpireTime()) : getMain().getLanguageHandler().getMessage(getOwner(),"AdminExtra.None")) + " "),
                                 "",
-                                Utils.translate("&eClick to setup " + cubeletType.getId() + " type ")
+                                Utils.translate(getMain().getLanguageHandler().getMessage(getOwner(),"AdminExtra.EditType").replace("%id%",cubeletType.getId()))
                         ).toItemStack());
             }
         } else {
-            gui.setItem(22, new ItemBuilder(XMaterial.RED_STAINED_GLASS_PANE.parseItem()).setName(Utils.translate("&cAny type created")).setLore(
+            gui.setItem(22, new ItemBuilder(XMaterial.RED_STAINED_GLASS_PANE.parseItem()).setName(getMain().getLanguageHandler().getMessage(getOwner(),"Admin.MenuAnyTypeCreatedc")).setLore(
                     "",
-                    Utils.translate(" &7You dont have any "),
-                    Utils.translate(" &7type created. "),
+                    Utils.translate(me.davidml16.acubelets.localization.Text.ui("F2b191330b40a")),
+                    Utils.translate(me.davidml16.acubelets.localization.Text.ui("Faf7af5529145")),
                     ""
             ).toItemStack());
         }

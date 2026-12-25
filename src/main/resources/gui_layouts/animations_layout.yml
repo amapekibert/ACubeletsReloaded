@@ -21,69 +21,69 @@ Layout:
     # Displayed animation item
     Animation:
       Unlocked:
-        Name: '&a%animation%'
+        Name: '<green>%animation%'
         Lore:
-          - '&7Select your own special'
-          - '&7opening animation'
+          - '<gray>Select your own special'
+          - '<gray>opening animation'
           - ''
-          - '&eClick to select'
+          - '<yellow>Click to select'
 
       Locked:
-        Name: '&a%animation%'
+        Name: '<green>%animation%'
         Lore:
-          - '&7Select your own special'
-          - '&7opening animation'
+          - '<gray>Select your own special'
+          - '<gray>opening animation'
           - ''
-          - '&cNot unlocked yet'
+          - '<red>Not unlocked yet'
 
       Selected:
-        Name: '&a%animation%'
+        Name: '<green>%animation%'
         Lore:
-          - '&7Select your own special'
-          - '&7opening animation'
+          - '<gray>Select your own special'
+          - '<gray>opening animation'
           - ''
-          - '&cAlready selected'
+          - '<red>Already selected'
 
     # Displayed random animation item
     RandomAnimation:
       Slot: 3
       Selected:
-        Name: '&aRandom animation'
+        Name: '<green>Random animation'
         Lore:
-          - '&7A random animation will'
-          - '&7be chosen each time you'
-          - '&7open a cubelet.'
+          - '<gray>A random animation will'
+          - '<gray>be chosen each time you'
+          - '<gray>open a cubelet.'
           - ''
-          - '&cAlready enabled'
+          - '<red>Already enabled'
 
       NoSelected:
-        Name: '&aRandom animation'
+        Name: '<green>Random animation'
         Lore:
-          - '&7A random animation will'
-          - '&7be chosen each time you'
-          - '&7open a cubelet.'
+          - '<gray>A random animation will'
+          - '<gray>be chosen each time you'
+          - '<gray>open a cubelet.'
           - ''
-          - '&eClick to enable it'
+          - '<yellow>Click to enable it'
 
     # Next page item
     NextPage:
-      Name: '&6Next page'
+      Name: '<gold>Next page'
       Material: 'SUGAR_CANE'
       Slot: 9
       ShowPageNumber: false
 
     # Previous page item
     PreviousPage:
-      Name: '&6Previous page'
+      Name: '<gold>Previous page'
       Material: 'SUGAR_CANE'
       Slot: 1
       ShowPageNumber: false
 
     # Back item
     Back:
-      Name: '&9Back'
+      Name: '<blue>Back'
       Material: 'BOOK'
       Slot: 5
       Lore:
-        - '&7Go back to the previous'
-        - '&7menu.'
+        - '<gray>Go back to the previous'
+        - '<gray>menu.'

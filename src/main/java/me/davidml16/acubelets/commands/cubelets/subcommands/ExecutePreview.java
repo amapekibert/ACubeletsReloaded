@@ -16,20 +16,20 @@ public class ExecutePreview {
 
     public boolean executeCommand(CommandSender sender, String label, String[] args) {
         if (!(sender instanceof Player)) {
-            sender.sendMessage(Utils.translate("&cThe commands only can be use by players!"));
+            main.getLanguageHandler().send(sender,"Admin.PlayerOnly");
             return true;
         }
 
         if (args.length == 1) {
-            sender.sendMessage("");
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " preview [typeID]"));
-            sender.sendMessage("");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " preview [typeID]");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
             return true;
         }
 
         String id = args[1].toLowerCase();
         if (!main.getCubeletTypesHandler().getTypes().containsKey(id)) {
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis " + label + " type doesn't exists!"));
+            main.getLanguageHandler().send(sender,"Admin.TypeMissing");
             return true;
         }
 

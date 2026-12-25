@@ -1,5 +1,7 @@
 package me.davidml16.acubelets.tasks;
 
+import me.davidml16.acubelets.utils.RegionTasks;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.effects.MachineEffect;
 import me.davidml16.acubelets.effects.MachineEffectModel;
@@ -16,7 +18,7 @@ import java.util.Collection;
 
 public class MachineEffectsTask {
 
-	private int id;
+	private ScheduledTask scheduledTask;
 
 	private Main main;
 	public MachineEffectsTask(Main main) {
@@ -29,12 +31,13 @@ public class MachineEffectsTask {
 
 			Collection<CubeletMachine> machines = main.getCubeletBoxHandler().getMachines().values();
 
-			machines.forEach(machine -> {
-				if (machine.getBlockEffectModel() == MachineEffectModel.NONE) return;
+			machines.forEach(machine -> RegionTasks.region(main, machine.getOriginalLocation(), () -> {
+				if(main.getPluginHandler().isReloading()||!main.getCubeletBoxHandler().getMachines().containsValue(machine))return;
+                if (machine.getBlockEffectModel() == MachineEffectModel.NONE) return;
 				if (machine.getState() != CubeletBoxState.EMPTY) return;
 
 				SimpleParticle particle = machine.getBlockEffectParticle();
-				MachineEffect effect = machine.getBlockEffectModel().getEffect();
+				MachineEffect effect = machine.getIdleEffect();
 
 				Location location = machine.getLocation().clone();
 
@@ -45,21 +48,20 @@ public class MachineEffectsTask {
 
 				Location center = LocationUtils.getCenter(location.clone());
 				effect.step(center, particle);
-			});
-
-			Arrays.asList(MachineEffectModel.values()).forEach(model -> model.getEffect().addStep());
+                effect.addStep();
+			}));
 
 		}
 	}
 	
-	public int getId() { return id; }
+	public ScheduledTask getTask() { return scheduledTask; }
 
 	public void start() {
-		id = Bukkit.getServer().getScheduler().scheduleSyncRepeatingTask(main, new Task(), 20, 1);
+		scheduledTask = RegionTasks.globalTimer(main, new Task(), 20, 1);
 	}
 	
 	public void stop() {
-		Bukkit.getServer().getScheduler().cancelTask(id);
+		if (scheduledTask != null) scheduledTask.cancel();
 	}
 	
 }

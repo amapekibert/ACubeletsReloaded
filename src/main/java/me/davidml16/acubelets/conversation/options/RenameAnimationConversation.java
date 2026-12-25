@@ -16,18 +16,18 @@ public class RenameAnimationConversation implements ConversationAbandonedListene
         this.main = main;
     }
 
-    public Conversation getConversation(Player paramPlayer, AnimationSettings animationSettings) {
-        Conversation conversation = (new ConversationFactory(main)).withModality(true).withLocalEcho(false).withFirstPrompt(new RenameMenuOptions()).withTimeout(3600).thatExcludesNonPlayersWithMessage("").addConversationAbandonedListener(this).buildConversation(paramPlayer);
+    public me.davidml16.acubelets.conversation.RegionConversation getConversation(Player paramPlayer, AnimationSettings animationSettings) {
+        me.davidml16.acubelets.conversation.RegionConversation conversation = new me.davidml16.acubelets.conversation.RegionConversation(main,paramPlayer,new RenameMenuOptions());
         conversation.getContext().setSessionData("player", paramPlayer);
         conversation.getContext().setSessionData("animationSettings", animationSettings);
         conversation.getContext().setSessionData("animationName", animationSettings.getDisplayName());
 
-        main.getConversationHandler().addConversation(paramPlayer);
+
 
         return conversation;
     }
 
-    public Conversation getConversation(Player paramPlayer) { return getConversation(paramPlayer, null); }
+    public me.davidml16.acubelets.conversation.RegionConversation getConversation(Player paramPlayer) { return getConversation(paramPlayer, null); }
 
     public void conversationAbandoned(ConversationAbandonedEvent paramConversationAbandonedEvent) {}
 
@@ -43,7 +43,7 @@ public class RenameAnimationConversation implements ConversationAbandonedListene
 
                 case "1":
 
-                    return new CommonStringPrompt(main, this, true, ChatColor.YELLOW + "  Enter animation display name, \"cancel\" to return.\n\n ", "animationName");
+                    return new CommonStringPrompt(main, this, true, () -> ChatColor.YELLOW + me.davidml16.acubelets.localization.Text.ui("F96d96007d1cf"), "animationName");
 
                 case "2":
 
@@ -70,12 +70,12 @@ public class RenameAnimationConversation implements ConversationAbandonedListene
         public String getPromptText(ConversationContext param1ConversationContext) {
 
             String cadena = "";
-            cadena += ChatColor.GOLD + "" + ChatColor.BOLD + "\n  ANIMATION RENAME MENU\n";
+            cadena += ChatColor.GOLD + "" + ChatColor.BOLD + me.davidml16.acubelets.localization.Text.ui("F70a86b848393");
             cadena += ChatColor.GREEN + " \n";
-            cadena += ChatColor.GREEN + "    1 " + ChatColor.GRAY + "- Change animation display name (" + ChatColor.YELLOW + ChatColor.translateAlternateColorCodes('&', (String) param1ConversationContext.getSessionData("animationName")) + ChatColor.GRAY + ")\n";
-            cadena += ChatColor.GREEN + "    2 " + ChatColor.GRAY + "- Save and exit\n";
+            cadena += ChatColor.GREEN + "    1 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("F8aaafd8059a3") + ChatColor.YELLOW + ChatColor.translateAlternateColorCodes('&', (String) param1ConversationContext.getSessionData("animationName")) + ChatColor.GRAY + ")\n";
+            cadena += ChatColor.GREEN + "    2 " + ChatColor.GRAY + me.davidml16.acubelets.localization.Text.ui("Fcb7c863f2d01");
             cadena += ChatColor.GREEN + " \n";
-            cadena += ChatColor.GOLD + "" + ChatColor.YELLOW + "  Choose the option: \n";
+            cadena += ChatColor.GOLD + "" + ChatColor.YELLOW + me.davidml16.acubelets.localization.Text.ui("F4008b329a915");
             cadena += ChatColor.GREEN + " \n";
 
             return cadena;

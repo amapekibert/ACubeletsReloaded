@@ -1,5 +1,6 @@
 package me.davidml16.acubelets.handlers;
 
+import me.davidml16.acubelets.utils.RegionTasks;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.animations.AnimationHandler;
 import me.davidml16.acubelets.objects.Profile;
@@ -7,130 +8,92 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.sql.SQLException;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.UUID;
 
 public class PlayerDataHandler {
 
-	public HashMap<UUID, Profile> data = new HashMap<UUID, Profile>();
+	public ConcurrentHashMap<UUID, Profile> data = new ConcurrentHashMap<UUID, Profile>();
 
-	public HashMap<UUID, Long> disconnectCacheTime = new HashMap<UUID, Long>();
+	public ConcurrentHashMap<UUID, Long> disconnectCacheTime = new ConcurrentHashMap<UUID, Long>();
 
 	private Main main;
 	public PlayerDataHandler(Main main) {
 		this.main = main;
 	}
 
-	public HashMap<UUID, Profile> getPlayersData() {
+	public ConcurrentHashMap<UUID, Profile> getPlayersData() {
 		return data;
 	}
 
-	public HashMap<UUID, Long> getDisconnectCacheTime() {
+	public ConcurrentHashMap<UUID, Long> getDisconnectCacheTime() {
 		return disconnectCacheTime;
 	}
 
 	public Profile getData(Player p) {
-		if (data.containsKey(p.getUniqueId()))
-			return data.get(p.getUniqueId());
-		return null;
+		return data.get(p.getUniqueId());
 	}
 
 	public Profile getData(UUID uuid) {
-		if (data.containsKey(uuid))
-			return data.get(uuid);
-		return null;
+		return data.get(uuid);
 	}
 
 	public Long getDisconnectTime(UUID uuid) {
-		if (disconnectCacheTime.containsKey(uuid))
-			return disconnectCacheTime.get(uuid);
-		return null;
+		return disconnectCacheTime.get(uuid);
 	}
 
-	public void addDisconnectTime(UUID uuid, Long time) {
+	public synchronized void addDisconnectTime(UUID uuid, Long time) {
 		disconnectCacheTime.put(uuid, time);
 	}
+
+    public synchronized void expireDisconnected(UUID uuid, long now) {
+        Long disconnected = disconnectCacheTime.get(uuid);
+        if (loading.contains(uuid) || main.getCubeletOpenHandler().isDeliveringKeyRefunds(uuid) || main.getCubeletOpenHandler().isPending(uuid) || main.getCubeletCraftingHandler().isPending(uuid) || main.getAnimationHandler().getTasks().stream().anyMatch(a -> {var opener=a.getCubeletBox().getPlayerOpening();return opener!=null&&uuid.equals(opener.getUuid());})) return;
+        if (disconnected != null && now - disconnected >= 60000 && disconnectCacheTime.remove(uuid, disconnected)){data.remove(uuid);skins.remove(uuid);}
+    }
 
 	public boolean playerExists(Player p) {
 		return data.containsKey(p.getUniqueId());
 	}
 
-	public void loadPlayerData(Player p) {
-
-		Profile profile = new Profile(main, p.getUniqueId());
-		data.put(p.getUniqueId(), profile);
-
-		try {
-
-			main.getDatabaseHandler().hasName(p.getName(), name -> {
-
-				if(name == null) {
-
-					main.getDatabaseHandler().createPlayerData(p);
-					profile.setOrderBy("date");
-					profile.setLootPoints(0);
-					profile.setAnimation("animation2");
-
-				} else {
-
-					main.getDatabaseHandler().updatePlayerName(p);
-
-					main.getDatabaseHandler().getPlayerOrderSetting(p.getUniqueId(), profile::setOrderBy);
-					main.getDatabaseHandler().getPlayerLootPoints(p.getUniqueId(), profile::setLootPoints);
-					main.getDatabaseHandler().getPlayerAnimation(p.getUniqueId(), animation -> {
-						if(animation.contains("animation"))
-							profile.setAnimation(animation);
-						else
-							profile.setAnimation(AnimationHandler.DEFAULT_ANIMATION);
-					});
-
-				}
-
-				main.getDatabaseHandler().removeExpiredCubelets(p.getUniqueId());
-
-				main.getDatabaseHandler().getCubelets(p.getUniqueId()).thenAccept(cubelets -> {
-
-					profile.setCubelets(cubelets);
-
-					Bukkit.getScheduler().runTaskLater(main, () -> main.getHologramImplementation().reloadHolograms(p), 2L);
-
-					if(main.isSetting("LoginReminder")) {
-
-						Bukkit.getScheduler().runTaskLater(main, () -> {
-							if(cubelets.size() > 0) {
-								for (String line : main.getLanguageHandler().getMessageList("Cubelet.LoginReminder")) {
-									line = line.replaceAll("%amount%", Integer.toString(cubelets.size()));
-									line = line.replaceAll("%player%", p.getName());
-									p.sendMessage(line);
-								}
-							}
-						}, 20L);
-
-					}
-
-				});
-
-				main.getDatabaseHandler().getLootHistory(p.getUniqueId()).thenAccept(lootHistory -> profile.setLootHistory(lootHistory));
-
-			});
-
-		} catch (SQLException throwables) {
-			throwables.printStackTrace();
-		}
-
-	}
+    private final ConcurrentHashMap<UUID,com.destroystokyo.paper.profile.PlayerProfile> skins=new ConcurrentHashMap<>();
+    public com.destroystokyo.paper.profile.PlayerProfile skin(UUID id){var value=skins.get(id);return value==null?null:value.clone();}
+    private final java.util.Set<UUID> loading=ConcurrentHashMap.newKeySet();
+    public synchronized void publishLoaded(UUID id,Profile profile){data.putIfAbsent(id,profile);}
+    public synchronized void loadPlayerData(Player p) {
+        UUID id=p.getUniqueId(); String name=p.getName();skins.put(id,p.getPlayerProfile().clone());
+        disconnectCacheTime.remove(id);
+        // Keep the same object on quick reconnect: outstanding operations refer to it.
+        Profile existing=data.get(id);
+        if(existing!=null){existing.setPlayerName(name);main.getDatabaseHandler().saveProfileAsync(existing);notifyLoaded(p,existing);return;}
+        if(!loading.add(id))return;
+        main.getDatabaseHandler().loadProfile(id,name).whenComplete((profile,error)->{
+            if(error!=null){loading.remove(id);main.getLogger().severe("Profile load failed for "+id+": "+error);RegionTasks.entity(main,p,()->main.getLanguageHandler().send(p,"Admin.ProfileLoadFailed"));return;}
+            synchronized(this){data.putIfAbsent(id,profile);loading.remove(id);}
+            Player online=Bukkit.getPlayer(id);
+            if(online!=null){Profile loaded=data.get(id);if(loaded!=null)notifyLoaded(online,loaded);}
+        });
+    }
+    private void notifyLoaded(Player p,Profile profile){
+        RegionTasks.entity(main,p,()->{
+            if(data.get(profile.getUuid())!=profile)return;
+            main.getHologramImplementation().reloadHolograms(p);
+            me.davidml16.acubelets.localization.KeyLocalization.refresh(p);
+            main.getCubeletOpenHandler().deliverKeyRefunds(p);
+            if(main.isSetting("LoginReminder")&&!profile.getCubelets().isEmpty())for(String line:main.getLanguageHandler().getMessageList(p,"Cubelet.LoginReminder"))
+                me.davidml16.acubelets.localization.Text.send(p,line.replace("%amount%",Integer.toString(profile.getCubelets().size())).replace("%player%",p.getName()));
+        });
+    }
 
 	public void loadAllPlayerData() {
-		data.clear();
+		// Preserve cached objects across reconnects and reloads.
 		for (Player p : Bukkit.getServer().getOnlinePlayers()) {
-			loadPlayerData(p);
+			RegionTasks.entity(main, p, () -> loadPlayerData(p));
 		}
 	}
 
 	public void saveAllPlayerDataAsync() {
-		for (Player p : Bukkit.getServer().getOnlinePlayers()) {
-			main.getDatabaseHandler().saveProfileAsync(getData(p));
-		}
+		for(Profile profile:data.values())main.getDatabaseHandler().saveProfileAsync(profile);
 	}
 
 	public void saveAllPlayerDataSync() {

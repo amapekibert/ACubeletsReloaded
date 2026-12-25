@@ -19,37 +19,37 @@ Layout:
   Items:
 
     NoPlayer:
-      Name: '&4No player online'
+      Name: '<dark_red>No player online'
       Material: 'BARRIER'
       Lore:
-        - '&7There are no online players'
-        - '&7to give away a cubelet.'
+        - '<gray>There are no online players'
+        - '<gray>to give away a cubelet.'
 
     # Player item
     Player:
-      Name: '&a%player%'
+      Name: '<green>%player%'
       Lore:
-        - '&6Click to send gifts!'
+        - '<gold>Click to send gifts!'
 
     # Next page item
     NextPage:
-      Name: '&6Next page'
+      Name: '<gold>Next page'
       Material: 'SUGAR_CANE'
       Slot: 9
       ShowPageNumber: false
 
     # Previous page item
     PreviousPage:
-      Name: '&6Previous page'
+      Name: '<gold>Previous page'
       Material: 'SUGAR_CANE'
       Slot: 1
       ShowPageNumber: false
 
     # Back item
     Back:
-      Name: '&9Back'
+      Name: '<blue>Back'
       Material: 'BOOK'
       Slot: 5
       Lore:
-        - '&7Go back to the previous'
-        - '&7menu.'
+        - '<gray>Go back to the previous'
+        - '<gray>menu.'

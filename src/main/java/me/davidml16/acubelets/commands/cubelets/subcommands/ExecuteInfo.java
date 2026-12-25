@@ -23,15 +23,15 @@ public class ExecuteInfo {
     public boolean executeCommand(CommandSender sender, String label, String[] args) {
         if(sender instanceof Player) {
             if (!main.playerHasPermission((Player) sender, "acubelets.admin")) {
-                sender.sendMessage(main.getLanguageHandler().getMessage("Commands.NoPerms"));
+                main.getLanguageHandler().send(sender,"Commands.NoPerms");
                 return false;
             }
         }
 
         if (args.length == 1) {
-            sender.sendMessage("");
-            sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cUsage: /" + label + " info [player]"));
-            sender.sendMessage("");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
+            main.getLanguageHandler().sendArgs(sender,"Admin.Usage",label + " info [player]");
+            me.davidml16.acubelets.localization.Text.send(sender,"");
             return true;
         }
 
@@ -43,11 +43,11 @@ public class ExecuteInfo {
 
                 if(name == null) {
 
-                    sender.sendMessage(Utils.translate(main.getLanguageHandler().getPrefix() + " &cThis player not exists in the database!"));
+                    main.getLanguageHandler().send(sender,"Admin.PlayerMissing");
 
                 } else {
 
-                    if(Bukkit.getPlayer(player) == null) {
+                    if(Bukkit.getPlayer(player) == null || main.getPlayerDataHandler().getData(Bukkit.getPlayer(player))==null) {
 
                         try {
 
@@ -55,34 +55,34 @@ public class ExecuteInfo {
 
                                 UUID uuid = UUID.fromString(result);
 
-                                sender.sendMessage("");
+                                me.davidml16.acubelets.localization.Text.send(sender,"");
 
                                 main.getDatabaseHandler().getCubelets(uuid).thenAccept(list -> {
 
                                     if (list.size() == 0) {
 
-                                        String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.Info.NotHave");
+                                        String msg = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Info.NotHave");
                                         msg = msg.replaceAll("%player%", Matcher.quoteReplacement(name));
-                                        sender.sendMessage(Utils.translate(msg));
+                                        me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                                     } else {
 
-                                        String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.Info.Have.Header");
+                                        String msg = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Info.Have.Header");
                                         msg = msg.replaceAll("%player%", Matcher.quoteReplacement(name));
-                                        sender.sendMessage(Utils.translate(msg));
+                                        me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                                         for (CubeletType type : main.getCubeletTypesHandler().getTypes().values()) {
                                             long amount = list.stream().filter(cubelet -> cubelet.getType().equalsIgnoreCase(type.getId())).count();
                                             if (amount > 0) {
-                                                String msgList = main.getLanguageHandler().getMessage("Commands.Cubelets.Info.Have.List");
+                                                String msgList = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Info.Have.List");
                                                 msgList = msgList.replaceAll("%player%", Matcher.quoteReplacement(name));
-                                                msgList = msgList.replaceAll("%cubelet%", Matcher.quoteReplacement(type.getName()));
+                                                msgList = msgList.replaceAll("%cubelet%", Matcher.quoteReplacement(type.getName(sender instanceof org.bukkit.entity.Player view ? view : null)));
                                                 msgList = msgList.replaceAll("%amount%", Matcher.quoteReplacement(Long.toString(amount)));
-                                                sender.sendMessage(Utils.translate(msgList));
+                                                me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msgList));
                                             }
                                         }
 
-                                        sender.sendMessage("");
+                                        me.davidml16.acubelets.localization.Text.send(sender,"");
 
                                     }
 
@@ -98,34 +98,34 @@ public class ExecuteInfo {
 
                         Player target = Bukkit.getPlayer(player);
 
-                        sender.sendMessage("");
+                        me.davidml16.acubelets.localization.Text.send(sender,"");
 
                         List<Cubelet> list = main.getPlayerDataHandler().getData(target).getCubelets();
 
                         if (list.size() == 0) {
 
-                            String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.Info.NotHave");
+                            String msg = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Info.NotHave");
                             msg = msg.replaceAll("%player%", Matcher.quoteReplacement(name));
-                            sender.sendMessage(Utils.translate(msg));
+                            me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                         } else {
 
-                            String msg = main.getLanguageHandler().getMessage("Commands.Cubelets.Info.Have.Header");
+                            String msg = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Info.Have.Header");
                             msg = msg.replaceAll("%player%", Matcher.quoteReplacement(name));
-                            sender.sendMessage(Utils.translate(msg));
+                            me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msg));
 
                             for (CubeletType type : main.getCubeletTypesHandler().getTypes().values()) {
                                 long amount = list.stream().filter(cubelet -> cubelet.getType().equalsIgnoreCase(type.getId())).count();
                                 if (amount > 0) {
-                                    String msgList = main.getLanguageHandler().getMessage("Commands.Cubelets.Info.Have.List");
+                                    String msgList = main.getLanguageHandler().getMessage(sender,"Commands.Cubelets.Info.Have.List");
                                     msgList = msgList.replaceAll("%player%", Matcher.quoteReplacement(name));
-                                    msgList = msgList.replaceAll("%cubelet%", Matcher.quoteReplacement(type.getName()));
+                                    msgList = msgList.replaceAll("%cubelet%", Matcher.quoteReplacement(type.getName(sender instanceof org.bukkit.entity.Player view ? view : null)));
                                     msgList = msgList.replaceAll("%amount%", Matcher.quoteReplacement(Long.toString(amount)));
-                                    sender.sendMessage(Utils.translate(msgList));
+                                    me.davidml16.acubelets.localization.Text.send(sender,Utils.translate(msgList));
                                 }
                             }
 
-                            sender.sendMessage("");
+                            me.davidml16.acubelets.localization.Text.send(sender,"");
 
                         }
 

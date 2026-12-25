@@ -1,24 +1,24 @@
 package me.davidml16.acubelets.animations.animation.animation22;
 
+import me.davidml16.acubelets.animations.VisualActor;
 import com.cryptomorin.xseries.XMaterial;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.utils.ParticlesAPI.Particles;
 import me.davidml16.acubelets.utils.ParticlesAPI.UtilParticles;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.entity.FallingBlock;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 import org.bukkit.util.Vector;
 
 import java.awt.*;
 
-public class Animation22_FloatingBlock extends BukkitRunnable {
+public class Animation22_FloatingBlock extends RegionRunnable {
 
     private static final double yIncrement = 0.5;
     private final Location center;
     private final Location spawnLocation;
-    private final FallingBlock fallingBlock;
+    private final VisualActor fallingBlock;
     private final Location corner;
     private int stepGlobal;
     private int stepSpiral;
@@ -30,17 +30,16 @@ public class Animation22_FloatingBlock extends BukkitRunnable {
         this.stepSpiral = 0;
         this.corner = corner;
 
-        FallingBlock fallingBlock = center.getWorld().spawnFallingBlock(spawnLocation, Bukkit.createBlockData(XMaterial.OBSIDIAN.parseMaterial()));
-        fallingBlock.setMetadata("ACUBELETS", new FixedMetadataValue(main, Boolean.TRUE));
+        VisualActor fallingBlock = VisualActor.spawnBlock(spawnLocation, Bukkit.createBlockData(XMaterial.OBSIDIAN.parseMaterial()));
+
         fallingBlock.setGravity(false);
-        fallingBlock.setDropItem(false);
 
         this.fallingBlock = fallingBlock;
 
         main.getAnimationHandler().getEntities().add(fallingBlock);
     }
 
-    public FallingBlock getFallingBlock() {
+    public VisualActor getFallingBlock() {
         return fallingBlock;
     }
 

@@ -1,22 +1,23 @@
 package me.davidml16.acubelets.animations.animation.animation18;
 
+import me.davidml16.acubelets.animations.VisualActor;
+import me.davidml16.acubelets.animations.AnimationMotion;
 import me.davidml16.acubelets.Main;
 import me.davidml16.acubelets.objects.rewards.Reward;
 import me.davidml16.acubelets.utils.LocationUtils;
 import me.davidml16.acubelets.utils.Sounds;
 import me.davidml16.acubelets.utils.Utils;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.scheduler.BukkitRunnable;
+import me.davidml16.acubelets.utils.RegionRunnable;
 import org.bukkit.util.EulerAngle;
 
 import java.util.List;
 
-public class Animation18_Item extends BukkitRunnable {
+public class Animation18_Item extends RegionRunnable {
 
-	private final ArmorStand armorStandItem;
-	private final ArmorStand armorStandName;
+	private final VisualActor armorStandItem;
+	private final VisualActor armorStandName;
 
 	private final Location center;
 	private final Reward reward;
@@ -29,7 +30,7 @@ public class Animation18_Item extends BukkitRunnable {
 		this.center = center;
 		this.reward = reward;
 
-		ArmorStand armorStandItem = center.getWorld().spawn(center, ArmorStand.class);
+		VisualActor armorStandItem = VisualActor.spawn(center, org.bukkit.entity.EntityType.ARMOR_STAND);
 		armorStandItem.setSilent(true);
 		armorStandItem.setVisible(false);
 		armorStandItem.setGravity(false);
@@ -37,37 +38,36 @@ public class Animation18_Item extends BukkitRunnable {
 		armorStandItem.setRightArmPose(new EulerAngle(Math.toRadians(-95f), Math.toRadians(-90f), Math.toRadians(80f)));
 		armorStandItem.setSmall(false);
 		armorStandItem.setMarker(false);
-		armorStandItem.setRemoveWhenFarAway(false);
+
 		armorStandItem.setCustomNameVisible(false);
-		armorStandItem.setMetadata("ACUBELETS", new FixedMetadataValue(main, Boolean.TRUE));
-		armorStandItem.teleport(center);
+
+		AnimationMotion.move(armorStandItem, center);
 		main.getAnimationHandler().getEntities().add(armorStandItem);
 
-		ArmorStand armorStandName = center.getWorld().spawn(center.clone().add(0, 0.45, 0), ArmorStand.class);
+		VisualActor armorStandName = VisualActor.spawn(center.clone().add(0, 0.45, 0), org.bukkit.entity.EntityType.ARMOR_STAND);
 		armorStandName.setSilent(true);
 		armorStandName.setVisible(false);
 		armorStandName.setGravity(false);
 		armorStandName.setHelmet(null);
 		armorStandName.setSmall(true);
 		armorStandName.setMarker(false);
-		armorStandName.setRemoveWhenFarAway(false);
-		armorStandName.setCustomName(Utils.translate(reward.getName()));
-		armorStandName.setCustomNameVisible(true);
-		armorStandName.setMetadata("ACUBELETS", new FixedMetadataValue(main, Boolean.TRUE));
-		armorStandName.teleport(center.clone().add(0, 0.45, 0));
+
+		me.davidml16.acubelets.localization.AnimationNames.show(main,armorStandName,reward);
+
+		AnimationMotion.move(armorStandName, center.clone().add(0, 0.45, 0));
 		main.getAnimationHandler().getEntities().add(armorStandName);
 
-		Sounds.playSound(armorStandItem.getLocation(), Sounds.MySound.ORB_PICKUP, 0.5F, 3);
+		Sounds.playSound(AnimationMotion.location(armorStandItem), Sounds.MySound.ORB_PICKUP, 0.5F, 3);
 
 		this.armorStandItem = armorStandItem;
 		this.armorStandName = armorStandName;
 	}
 
-	public ArmorStand getArmorStandItem() {
+	public VisualActor getArmorStandItem() {
 		return armorStandItem;
 	}
 
-	public ArmorStand getArmorStandName() {
+	public VisualActor getArmorStandName() {
 		return armorStandName;
 	}
 
@@ -99,8 +99,8 @@ public class Animation18_Item extends BukkitRunnable {
 				.toVector()
 				.subtract(teleportLoc.toVector()));
 
-		armorStandItem.teleport(teleportLoc);
-		armorStandName.teleport(teleportLoc.clone().add(0, 0.45, 0));
+		AnimationMotion.move(armorStandItem, teleportLoc);
+		AnimationMotion.move(armorStandName, teleportLoc.clone().add(0, 0.45, 0));
 
 		this.circleStep++;
 		if (circleStep >= teleportLocs.size()) circleStep = 0;

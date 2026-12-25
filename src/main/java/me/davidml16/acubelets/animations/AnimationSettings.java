@@ -41,6 +41,10 @@ public class AnimationSettings implements Comparable<AnimationSettings> {
     public String getDisplayName() {
         return displayName;
     }
+    public String getDisplayName(org.bukkit.entity.Player viewer){
+        Object value=me.davidml16.acubelets.Main.get().getLanguageHandler().value(viewer,"Animations."+id);
+        return value instanceof String text?text:displayName;
+    }
 
     public String getFormatedDisplayName() {
         if(!displayName.startsWith("&") && !displayName.startsWith("§"))

@@ -1,7 +1,5 @@
 package me.davidml16.acubelets;
 
-import com.comphenix.protocol.ProtocolLibrary;
-import com.comphenix.protocol.ProtocolManager;
 import com.cryptomorin.xseries.XMaterial;
 import lombok.Getter;
 import lombok.Setter;
@@ -19,16 +17,18 @@ import me.davidml16.acubelets.utils.ConfigUpdater;
 import me.davidml16.acubelets.utils.FireworkUtil;
 import me.davidml16.acubelets.utils.Utils;
 import org.bukkit.Bukkit;
-import org.bukkit.command.CommandMap;
+import org.bukkit.command.Command;
+import io.papermc.paper.command.brigadier.BasicCommand;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.PluginDescriptionFile;
+import io.papermc.paper.plugin.configuration.PluginMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.util.*;
 
 public class Main extends JavaPlugin {
@@ -41,11 +41,11 @@ public class Main extends JavaPlugin {
     private MetricsLite metrics;
     private CubeletsAPI cubeletsAPI;
     private PointsAPI pointsAPI;
-    @Getter
-    private ProtocolManager protocolManager;
+    private me.davidml16.acubelets.localization.LocalePackets localePackets;
     @Getter
     private HologramTask hologramTask;
     private DataSaveTask dataSaveTask;
+    private io.papermc.paper.threadedregions.scheduler.ScheduledTask rewardRecoveryTask;
     @Getter
     private LiveGuiTask liveGuiTask;
     private DataCacheTask dataCacheTask;
@@ -88,9 +88,8 @@ public class Main extends JavaPlugin {
     private PluginHandler pluginHandler;
     @Getter
     @Setter
-    private int playerCount;
+    private volatile int playerCount;
     private Map<String, Object> settings;
-    private CommandMap commandMap;
 
     public static Main get() {
         return main;
@@ -102,7 +101,7 @@ public class Main extends JavaPlugin {
         log = Bukkit.getConsoleSender();
         metrics = new MetricsLite(this, 7349);
 
-        settings = new HashMap<>();
+        settings = Collections.synchronizedMap(new HashMap<>());
 
         saveDefaultConfig();
         try {
@@ -120,14 +119,9 @@ public class Main extends JavaPlugin {
             return;
         }
 
-        if (!Bukkit.getPluginManager().isPluginEnabled("ProtocolLib")) {
-            getLogger().severe("*** ProtocolLib is not installed or not enabled. ***");
-            getLogger().severe("*** This plugin will be disabled. ***");
-            setEnabled(false);
-            return;
-        }
 
-        protocolManager = ProtocolLibrary.getProtocolManager();
+
+
 
         registerSettings();
 
@@ -135,7 +129,7 @@ public class Main extends JavaPlugin {
 
         transactionHandler = new TransactionHandler(this);
 
-        languageHandler = new LanguageHandler(this, getConfig().getString("Language").toLowerCase());
+        languageHandler = new LanguageHandler(this, getConfig().getString("Language","en"));
         languageHandler.pushMessages();
 
         databaseHandler = new DatabaseHandler(this);
@@ -167,11 +161,13 @@ public class Main extends JavaPlugin {
         cubeletCraftingHandler.loadCrafting();
 
         playerDataHandler = new PlayerDataHandler(this);
+        databaseHandler.recoverOpens();
+        databaseHandler.reportUnfinishedCrafts();
 
         hologramHandler = new HologramHandler(this);
 
         if (hologramHandler.getImplementation() == null) {
-            getLogger().severe("*** HolographicDisplays or Decent Holograms is not installed or not enabled. ***");
+            getLogger().severe("*** HolographicDisplays, DecentHolograms or FancyHolograms is not installed or not enabled. ***");
             getLogger().severe("*** Now the plugin will be disabled. ***");
             setEnabled(false);
             return;
@@ -181,26 +177,19 @@ public class Main extends JavaPlugin {
         hologramHandler.setVisibilityDistance(distance * distance);
 
         hologramHandler.getColorAnimation().setColors(getConfig().getStringList("Holograms.ColorAnimation"));
-        hologramHandler.getImplementation().loadHolograms();
-
-        playerDataHandler.loadAllPlayerData();
 
         hologramTask = new HologramTask(this);
-        hologramTask.start();
 
         dataSaveTask = new DataSaveTask(this);
-        dataSaveTask.start();
 
         dataCacheTask = new DataCacheTask(this);
-        dataCacheTask.start();
 
         machineEffectsTask = new MachineEffectsTask(this);
-        machineEffectsTask.start();
 
         cubeletOpenHandler = new CubeletOpenHandler(this);
+        economyHandler.recoverPaidCrafts(true);
 
         liveGuiTask = new LiveGuiTask(this);
-        if (isSetting("LiveGuiUpdates")) liveGuiTask.start();
 
         layoutHandler = new LayoutHandler(this);
 
@@ -217,12 +206,22 @@ public class Main extends JavaPlugin {
 
         registerCommands();
         registerEvents();
+        localePackets = new me.davidml16.acubelets.localization.LocalePackets(this);
+        localePackets.register();
+        hologramHandler.getImplementation().loadHolograms();
+        playerDataHandler.loadAllPlayerData();
+        hologramTask.start();
+        dataSaveTask.start();
+        dataCacheTask.start();
+        machineEffectsTask.start();
+        rewardRecoveryTask=me.davidml16.acubelets.utils.RegionTasks.globalTimer(this,()->{cubeletRewardHandler.recoverSafeRewards();economyHandler.recoverPaidCrafts();},20,600);
+        if (isSetting("LiveGuiUpdates")) liveGuiTask.start();
 
         playerCount = getServer().getOnlinePlayers().size();
 
-        String authors = String.join(", ", getDescription().getAuthors());
+        String authors = String.join(", ", getPluginMeta().getAuthors());
 
-        PluginDescriptionFile pdf = getDescription();
+        PluginMeta pdf = getPluginMeta();
         log.sendMessage(Utils.translate("  &eACubelets Enabled!"));
         log.sendMessage(Utils.translate("    &aVersion: &b" + pdf.getVersion()));
         log.sendMessage(Utils.translate("    &aAuthor: &b" + authors));
@@ -240,7 +239,7 @@ public class Main extends JavaPlugin {
     @Override
     public void onDisable() {
 
-        PluginDescriptionFile pdf = getDescription();
+        PluginMeta pdf = getPluginMeta();
         String authors = String.join(", ", pdf.getAuthors());
         log.sendMessage("");
         log.sendMessage(Utils.translate("  &eACubelets Disabled!"));
@@ -248,25 +247,31 @@ public class Main extends JavaPlugin {
         log.sendMessage(Utils.translate("    &aAuthor: &b" + authors));
         log.sendMessage("");
 
+        if (rewardRecoveryTask != null) rewardRecoveryTask.cancel();
+        if (cubeletRewardHandler != null) cubeletRewardHandler.stopEffects();
+        if (localePackets != null) localePackets.close();
+        if (conversationHandler != null) conversationHandler.close();
+        if (playerDataHandler != null) playerDataHandler.saveAllPlayerDataAsync();
+        if (liveGuiTask != null) liveGuiTask.stop();
+        if (dataCacheTask != null) dataCacheTask.stop();
+        if (animationHandler != null) {
+            for (Animation task : new ArrayList<>(animationHandler.getTasks())) {
+                try { task.abortShutdown(); } catch (RuntimeException e) { getLogger().warning("Animation shutdown failed: " + e); }
+            }
+            animationHandler.getTasks().clear();
+            for (var entity : animationHandler.getEntities()) {
+                if (entity != null) me.davidml16.acubelets.animations.AnimationMotion.remove(entity);
+            }
+            animationHandler.getEntities().clear();
+        }
+        me.davidml16.acubelets.animations.AnimationBlocks.clearOverlays();
         if (hologramHandler != null && hologramHandler.getImplementation() != null)
             hologramHandler.getImplementation().removeHolograms();
-
-        main.getPlayerDataHandler().saveAllPlayerDataSync();
-
-        for (Animation task : new ArrayList<>(main.getAnimationHandler().getTasks())) {
-            task.stop();
-        }
-        main.getAnimationHandler().getTasks().clear();
-
-        for (Entity entity : main.getAnimationHandler().getEntities()) {
-            entity.remove();
-        }
-        main.getAnimationHandler().getEntities().clear();
 
         if (hologramTask != null) hologramTask.stop();
         if (dataSaveTask != null) dataSaveTask.stop();
         if (machineEffectsTask != null) machineEffectsTask.stop();
-        if (databaseHandler != null) databaseHandler.getDatabaseConnection().stop();
+        if (databaseHandler != null) databaseHandler.drainAndStop();
     }
 
     public void registerSettings() {
@@ -330,23 +335,37 @@ public class Main extends JavaPlugin {
     }
 
     private void registerCommands() {
-        Field bukkitCommandMap;
-        try {
-            bukkitCommandMap = Bukkit.getServer().getClass().getDeclaredField("commandMap");
-            bukkitCommandMap.setAccessible(true);
-            commandMap = (CommandMap) bukkitCommandMap.get(Bukkit.getServer());
-            commandMap.register("acubelets", new me.davidml16.acubelets.commands.cubelets.CoreCommand(getConfig().getString("Commands.Cubelets")
-                    .toLowerCase()));
-            commandMap.register("acubelets", new me.davidml16.acubelets.commands.points.CoreCommand(getConfig().getString("Commands.Points")
-                    .toLowerCase()));
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            e.printStackTrace();
-        }
+        String cubelets = getConfig().getString("Commands.Cubelets", "cubelets").toLowerCase(Locale.ROOT);
+        String points = getConfig().getString("Commands.Points", "points").toLowerCase(Locale.ROOT);
+        Command cubeletCommand = new me.davidml16.acubelets.commands.cubelets.CoreCommand(cubelets);
+        Command pointsCommand = new me.davidml16.acubelets.commands.points.CoreCommand(points);
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+            event.registrar().register(cubelets, languageHandler.getMessage("AdminUI.CubeletsCommandDescription"), adaptCommand(cubeletCommand));
+            event.registrar().register(points, languageHandler.getMessage("AdminUI.PointsCommandDescription"), adaptCommand(pointsCommand));
+        });
+    }
+
+    private BasicCommand adaptCommand(Command command) {
+        return new BasicCommand() {
+            @Override
+            public void execute(CommandSourceStack source, String[] args) {
+                var sender=source.getSender();
+                if(pluginHandler.isReloading()){getLanguageHandler().send(sender,"Admin.ReloadBusy");return;}
+                me.davidml16.acubelets.localization.Text.withViewer(sender,()->command.execute(sender,command.getName(),args));
+            }
+            @Override
+            public Collection<String> suggest(CommandSourceStack source, String[] args) {
+                List<String> result = command.tabComplete(source.getSender(), command.getName(),
+                        args.length == 0 ? new String[]{""} : args);
+                return result == null ? List.of() : result;
+            }
+        };
     }
 
     private void registerEvents() {
         Bukkit.getPluginManager().registerEvents(new Event_Interact(this), this);
         Bukkit.getPluginManager().registerEvents(new Event_JoinQuit(this), this);
+        Bukkit.getPluginManager().registerEvents(new me.davidml16.acubelets.localization.GroundKeyLocalization(this),this);
         Bukkit.getPluginManager().registerEvents(new Event_Damage(), this);
         Bukkit.getPluginManager().registerEvents(new Event_Menus(this), this);
         Bukkit.getPluginManager().registerEvents(new Event_Block(this), this);

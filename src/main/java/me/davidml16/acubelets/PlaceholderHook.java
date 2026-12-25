@@ -53,21 +53,28 @@ public class PlaceholderHook extends PlaceholderExpansion {
     public String onRequest(OfflinePlayer player, @NonNull String identifier) {
         if (player == null) return "";
 
+        var profile = main.getPlayerDataHandler().getData(player.getUniqueId());
+        if (profile == null) return "0";
+
+        long now = System.currentTimeMillis();
         String[] identifiers = identifier.split("_");
         switch (identifiers[0]) {
             case "available":
                 if (identifiers.length == 1)
-                    return String.valueOf(main.getPlayerDataHandler().getData(Objects.requireNonNull(player.getPlayer())).getCubelets().size());
+                    return String.valueOf(profile.getCubelets().stream()
+                            .filter(c -> c.getExpire() < 0 || c.getExpire() > now)
+                            .count());
                 else if (identifiers.length == 2) {
                     if (!main.getCubeletTypesHandler().getTypes().containsKey(identifiers[1])) return "0";
 
-                    return String.valueOf(main.getPlayerDataHandler()
-                            .getData(Objects.requireNonNull(player.getPlayer()))
-                            .getCubelets().stream().filter(cubelet -> cubelet.getType().equalsIgnoreCase(identifiers[1])).count());
+                    return String.valueOf(profile.getCubelets().stream()
+                            .filter(cubelet -> cubelet.getType().equalsIgnoreCase(identifiers[1])
+                                    && (cubelet.getExpire() < 0 || cubelet.getExpire() > now))
+                            .count());
                 }
                 break;
             case "points":
-                return String.valueOf(main.getPlayerDataHandler().getData(Objects.requireNonNull(player.getPlayer())).getLootPoints());
+                return String.valueOf(profile.getLootPoints());
         }
         return null;
     }
